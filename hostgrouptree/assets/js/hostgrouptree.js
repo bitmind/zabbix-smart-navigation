@@ -58,8 +58,9 @@
 	// Monitoring > Latest data: not a tree, the native subfilter shown vertically in the same panel ("latest").
 	// Data collection > Templates: template group tree with the number of templates ("templates").
 	// Users > Users: user roles and user groups as an accordion, like the Latest data subfilter ("users").
+	// Data collection > Hosts > Items: the native item subfilter shown vertically, as on Latest data ("items").
 	const PAGE_MODES = {'host.view': 'hosts', 'problem.view': 'problems', 'host.list': 'config', 'latest.view': 'latest',
-		'template.list': 'templates', 'user.list': 'users'
+		'template.list': 'templates', 'user.list': 'users', 'item.list': 'items'
 	};
 	const MODE = is_zabbix_php ? PAGE_MODES[page_params.get('action')] : undefined;
 
@@ -67,8 +68,10 @@
 		return;
 	}
 
-	// Accordion of values (no tree): Latest data and Users.
-	const SUB_MODE = MODE === 'latest' || MODE === 'users';
+	// Accordion of values (no tree): Latest data, Users and Items.
+	const SUB_MODE = MODE === 'latest' || MODE === 'users' || MODE === 'items';
+	// The panel draws a native subfilter of the page (Latest data, Items): no data request but the configuration.
+	const NATIVE_SUB = MODE === 'latest' || MODE === 'items';
 	// Classic filter form (zbx_filter, reloaded on Apply) with the groups in "filter_groups[]".
 	const CLASSIC_FILTER = MODE === 'config' || MODE === 'templates';
 	// Status dots: problems / unavailable interfaces on the host group pages; templates in use (blue, hidden at
@@ -77,6 +80,7 @@
 	// Panel title, search placeholder and hidden panel tooltip per page.
 	const TEXT_KEYS = {
 		latest: {title: 'sub_title', search: 'sub_search', show: 'sub_expand_panel'},
+		items: {title: 'sub_title', search: 'sub_search', show: 'sub_expand_panel'},
 		users: {title: 'users_title', search: 'users_search', show: 'users_expand_panel'},
 		templates: {title: 'templates_title', search: 'templates_search', show: 'templates_expand_panel'}
 	}[MODE] || {title: 'title', search: 'search', show: 'expand_panel'};
@@ -184,6 +188,7 @@
 			sub_more: 'More values are not shown: refine the filter',
 			sub_active: '%1 selected',
 			sub_tag_names: 'Tag names',
+			items_sub_empty: 'No subfilter for these items: the native one shows lists with at least two values.',
 			// Data collection > Templates.
 			templates_title: 'Template groups',
 			templates_search: 'Search template group...',
@@ -255,6 +260,7 @@
 			sub_more: 'Altri valori non sono mostrati: restringi il filtro',
 			sub_active: '%1 selezionati',
 			sub_tag_names: 'Nomi tag',
+			items_sub_empty: 'Nessun sottofiltro per questi item: quello nativo mostra le liste con almeno due valori.',
 			templates_title: 'Gruppi template',
 			templates_search: 'Cerca un gruppo...',
 			templates_expand_panel: 'Mostra gruppi template',
@@ -466,7 +472,7 @@
 		filter_severities = readFilterSeverities();
 		loadData();
 
-		if (MODE === 'latest') {
+		if (NATIVE_SUB) {
 			initSubfilterWatcher();
 			render();
 		}
@@ -475,7 +481,8 @@
 	/* Pages enabled in config.json ("pages"): the last answer is cached per browser. */
 
 	const PAGE_CONFIG_KEYS = {hosts: 'monitoring_hosts', problems: 'monitoring_problems', config: 'data_collection_hosts',
-		latest: 'monitoring_latest', templates: 'data_collection_templates', users: 'users_users'
+		latest: 'monitoring_latest', templates: 'data_collection_templates', users: 'users_users',
+		items: 'data_collection_items'
 	};
 
 	function pageEnabled(config) {
@@ -1096,8 +1103,8 @@
 			url.searchParams.set('user_filter', classicFilterQuery(false));
 		}
 
-		// Latest data: only the configuration (pages, buttons); the subfilter comes from the page.
-		if (MODE === 'latest') {
+		// Latest data, Items: only the configuration (pages, buttons); the subfilter comes from the page.
+		if (NATIVE_SUB) {
 			url.searchParams.set('config_only', '1');
 		}
 
@@ -1107,7 +1114,7 @@
 			url.searchParams.set('problem_filter', problem_query);
 		}
 
-		if (!silent && !model && MODE !== 'latest') {
+		if (!silent && !model && !NATIVE_SUB) {
 			showMessage('', true);
 		}
 
@@ -1130,7 +1137,7 @@
 					return;
 				}
 
-				if (MODE === 'latest') {
+				if (NATIVE_SUB) {
 					if (!data || !data.config) {
 						throw new Error(data && data.error ? data.error : 'Invalid response');
 					}
@@ -2171,7 +2178,27 @@
 	 * "..." when the server trimmed the list. Tag values: one div.subfilter-option-grid per tag (label "tag: ").
 	 */
 	function nativeSubfilter() {
+		if (MODE === 'items') {
+			return itemSubfilter();
+		}
+
 		return document.getElementById('latest-data-subfilter');
+	}
+
+	/*
+	 * Data collection > Items: the subfilter is a table in the footer of the classic filter (rows: td > h3 + values,
+	 * the first row is the "Subfilter" title). Values: span.subfilter > a.link-action[data-name="subfilter_<key>[]"]
+	 * [data-value] + <sup>, or span.grey. Tags are one list of "tag: value". Marked so that CSS hides it.
+	 */
+	function itemSubfilter() {
+		const value = [...document.querySelectorAll('.subfilter')].find((node) => !node.closest('.hgt-panel'));
+		const table = value ? value.closest('table') : null;
+
+		if (table) {
+			table.classList.add('hgt-native-subfilter');
+		}
+
+		return table;
 	}
 
 	function readSubfilterItems(container) {
@@ -2194,7 +2221,9 @@
 					selected: node.classList.contains('subfilter-enabled'),
 					link: link || null,
 					italic: !!(link && link.style.fontStyle === 'italic'),
-					key: link ? `${link.dataset.key}\n${link.dataset.value}` : `grey\n${label.textContent}`
+					key: link
+						? `${link.dataset.key || link.dataset.name}\n${link.dataset.value}`
+						: `grey\n${label.textContent}`
 				});
 			}
 			else if (!node.closest('.subfilter') && node.children.length === 0 && node.textContent.trim() === '...') {
@@ -2207,14 +2236,16 @@
 
 	/*
 	 * Native subfilter field of the values of one list (as in the native click handler): "subfilter_<key>[]", or
-	 * "subfilter_tags[<tag>][]" for tag values. The values of the same list are its siblings (single selection).
+	 * "subfilter_tags[<tag>][]" for tag values (Items: the data-name of the link). The values of the same list are its
+	 * siblings (single selection).
 	 */
 	function withField(items, is_tag) {
 		for (const item of items) {
 			if (item.link) {
 				const key = item.link.dataset.key;
 
-				item.field = is_tag ? `subfilter_tags[${encodeURIComponent(key)}][]` : `subfilter_${key}[]`;
+				item.field = item.link.dataset.name
+					|| (is_tag ? `subfilter_tags[${encodeURIComponent(key)}][]` : `subfilter_${key}[]`);
 				item.value = item.link.dataset.value;
 			}
 
@@ -2257,15 +2288,45 @@
 
 			const items = withField(readSubfilterItems(row), false);
 			const first = items.find((item) => item.link);
+			const id = first
+				? (first.link.dataset.key || first.link.dataset.name.replace(/^subfilter_|\[\]$/g, ''))
+				: `section${index}`;
 
-			sections.push({
-				id: first ? first.link.dataset.key : `section${index}`,
-				title: h3.textContent,
-				items
-			});
+			// Items: "tag: value" values grouped by tag, as the tag values of Latest data.
+			if (MODE === 'items' && id === 'tags') {
+				sections.push({id, title: h3.textContent, groups: itemTagGroups(items)});
+
+				return;
+			}
+
+			sections.push({id, title: h3.textContent, items});
 		});
 
 		return sections;
+	}
+
+	// Items: one group per tag; the value is shown without the tag, the values of a tag are siblings.
+	function itemTagGroups(items) {
+		const groups = new Map();
+
+		for (const item of items) {
+			const separator = item.name.indexOf(': ');
+			const tag = separator === -1 ? item.name : item.name.slice(0, separator);
+			const value = separator === -1 ? '' : item.name.slice(separator + 2);
+
+			if (!groups.has(tag)) {
+				groups.set(tag, []);
+			}
+
+			item.name = value === '' ? '\u2014' : value;
+			groups.get(tag).push(item);
+		}
+
+		return [...groups].map(([tag, group_items]) => {
+			group_items.forEach((item) => item.siblings = group_items);
+
+			return {tag, items: group_items};
+		});
 	}
 
 	// Redraw when the page replaces or changes the native subfilter (refresh, filter or subfilter applied).
@@ -2425,10 +2486,10 @@
 	 * and the tags with selected values. What the user opens or closes is remembered.
 	 */
 	function subSectionOpen(id) {
-		// Latest data: "Tag values"; Users: "User groups".
+		// Latest data: "Tag values"; Users: "User groups"; Items: "Tags" and "Types".
 		return Object.prototype.hasOwnProperty.call(sub_sections, id)
 			? !!sub_sections[id]
-			: (id === 'tags' || id === 'user_groups');
+			: (id === 'tags' || id === 'user_groups' || (MODE === 'items' && id === 'types'));
 	}
 
 	function subGroupOpen(tag, has_selected) {
@@ -2551,7 +2612,9 @@
 				}
 			}
 			else {
-				showMessage(sections === null ? t('sub_empty') : (searching ? t('no_match') : t('sub_empty')));
+				const empty = MODE === 'items' ? 'items_sub_empty' : 'sub_empty';
+
+				showMessage(sections === null ? t(empty) : (searching ? t('no_match') : t(empty)));
 			}
 		}
 		else {
@@ -2640,6 +2703,12 @@
 			return;
 		}
 
+		if (MODE === 'items') {
+			applyItemSubfilter(item, additive);
+
+			return;
+		}
+
 		const others = additive ? [] : item.siblings.filter((other) => other !== item && other.selected && other.link);
 
 		if (others.length && !unsetNativeSubfilters(others)) {
@@ -2654,6 +2723,51 @@
 			// Native handler (view.setSubfilter / view.unsetSubfilter in the onclick attribute).
 			item.link.click();
 		}
+	}
+
+	/*
+	 * Items: the page reloads with the new subfilter, as the native click handler does (view._init_filter_values +
+	 * zabbixUrl()), but with single selection: the other selected values of the same list (or tag) are dropped.
+	 * Without the page object, the native link (adds or removes the value).
+	 */
+	function applyItemSubfilter(item, additive) {
+		// eslint-disable-next-line no-undef
+		const page = typeof view !== 'undefined' ? view : window.view;
+
+		if (!page || !page._init_filter_values || typeof window.zabbixUrl !== 'function' || !item.field) {
+			item.link.click();
+
+			return;
+		}
+
+		const key = item.field.replace(/\[\]$/, '');
+		const filters = {...page._init_filter_values, subfilter_set: 1};
+		const raw = filters[key];
+		const current = (Array.isArray(raw) ? raw : (raw && typeof raw === 'object' ? Object.values(raw) : []))
+			.map(String);
+		const value = String(item.value);
+		let next;
+
+		if (additive) {
+			next = current.includes(value) ? current.filter((v) => v !== value) : [...current, value];
+		}
+		else {
+			const siblings = new Set(item.siblings.filter((other) => other.link).map((other) => String(other.value)));
+			const others = current.filter((v) => v !== value && siblings.has(v));
+			// Values of the same field outside this list (Tags: the other tags) stay.
+			const rest = current.filter((v) => !siblings.has(v));
+
+			next = item.selected && others.length === 0 ? rest : [...rest, value];
+		}
+
+		if (next.length) {
+			filters[key] = next;
+		}
+		else {
+			delete filters[key];
+		}
+
+		window.location.href = window.zabbixUrl(filters);
 	}
 
 	// The page object of Latest data: a global "const view" in 7.0, window.view in 8.0.

@@ -13,7 +13,8 @@ $defaults = [
 	'pages' => ['monitoring_hosts' => true, 'monitoring_problems' => true, 'data_collection_hosts' => true,
 		'monitoring_latest' => true,
 		'data_collection_templates' => true,
-		'users_users' => true
+		'users_users' => true,
+		'data_collection_items' => true
 	],
 	'show_column_headers' => false,
 	'show_expand_collapse_buttons' => true,
@@ -35,7 +36,8 @@ check('comments, wrong types, partial pages', $read->invoke(null, $tmp), array_r
 	'pages' => ['monitoring_hosts' => true, 'monitoring_problems' => false, 'data_collection_hosts' => true,
 		'monitoring_latest' => true,
 		'data_collection_templates' => true,
-		'users_users' => true
+		'users_users' => true,
+		'data_collection_items' => true
 	],
 	'show_column_headers' => true,
 	'refresh_interval' => 30

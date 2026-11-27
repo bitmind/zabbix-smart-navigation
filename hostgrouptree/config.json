@@ -15,7 +15,9 @@
 		// Data collection > Templates: template group tree with the number of templates
 		"data_collection_templates": true,
 		// Users > Users: user roles and user groups as an accordion (as the Latest data subfilter)
-		"users_users": true
+		"users_users": true,
+		// Data collection > Hosts > Items: the item subfilter shown vertically in the panel (the native one is hidden)
+		"data_collection_items": true
 	},
 
 	// Column headers above the tree (Host groups / Hosts / Problems or Availability). Default: false.

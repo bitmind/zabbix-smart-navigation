@@ -45,7 +45,9 @@ class HostGroupTreeData extends CController {
 			// Data collection > Templates: template group tree with the number of templates.
 			'data_collection_templates' => true,
 			// Users > Users: user roles and user groups as an accordion (as the Latest data subfilter).
-			'users_users' => true
+			'users_users' => true,
+			// Data collection > Hosts > Items: the native item subfilter in the panel (no tree).
+			'data_collection_items' => true
 		],
 		// Column headers above the tree (Host groups / Hosts / Problems ...).
 		'show_column_headers' => false,
@@ -108,8 +110,8 @@ class HostGroupTreeData extends CController {
 				return $this->hasUiAccess('UI_ADMINISTRATION_USERS');
 		}
 
-		// Monitoring > Hosts, Problems, Latest data (configuration only), Data collection > Hosts, and the
-		// configuration request of every page.
+		// Monitoring > Hosts, Problems, Latest data (configuration only), Data collection > Hosts (and its Items,
+		// configuration only), and the configuration request of every page.
 		return $this->checkAccess(CRoleHelper::UI_MONITORING_HOSTS)
 			|| $this->checkAccess(CRoleHelper::UI_MONITORING_PROBLEMS)
 			|| $this->hasUiAccess('UI_MONITORING_LATEST_DATA')

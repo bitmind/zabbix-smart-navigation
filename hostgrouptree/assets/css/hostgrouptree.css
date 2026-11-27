@@ -640,7 +640,8 @@ html[theme^="hc-"] .hgt-row.is-selected .hgt-pcount {
 /* Monitoring > Latest data: subfilter panel ------------------------------------------------------------------- */
 
 /* The native subfilter is the engine of the panel: hidden while the panel is shown, back when it is hidden. */
-.hgt-mode-latest:not(.hgt-collapsed) .tabfilter-subfilter {
+.hgt-mode-latest:not(.hgt-collapsed) .tabfilter-subfilter,
+.hgt-mode-items:not(.hgt-collapsed) .hgt-native-subfilter {
 	display: none !important;
 }
 

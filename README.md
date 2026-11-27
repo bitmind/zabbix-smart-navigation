@@ -2,7 +2,7 @@
 
 *Formerly *"Host group tree"* module.*
 
-- **Smart navigation panels**: adds navigation tree to the Hosts, Problems and Templates native pages. Adds a vertical subfilter to Latest Data and Users native page. The native page is **neither replaced nor copied**: the module wraps it in a two-column layout and drives the native filter.
+- **Smart navigation panels**: adds navigation tree to the Hosts, Problems and Templates native pages. Adds a vertical subfilter to the Latest data, Items and Users native pages. The native page is **neither replaced nor copied**: the module wraps it in a two-column layout and drives the native filter.
 - **Smart navigation widget**: the *Host group tree* dashboard navigation widget (see [Dashboard widget](#dashboard-widget)).
 - **Smart navigation dashboard menu**: transform the *Dashboards* menu link into a structured menu, with the dashboards
   grouped by the prefix of their name (see [Dashboard menu](#dashboard-menu)).
@@ -61,6 +61,12 @@ The same release works on [Zabbix 7.0](#zabbix-70) and 8.0.
 - Click a value: only that role / group in the filter; Ctrl/⌘ + click for several.
 - Values with no users (with the rest of the filter) are not clickable.
 
+### Data collection › Hosts › Items
+
+- The native item subfilter (tags, hosts, types, status, state, ...) shown vertically; *Tags* grouped by tag name.
+- Click a value: only that value of its list (or of its tag); Ctrl/⌘ + click for several.
+- The native subfilter is hidden while the panel is shown.
+
 ### Dashboard widget
 
 ![Dashboard widget](docs/screenshots/widget.png)
@@ -76,15 +82,17 @@ The same release works on [Zabbix 7.0](#zabbix-70) and 8.0.
 
 ![Dashboard menu](docs/screenshots/dashboard-menu.png)
 
-- Name the dashboards `Menu/Dashboard`: *Dashboards* in the main menu shows a submenu per `Menu`.
-- *All dashboards* first, the dashboards without `/` under *Other* at the end.
-- Only the dashboards you can see, menus and dashboards in the order of the *All dashboards* list.
-- The current dashboard and its menu are highlighted.
+- Name the dashboards `Menu/Dashboard` or `Menu/Submenu/Dashboard`: *Dashboards* in the main menu shows the menus
+  (`//` = a slash that is not a separator).
+- *All dashboards* first, the dashboards without `/` under *•* at the end (no menus at all: the first five on top).
+- On a dashboard: ‹ › buttons for the previous / next dashboard of the menu, and the menu path before the name.
+- Only the dashboards you can see, in the order of the *All dashboards* list.
 
 ## What's new
 
 | Version | Changes |
 |---|---|
+| 1.27.0 | **Data collection › Hosts › Items**: the item subfilter in the panel, as on Latest data (see [Items subfilter](#items-subfilter)); `config.json`: `pages.data_collection_items`. **Dashboard menu**: `Menu/Submenu/Dashboard` (third level), `//` as a literal slash, *Other* renamed *•*, the first five dashboards on top when no dashboard has a menu, long names cut; on a dashboard, previous / next buttons and the menu path in the navigation line. |
 | 1.26.0 | New module **Smart navigation dashboard menu** (`dashboard-menu/`): *Dashboards* in the main menu becomes a submenu, dashboards named `Menu/Dashboard` grouped by menu, plus *All dashboards* and *Other* (see [Dashboard menu](#dashboard-menu)). |
 | 1.25.0 | Renamed **Smart navigation panels for Zabbix**: modules *Smart navigation panels* and *Smart navigation widget* (the widget type is still *Host group tree*). Only the display names change: module ids, folders and settings are the same, nothing to do after the upgrade. |
 | 1.24.1 | Dot button: filled = on, empty = off, tooltip and default per page (Problems on, Hosts off, Data collection › Hosts on, Templates off). Hover tooltips: full name only when cut, Ctrl/Cmd hint on the other rows while one is selected. |
@@ -199,6 +207,7 @@ group list and form, for the automatic form filling), and does nothing in kiosk 
 | Monitoring › Problems | *Host groups* · *Problems* (dot with the worst severity + number of problems in red, the same red as the *PROBLEM* status; empty if 0) | Hosts, Latest data, Inventory |
 | Monitoring › Latest data | Not a tree: the native subfilter, vertically (see [Latest data subfilter](#latest-data-subfilter)) | — |
 | Data collection › Templates | *Template groups* · *Templates* (number of templates of the subtree, counted with the applied filter) · *In use* (blue dot, hidden at first: the subtree has templates linked directly to hosts; the tooltip shows how many); no menu | — |
+| Data collection › Hosts › Items | Not a tree: the native item subfilter, vertically (see [Items subfilter](#items-subfilter)) | — |
 | Users › Users | Not a tree: *User roles* and *User groups* as an accordion (see [Users subfilter](#users-subfilter)) | — |
 | Data collection › Hosts | *Host groups* · *Hosts* · *Availability* (small rounded red rectangle, like the availability icons, if the group has hosts with unavailable interfaces); counts computed with the applied filter | Hosts, Problems, Latest data, Inventory (CONFIGURATION without *Hosts*) |
 
@@ -307,6 +316,22 @@ On **Users › Users** the panel shows the user roles and the user groups as an 
 
 `pages.users_users` in `config.json` disables it (native page).
 
+## Items subfilter
+
+On **Data collection › Hosts › Items** (and the items of a template) the panel shows the native item subfilter
+vertically, like the [Latest data subfilter](#latest-data-subfilter): one section per list (*Tags*, *Hosts*, *Types*,
+*Type of information*, *Status*, *State*, *Template*, *With triggers*, *Discovery*, *History*, *Trends*,
+*Interval*), with the native counts. *Tags* (one native list of `tag: value`) is shown as one group per tag name, the
+priority tags (`subfilter_priority_tags`) first. *Tags* and *Types* are open at first.
+
+- Click a value: selects only that value of its list (for tags: of its tag; values of other tags stay) and reloads
+  the list, as the native subfilter does; a click on the value already selected alone deselects it. **Ctrl/⌘ +
+  click** adds or removes the value.
+- The native subfilter (below the filter) is hidden while the panel is shown, and comes back when the panel is
+  hidden. Zabbix shows a list only when it has at least two values and the filter returns more than one item.
+
+`pages.data_collection_items` in `config.json` disables it (native page).
+
 ## Dashboard widget
 
 **Host group tree** widget: the same tree, header (expand/collapse all on the left edge), search box, row menu
@@ -349,19 +374,26 @@ of the main menu with a submenu:
 | Item | Content |
 |---|---|
 | *All dashboards* | The native dashboard list. Always first. |
-| `Menu` | One submenu per prefix: the dashboards named `Menu/<name>`, shown as `<name>`. |
-| *Other* | The dashboards without `/` (or with nothing before / after it), with their full name. Always last, shown only if there are any. |
+| `Menu` | One menu per prefix: its submenus (`Menu/Submenu/<name>`), then its dashboards (`Menu/<name>`), shown without the prefix. |
+| *•* | The dashboards without a menu, with their full name. Always last, shown only if there are any. |
 
-- The name is split at the **first** `/`: `Network/Core/Rome` is `Core/Rome` in the *Network* menu. Spaces around
-  the parts are ignored. Menus are case-sensitive (`Network` and `network` are two menus).
+- Names are split at `/`, at most three parts: `Menu/<name>` or `Menu/Submenu/<name>`; what follows the second `/`
+  stays in the name (`A/B/C/D` is `C/D` in *A › B*). `//` is a slash that does not separate: `TCP//IP/Overview` is
+  *Overview* in the menu *TCP/IP*. Spaces around the parts are ignored; a name with an empty part (`/Name`, `Menu/`)
+  goes to *•* as it is. Menus are case-sensitive (`Network` and `network` are two menus).
+- When no dashboard has a menu, the first five dashboards are directly under *Dashboards* and the others under *•*.
 - Only the dashboards the user can see in *All dashboards* (same API call).
 - Menus and the dashboards inside them are in the alphabetical order of the *All dashboards* list (natural,
   case-insensitive).
-- On a dashboard its item and its menu are highlighted; *Dashboards* is open (only when the sidebar is not compact, as
-  the native menu), the menu of the dashboard opens on click.
-- Built on the server when the page is rendered: no JavaScript, nothing on AJAX requests and in kiosk mode. If
-  anything goes wrong, the native *Dashboards* link stays (the error is written to the web server log as
-  `[dashboard-menu] ...`).
+- Long names are cut with an ellipsis; the full name is in the tooltip.
+- On a dashboard its item and its menus are highlighted; *Dashboards* is open (only when the sidebar is not compact, as
+  the native menu), the menus of the dashboard open on click.
+- **Dashboard page**: after *All dashboards* the ‹ › buttons (as in the time selector) open the previous / next
+  dashboard in the order of the menu (tooltip: its name; disabled at the ends), and the menus of the name are shown as
+  separate items before it: `All dashboards ‹ › Menu / Submenu / [Name]`.
+- The menu is built on the server when the page is rendered, nothing on AJAX requests and in kiosk mode; the buttons
+  and the path are added by a small script on the dashboard page. If anything goes wrong, the native *Dashboards*
+  link stays (the error is written to the web server log as `[dashboard-menu] ...`).
 
 ## Create maintenance
 
@@ -426,7 +458,7 @@ is JSON with comments: `//` and `/* */` are allowed, and the shipped file descri
 
 | Option | Default | Meaning |
 |---|---|---|
-| `pages` | all `true` | Enables the tree page by page: `monitoring_hosts` (Monitoring › Hosts), `monitoring_problems` (Monitoring › Problems), `data_collection_hosts` (Data collection › Hosts), `monitoring_latest` (Monitoring › Latest data: subfilter), `data_collection_templates` (Data collection › Templates), `users_users` (Users › Users). A disabled page is left native. The browser remembers it, so the next visits ask only for the configuration and the tree comes back by itself when the page is enabled again. |
+| `pages` | all `true` | Enables the tree page by page: `monitoring_hosts` (Monitoring › Hosts), `monitoring_problems` (Monitoring › Problems), `data_collection_hosts` (Data collection › Hosts), `monitoring_latest` (Monitoring › Latest data: subfilter), `data_collection_templates` (Data collection › Templates), `users_users` (Users › Users), `data_collection_items` (Data collection › Hosts › Items: subfilter). A disabled page is left native. The browser remembers it, so the next visits ask only for the configuration and the tree comes back by itself when the page is enabled again. |
 | `show_column_headers` | `false` | Shows the column headers above the tree (*Host groups* · *Hosts* · *Problems* / *Availability*). |
 | `show_expand_collapse_buttons` | `true` | Shows the expand all / collapse all button in the panel header. |
 | `open_forms_in_place` | `true` | *Edit host group* / *Add group* open the host group form on the current page. `false` = through *Data collection › Host groups* (see below). |

@@ -44,7 +44,7 @@ hostgrouptree-widget/                widget -> <frontend>/modules/hostgrouptree-
   assets/js/class.widget.js          the panel tree rewritten as a CWidget class
   assets/css/widget.css              the panel CSS with the hgtw- prefix (independent from the panel module)
 dashboard-menu/                      dashboard menu -> <frontend>/modules/dashboard-menu
-  manifest.json                      id dashboard_menu, namespace DashboardMenu, no actions, no assets
+  manifest.json                      id dashboard_menu, namespace DashboardMenu, no actions; assets dashboard-menu.js/.css
   Module.php                         onBeforeAction(): rebuilds the Dashboards item of menu.main
 tests/php/*_test.php                 PHP tests with stub classes
 tests/mock/{panel,widget}_server.py  mock pages for the browser
@@ -81,6 +81,12 @@ Deploy and package use **committed** files (`git archive`): commit first.
 - **Templates (MODE `templates`)**: same tree with template groups (`mode=templates` + `template_filter` →
   `getTemplateTree()`, number of templates in `hosts`, editable only); classic filter like `config`
   (`CLASSIC_FILTER`: `filter_groups[]`, `applyClassicFilter()`); no dots (`HAS_DOTS`), no row menu.
+- **Items (MODE `items`, `item.list`)**: like Latest data (`NATIVE_SUB`: config only, the subfilter read from the
+  page). `itemSubfilter()` finds the table of `span.subfilter` in the classic filter footer and marks it
+  `.hgt-native-subfilter` (hidden by CSS). Values: `a.link-action[data-name="subfilter_<key>[]"][data-value]`;
+  *Tags* (`tag: value`) regrouped by tag (`itemTagGroups()`, siblings = values of the tag). A click does not use the
+  native link: `applyItemSubfilter()` rebuilds the native URL from `view._init_filter_values` + `zabbixUrl()` with
+  single selection (the native handler only adds/removes one value). Same markup and `const view` in 7.0 and 8.0.
 - **Users (MODE `users`)**: accordion like Latest data (`SUB_MODE`), data from `mode=users` + `user_filter`
   (`getUserCounts()`: roles counted with text fields + selected groups, groups with text fields + selected roles).
   `userSections()` builds the sections; items have `activate()` instead of a native link, which toggles the id in
@@ -117,7 +123,7 @@ Deploy and package use **committed** files (`git archive`): commit first.
 
 ## config.json
 
-Keys: `pages` (object of booleans `monitoring_hosts`, `monitoring_problems`, `data_collection_hosts`),
+Keys: `pages` (object of booleans `monitoring_hosts`, `monitoring_problems`, `data_collection_hosts`, `monitoring_latest`, `data_collection_templates`, `users_users`, `data_collection_items`),
 `show_column_headers`, `show_expand_collapse_buttons`, `open_forms_in_place`, `refresh_interval`,
 `maintenance_period_minutes`, `problem_limit`. The file is JSON **with comments** (`stripJsonComments()` before
 `json_decode`); every key has a comment in the shipped file. Read by `readConfig()` (merged over `CONFIG_DEFAULTS`,
@@ -165,6 +171,13 @@ disabled pages build nothing and only call the endpoint with `config_only=1`; if
   `web.dashboard.dashboardid`, like `CControllerDashboardView`. Only the top item gets `is-expanded` (unless the sidebar
   is compact): third-level menus are `position: fixed` popups placed by `CSidebar.updateSubmenuPosition()` on the
   expand event, one expanded server-side stays at `top: 0`.
+- Names: `splitName()` (PHP) = `splitName()` in `assets/js/dashboard-menu.js` (keep them identical): `//` → literal
+  `/` (NUL placeholder), split at `/` into at most 3 parts, trimmed, an empty part → *•* with the full name.
+  Menus: submenus first, then dashboards; no menus at all → first `DIRECT_ITEMS` (5) on the first level.
+- Dashboard leaves carry `data-dashboardid` / `data-name` (li): the JS reads them in DOM order for ‹ › on
+  `dashboard.view` (breadcrumb `#dashboard-direct-link`: buttons appended to the *All dashboards* li, whose `/` is
+  removed; menu parts as `li.dm-group` before the name; a MutationObserver re-splits after the native page writes the
+  full name on save).
 - Dashboards: `dashboard.get` **without `limit`** (8.0 rejects the parameter: the call returns false and adds an
   error message); order `strnatcasecmp` (= `order_result`).
   Name split at the first `/`, parts trimmed; empty menu or name → *Other* with the full name.

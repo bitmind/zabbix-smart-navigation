@@ -11,7 +11,7 @@ GET /set?page=<pages key>&v=0|1 changes config.json "pages" in the fake endpoint
 """
 import http.server, json, sys, urllib.parse, os
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
-STATE = {'pages': {'monitoring_hosts': True, 'monitoring_problems': True, 'data_collection_hosts': True, 'monitoring_latest': True, 'data_collection_templates': True, 'users_users': True}, 'calls': []}
+STATE = {'pages': {'monitoring_hosts': True, 'monitoring_problems': True, 'data_collection_hosts': True, 'monitoring_latest': True, 'data_collection_templates': True, 'users_users': True, 'data_collection_items': True}, 'calls': []}
 # Classic filter forms (CFilter, form zbx_filter) of Data collection > Templates and Users > Users.
 CLASSIC = {
     'template.list': '<input name="filter_name" value="Linux"><input type="hidden" name="filter_groups[]" value="__G__">',
@@ -77,6 +77,45 @@ function drop(field, value) {
 view.filter = {_active_item: {unsetSubfilter: drop}, setSubfilter: (f, v) => change(f, v, true)};
 renderNative();
 </script>"""
+# Data collection > Items: classic filter whose footer is the subfilter table (app/partials/item.list.filter.php),
+# built from the subfilter_*[] of the URL; "view" and zabbixUrl() as in item.list.js.php / functions.js.
+ITEM_SUB = [('subfilter_tags', 'Tags', [('component: cpu', 'component: cpu', 20), ('component: memory', 'component: memory', 15),
+             ('component: network', 'component: network', 30), ('scope: availability', 'scope: availability', 10),
+             ('target: linux', 'target: linux', 50), ('class: ', 'class: ', 4)]),
+            ('subfilter_types', 'Types', [('0', 'Zabbix agent', 60), ('7', 'Zabbix agent (active)', 40), ('18', 'Dependent item', 25), ('3', 'Simple check', 0)]),
+            ('subfilter_status', 'Status', [('0', 'Enabled', 120), ('1', 'Disabled', 5)]),
+            ('subfilter_state', 'State', [('0', 'Normal', 118), ('1', 'Not supported', 7)])]
+
+def items_filter(q):
+    rows = '<tr class="hover-nobg"><td><h4>Subfilter <span class="grey">affects only filtered data</span></h4></td></tr>'
+    for key, label, values in ITEM_SUB:
+        sel = q.get(key + '[]', [])
+        cells = []
+        for value, name, count in values:
+            on = value in sel
+            prefix = '+' if sel and not on and count else ''
+            inner = (f'<a class="link-action" data-name="{key}[]" data-value="{value}">{name}</a>' if count or on
+                     else f'<span class="grey">{name}</span>')
+            hidden = f'<input type="hidden" name="{key}[]" value="{value}">' if on else ''
+            cells.append(f'<span class="subfilter{" subfilter-enabled" if on else ""}">{inner}{hidden} <sup>{prefix}{count}</sup></span>')
+        rows += f'<tr><td><h3>{label}</h3>{" ".join(cells)}</td></tr>'
+    init = {k: v for k, v in q.items() if k.endswith('[]')}
+    init = {k[:-2]: v for k, v in init.items()}
+    init.update({'action': 'item.list', 'context': 'host', 'filter_name': q.get('filter_name', [''])[0]})
+    return ('<div class="filter-container"><form name="zbx_filter" style="border:1px solid #ccc;padding:10px">'
+            '<input name="filter_name" value=""><button type="submit">Apply</button>'
+            f'<table class="list-table">{rows}</table></form></div>'
+            '<script>function zabbixUrl(args) { const u = new URLSearchParams(); for (const [k, v] of Object.entries(args)) {'
+            ' if (Array.isArray(v)) v.forEach((x) => u.append(k + "[]", x)); else u.append(k, v); } return "zabbix.php?" + u; }'
+            f'const view = new class {{ constructor() {{ this._init_filter_values = {json.dumps(init)}; }} }};'
+            # Native handler (item.list.js.php): adds / removes the clicked value and reloads.
+            'document.querySelector("form[name=zbx_filter]").addEventListener("click", (e) => {'
+            ' const t = e.target; if (!t.matches(".link-action") || !t.closest(".subfilter")) return;'
+            ' const f = {...view._init_filter_values, subfilter_set: 1}; const k = t.dataset.name.replace(/\\[\\]$/, "");'
+            ' const list = (f[k] || []).slice(); const i = list.indexOf(t.dataset.value);'
+            ' if (t.closest(".subfilter").matches(".subfilter-enabled")) { if (i >= 0) list.splice(i, 1); } else list.push(t.dataset.value);'
+            ' f[k] = list; window.NATIVE_CLICK = t.dataset.value; location.href = zabbixUrl(f); });</script>')
+
 PAGE = """<!doctype html><html lang="en" theme="__THEME__"><head><meta charset="utf-8">
 <link rel="stylesheet" href="/modules/hostgrouptree/assets/css/hostgrouptree.css"></head>
 <body><aside class="sidebar" style="position:fixed;left:0;top:0;bottom:0;width:200px;background:#333"></aside>
@@ -124,7 +163,9 @@ class H(http.server.BaseHTTPRequestHandler):
             dark = theme.startswith('dark') or theme == 'hc-dark'
             page = PAGE.replace('__THEME__', theme).replace('__LIST__', LATEST if a == 'latest.view' else DATATABLE if q.get('datatable') else
                 '<table class="list-table" style="width:100%;border:1px solid #ccc"><tbody><tr><td>host1</td></tr><tr><td>host2</td></tr></tbody></table>')
-            if a in CLASSIC:
+            if a == 'item.list':
+                filt = items_filter(q)
+            elif a in CLASSIC:
                 form = CLASSIC[a].replace('__G__', q.get('filter_groups[]', [''])[0])
                 for k in ('filter_roles[]', 'filter_usrgrpids[]'):
                     if k in q or 'filter_set' in q:
