@@ -1,0 +1,29 @@
+/* Dashboard menu. */
+
+/* Long names are cut with an ellipsis (the full name is in the tooltip). */
+.menu-main #dashboard .submenu a {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* Popup menus (third level and below) grow with their content: limit them. */
+.menu-main #dashboard .submenu .submenu a {
+	max-width: 320px;
+}
+
+/* Room for the arrow of the items that open a menu. */
+.menu-main #dashboard .submenu .has-submenu > a {
+	padding-right: 32px;
+}
+
+/* Dashboard navigation line: "All dashboards < > Menu / [Name]". */
+.header-navigation .breadcrumbs > li.dm-nav-item::after {
+	content: none !important;
+}
+
+.header-navigation .dm-nav {
+	display: inline-flex;
+	align-items: center;
+	margin: 0 6px 0 2px;
+	vertical-align: top;
+}

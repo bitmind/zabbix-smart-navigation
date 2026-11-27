@@ -18,14 +18,28 @@ use Zabbix\Core\CModule;
 /**
  * Dashboard menu: the main menu item "Dashboards" becomes a submenu.
  *
- * Dashboards named "<menu>/<dashboard>" are grouped in a submenu per <menu>; the others go to "Other".
- * Items, in this order: All dashboards (dashboard.list), the menus, Other.
+ * Dashboard names are split at "/" (at most three parts, "//" is a literal slash):
+ * - "Menu/Name"          -> Menu > Name;
+ * - "Menu/Submenu/Name"  -> Menu > Submenu > Name (the rest after the second "/" stays in the name);
+ * - names without "/" (or with an empty part) go to the "•" menu, with their full name.
+ * Items, in this order: All dashboards (dashboard.list), the menus, "•". Inside a menu: submenus, then dashboards.
+ * When no dashboard has a menu, the first DIRECT_ITEMS dashboards are on the first level and the others under "•".
  *
- * Dashboards come from dashboard.get (the API returns only the dashboards the user can read); menus and dashboards are sorted like the list (natural, case-insensitive, by name).
+ * Dashboards come from dashboard.get (the API returns only the dashboards the user can read); menus and dashboards
+ * are sorted like the list (natural, case-insensitive, by name).
+ *
+ * Dashboard items carry data-dashboardid / data-name: assets/js/dashboard-menu.js reads them (menu order) for the
+ * previous / next buttons of the dashboard page.
  */
 class Module extends CModule {
 
 	// Legacy pages that never render the menu (images, maps).
+	// Label of the menu with the dashboards that have no menu (bullet).
+	public const OTHER_LABEL = "\u{2022}";
+
+	// Dashboards on the first level when no dashboard has a menu.
+	public const DIRECT_ITEMS = 5;
+
 	private const NO_MENU_PAGES = ['chart.php', 'chart2.php', 'chart3.php', 'chart4.php', 'chart6.php', 'chart7.php',
 		'image.php', 'imgstore.php', 'map.php'
 	];
@@ -78,19 +92,28 @@ class Module extends CModule {
 			'output' => ['dashboardid', 'name']
 		]);
 
-		$menu = self::groupDashboards($dashboards ?: []);
+		$tree = self::groupDashboards($dashboards ?: []);
 
 		$submenu = new CMenu([
 			(new CMenuItem(_('All dashboards')))
 				->setUrl((new CUrl('zabbix.php'))->setArgument('action', 'dashboard.list'), 'dashboard.list')
 		]);
 
-		foreach ($menu['menus'] as $name => $items) {
-			$submenu->add((new CMenuItem($name))->setSubMenu(self::dashboardMenu($items)));
+		foreach ($tree['menus'] as $name => $menu) {
+			$submenu->add(self::folderItem((string) $name, self::menuContent($menu)));
 		}
 
-		if ($menu['other']) {
-			$submenu->add((new CMenuItem(_('Other')))->setSubMenu(self::dashboardMenu($menu['other'])));
+		$other = $tree['other'];
+
+		// No menus at all: the first dashboards directly on the first level.
+		if (!$tree['menus']) {
+			foreach (array_splice($other, 0, self::DIRECT_ITEMS) as $dashboard) {
+				$submenu->add(self::dashboardItem($dashboard));
+			}
+		}
+
+		if ($other) {
+			$submenu->add(self::folderItem(self::OTHER_LABEL, self::menuContent(['submenus' => [], 'items' => $other])));
 		}
 
 		$item->setSubMenu($submenu);
@@ -134,59 +157,119 @@ class Module extends CModule {
 	}
 
 	/**
+	 * Splits a dashboard name into menu parts and name ("//" = literal "/").
+	 *
+	 * @return array  [<menu>, (<submenu>,) <name>] trimmed, or [<full name>] when there is no menu.
+	 */
+	private static function splitName(string $name): array {
+		$escaped = str_replace('//', "\0", $name);
+		$parts = explode('/', $escaped, 3);
+
+		if (count($parts) == 1) {
+			return [str_replace("\0", '/', $escaped)];
+		}
+
+		foreach ($parts as &$part) {
+			$part = trim(str_replace("\0", '/', $part));
+
+			// "/Name", "Menu/", "Menu//": not a menu, shown with the name as it is.
+			if ($part === '') {
+				return [$name];
+			}
+		}
+		unset($part);
+
+		return $parts;
+	}
+
+	/**
 	 * @param array $dashboards  [['dashboardid' => .., 'name' => ..], ...]
 	 *
-	 * @return array  ['menus' => [<menu> => [['dashboardid', 'name'], ...]], 'other' => [['dashboardid', 'name'], ...]]
-	 *                Menus and dashboards in natural case-insensitive order; "name" without the menu prefix.
+	 * @return array  [
+	 *                  'menus' => [<menu> => ['submenus' => [<submenu> => [<item>, ...]], 'items' => [<item>, ...]]],
+	 *                  'other' => [<item>, ...]
+	 *                ]
+	 *                <item> = ['dashboardid', 'name' (shown), 'full_name']. Natural case-insensitive order everywhere.
 	 */
 	private static function groupDashboards(array $dashboards): array {
 		$menus = [];
 		$other = [];
 
 		foreach ($dashboards as $dashboard) {
-			$parts = explode('/', $dashboard['name'], 2);
-			$menu = trim($parts[0]);
-			$name = count($parts) == 2 ? trim($parts[1]) : '';
+			$parts = self::splitName($dashboard['name']);
+			$item = [
+				'dashboardid' => $dashboard['dashboardid'],
+				'name' => end($parts),
+				'full_name' => $dashboard['name']
+			];
 
-			// "Name", "/Name" or "Menu/" have no menu or no name: shown as they are among the others.
-			if ($menu === '' || $name === '') {
-				$other[] = ['dashboardid' => $dashboard['dashboardid'], 'name' => $dashboard['name']];
+			if (count($parts) == 1) {
+				$other[] = $item;
 			}
 			else {
-				$menus[$menu][] = ['dashboardid' => $dashboard['dashboardid'], 'name' => $name];
+				$menus[$parts[0]] ??= ['submenus' => [], 'items' => []];
+
+				if (count($parts) == 3) {
+					$menus[$parts[0]]['submenus'][$parts[1]][] = $item;
+				}
+				else {
+					$menus[$parts[0]]['items'][] = $item;
+				}
 			}
 		}
-
-		uksort($menus, 'strnatcasecmp');
 
 		$by_name = static fn(array $a, array $b): int => strnatcasecmp($a['name'], $b['name']);
 
-		foreach ($menus as &$items) {
-			usort($items, $by_name);
+		uksort($menus, 'strnatcasecmp');
+
+		foreach ($menus as &$menu) {
+			uksort($menu['submenus'], 'strnatcasecmp');
+
+			foreach ($menu['submenus'] as &$items) {
+				usort($items, $by_name);
+			}
+			unset($items);
+
+			usort($menu['items'], $by_name);
 		}
-		unset($items);
+		unset($menu);
 
 		usort($other, $by_name);
 
 		return ['menus' => $menus, 'other' => $other];
 	}
 
-	private static function dashboardMenu(array $items): CMenu {
-		$menu = new CMenu();
+	// Content of a menu: its submenus first, then its dashboards.
+	private static function menuContent(array $menu): CMenu {
+		$content = new CMenu();
 
-		foreach ($items as $dashboard) {
-			$menu->add(
-				(new CMenuItem($dashboard['name']))
-					->setTitle($dashboard['name'])
-					->setUrl(
-						(new CUrl('zabbix.php'))
-							->setArgument('action', 'dashboard.view')
-							->setArgument('dashboardid', $dashboard['dashboardid']),
-						'dashboard.view?dashboardid='.$dashboard['dashboardid']
-					)
-			);
+		foreach ($menu['submenus'] as $name => $items) {
+			$content->add(self::folderItem((string) $name, self::menuContent(['submenus' => [], 'items' => $items])));
 		}
 
-		return $menu;
+		foreach ($menu['items'] as $dashboard) {
+			$content->add(self::dashboardItem($dashboard));
+		}
+
+		return $content;
+	}
+
+	private static function folderItem(string $label, CMenu $content): CMenuItem {
+		return (new CMenuItem($label))
+			->setTitle($label)
+			->setSubMenu($content);
+	}
+
+	private static function dashboardItem(array $dashboard): CMenuItem {
+		return (new CMenuItem($dashboard['name']))
+			->setTitle($dashboard['name'])
+			->setAttribute('data-dashboardid', $dashboard['dashboardid'])
+			->setAttribute('data-name', $dashboard['full_name'])
+			->setUrl(
+				(new CUrl('zabbix.php'))
+					->setArgument('action', 'dashboard.view')
+					->setArgument('dashboardid', $dashboard['dashboardid']),
+				'dashboard.view?dashboardid='.$dashboard['dashboardid']
+			);
 	}
 }
