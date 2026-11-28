@@ -33,13 +33,19 @@ use Zabbix\Core\CModule;
  */
 class Module extends CModule {
 
-	// Legacy pages that never render the menu (images, maps).
 	// Label of the menu with the dashboards that have no menu (bullet).
 	public const OTHER_LABEL = "\u{2022}";
 
 	// Dashboards on the first level when no dashboard has a menu.
 	public const DIRECT_ITEMS = 5;
 
+	/*
+	 * Labels of the first level (inside the sidebar) longer than this are cut: a long label widens the whole sidebar.
+	 * The levels below are popups, cut by CSS (assets/css/dashboard-menu.css).
+	 */
+	public const FIRST_LEVEL_LENGTH = 15;
+
+	// Legacy pages that never render the menu (images, maps).
 	private const NO_MENU_PAGES = ['chart.php', 'chart2.php', 'chart3.php', 'chart4.php', 'chart6.php', 'chart7.php',
 		'image.php', 'imgstore.php', 'map.php'
 	];
@@ -100,7 +106,7 @@ class Module extends CModule {
 		]);
 
 		foreach ($tree['menus'] as $name => $menu) {
-			$submenu->add(self::folderItem((string) $name, self::menuContent($menu)));
+			$submenu->add(self::folderItem((string) $name, self::menuContent($menu), true));
 		}
 
 		$other = $tree['other'];
@@ -108,7 +114,7 @@ class Module extends CModule {
 		// No menus at all: the first dashboards directly on the first level.
 		if (!$tree['menus']) {
 			foreach (array_splice($other, 0, self::DIRECT_ITEMS) as $dashboard) {
-				$submenu->add(self::dashboardItem($dashboard));
+				$submenu->add(self::dashboardItem($dashboard, true));
 			}
 		}
 
@@ -254,14 +260,21 @@ class Module extends CModule {
 		return $content;
 	}
 
-	private static function folderItem(string $label, CMenu $content): CMenuItem {
-		return (new CMenuItem($label))
+	// First level: at most FIRST_LEVEL_LENGTH characters, then an ellipsis (the full label is in the tooltip).
+	private static function shortLabel(string $label): string {
+		return mb_strlen($label) > self::FIRST_LEVEL_LENGTH
+			? rtrim(mb_substr($label, 0, self::FIRST_LEVEL_LENGTH))."\u{2026}"
+			: $label;
+	}
+
+	private static function folderItem(string $label, CMenu $content, bool $first_level = false): CMenuItem {
+		return (new CMenuItem($first_level ? self::shortLabel($label) : $label))
 			->setTitle($label)
 			->setSubMenu($content);
 	}
 
-	private static function dashboardItem(array $dashboard): CMenuItem {
-		return (new CMenuItem($dashboard['name']))
+	private static function dashboardItem(array $dashboard, bool $first_level = false): CMenuItem {
+		return (new CMenuItem($first_level ? self::shortLabel($dashboard['name']) : $dashboard['name']))
 			->setTitle($dashboard['name'])
 			->setAttribute('data-dashboardid', $dashboard['dashboardid'])
 			->setAttribute('data-name', $dashboard['full_name'])

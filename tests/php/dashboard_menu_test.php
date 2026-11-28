@@ -11,6 +11,17 @@ namespace {
 	$class = new ReflectionClass('Modules\DashboardMenu\Module');
 	$split = $class->getMethod('splitName');
 	$group = $class->getMethod('groupDashboards');
+	$short = $class->getMethod('shortLabel');
+
+	check('short label kept', $short->invoke(null, 'Applications'), 'Applications');
+	check('15 characters kept', $short->invoke(null, '123456789012345'), '123456789012345');
+	check('longer label cut at 15 + ellipsis', $short->invoke(null, 'ApplicationsApplications'),
+		"ApplicationsApp\u{2026}"
+	);
+	check('multibyte counted as characters', $short->invoke(null, str_repeat("\u{00e8}", 16)),
+		str_repeat("\u{00e8}", 15)."\u{2026}"
+	);
+	check('no space before the ellipsis', $short->invoke(null, 'Network devices and more'), "Network devices\u{2026}");
 
 	check('no slash', $split->invoke(null, 'Global view'), ['Global view']);
 	check('menu / name, trimmed', $split->invoke(null, ' Network / Core '), ['Network', 'Core']);

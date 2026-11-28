@@ -1,12 +1,12 @@
 /* Dashboard menu. */
 
-/* Long names are cut with an ellipsis (the full name is in the tooltip). */
+/* Long names are cut with an ellipsis (the full name is in the tooltip). The first level is cut by Module.php. */
 .menu-main #dashboard .submenu a {
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
 
-/* Popup menus (third level and below) grow with their content: limit them. */
+/* Popup menus (second level and below) grow with their content: limit them. */
 .menu-main #dashboard .submenu .submenu a {
 	max-width: 320px;
 }
@@ -24,6 +24,36 @@
 .header-navigation .dm-nav {
 	display: inline-flex;
 	align-items: center;
-	margin: 0 6px 0 2px;
-	vertical-align: top;
+	margin: 0 4px 0 2px;
+	vertical-align: middle;
+}
+
+/* All dashboards: menu columns, owner, rename. */
+.dashboard-list.dm-list td.dm-level {
+	color: #768d99;
+	white-space: nowrap;
+	max-width: 240px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.dashboard-list.dm-list td.dm-owner {
+	white-space: nowrap;
+}
+
+.dashboard-list.dm-list .dm-rename {
+	margin-left: 4px;
+	vertical-align: middle;
+	opacity: 0;
+}
+
+.dashboard-list.dm-list tr:hover .dm-rename,
+.dashboard-list.dm-list .dm-rename:focus {
+	opacity: 1;
+}
+
+.dashboard-list.dm-list .dm-rename-input {
+	width: 100%;
+	max-width: 480px;
+	box-sizing: border-box;
 }
