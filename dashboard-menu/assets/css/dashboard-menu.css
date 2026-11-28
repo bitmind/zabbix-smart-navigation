@@ -16,7 +16,7 @@
 	padding-right: 32px;
 }
 
-/* Dashboard navigation line: "All dashboards < > Menu / [Name]". */
+/* Dashboard navigation line: "All dashboards < > [Name]". */
 .header-navigation .breadcrumbs > li.dm-nav-item::after {
 	content: none !important;
 }

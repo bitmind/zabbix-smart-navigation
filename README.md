@@ -85,14 +85,14 @@ The same release works on [Zabbix 7.0](#zabbix-70) and 8.0.
 - Name the dashboards `Menu/Dashboard` or `Menu/Submenu/Dashboard`: *Dashboards* in the main menu shows the menus
   (`//` = a slash that is not a separator).
 - *All dashboards* first, the dashboards without `/` under *•* at the end (no menus at all: the first five on top).
-- On a dashboard: ‹ › buttons for the previous / next dashboard of the menu, and the menu path before the name.
+- On a dashboard: ‹ › buttons for the previous / next dashboard of the menu.
 - Only the dashboards you can see, in the order of the *All dashboards* list.
 
 ## What's new
 
 | Version | Changes |
 |---|---|
-| 1.27.0 | **Data collection › Hosts › Items**: the item subfilter in the panel, as on Latest data (see [Items subfilter](#items-subfilter)); `config.json`: `pages.data_collection_items`. **Dashboard menu**: `Menu/Submenu/Dashboard` (third level), `//` as a literal slash, *Other* renamed *•*, the first five dashboards on top when no dashboard has a menu, long names cut; on a dashboard, previous / next buttons and the menu path in the navigation line. |
+| 1.27.0 | **Data collection › Hosts › Items**: the item subfilter in the panel, as on Latest data (see [Items subfilter](#items-subfilter)); `config.json`: `pages.data_collection_items`. **Dashboard menu**: `Menu/Submenu/Dashboard` (third level), `//` as a literal slash, *Other* renamed *•*, the first five dashboards on top when no dashboard has a menu, long names cut; on a dashboard, previous / next buttons in the navigation line. |
 | 1.26.0 | New module **Smart navigation dashboard menu** (`dashboard-menu/`): *Dashboards* in the main menu becomes a submenu, dashboards named `Menu/Dashboard` grouped by menu, plus *All dashboards* and *Other* (see [Dashboard menu](#dashboard-menu)). |
 | 1.25.0 | Renamed **Smart navigation panels for Zabbix**: modules *Smart navigation panels* and *Smart navigation widget* (the widget type is still *Host group tree*). Only the display names change: module ids, folders and settings are the same, nothing to do after the upgrade. |
 | 1.24.1 | Dot button: filled = on, empty = off, tooltip and default per page (Problems on, Hosts off, Data collection › Hosts on, Templates off). Hover tooltips: full name only when cut, Ctrl/Cmd hint on the other rows while one is selected. |
@@ -389,10 +389,9 @@ of the main menu with a submenu:
 - On a dashboard its item and its menus are highlighted; *Dashboards* is open (only when the sidebar is not compact, as
   the native menu), the menus of the dashboard open on click.
 - **Dashboard page**: after *All dashboards* the ‹ › buttons (as in the time selector) open the previous / next
-  dashboard in the order of the menu (tooltip: its name; disabled at the ends), and the menus of the name are shown as
-  separate items before it: `All dashboards ‹ › Menu / Submenu / [Name]`.
+  dashboard in the order of the menu (tooltip: its name; disabled at the ends): `All dashboards ‹ › [Name]`.
 - The menu is built on the server when the page is rendered, nothing on AJAX requests and in kiosk mode; the buttons
-  and the path are added by a small script on the dashboard page. If anything goes wrong, the native *Dashboards*
+  are added by a small script on the dashboard page. If anything goes wrong, the native *Dashboards*
   link stays (the error is written to the web server log as `[dashboard-menu] ...`).
 
 ## Create maintenance

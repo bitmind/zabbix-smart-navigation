@@ -171,13 +171,11 @@ disabled pages build nothing and only call the endpoint with `config_only=1`; if
   `web.dashboard.dashboardid`, like `CControllerDashboardView`. Only the top item gets `is-expanded` (unless the sidebar
   is compact): third-level menus are `position: fixed` popups placed by `CSidebar.updateSubmenuPosition()` on the
   expand event, one expanded server-side stays at `top: 0`.
-- Names: `splitName()` (PHP) = `splitName()` in `assets/js/dashboard-menu.js` (keep them identical): `//` → literal
-  `/` (NUL placeholder), split at `/` into at most 3 parts, trimmed, an empty part → *•* with the full name.
+- Names: `splitName()`: `//` → literal `/` (NUL placeholder), split at `/` into at most 3 parts, trimmed, an empty part → *•* with the full name.
   Menus: submenus first, then dashboards; no menus at all → first `DIRECT_ITEMS` (5) on the first level.
 - Dashboard leaves carry `data-dashboardid` / `data-name` (li): the JS reads them in DOM order for ‹ › on
   `dashboard.view` (breadcrumb `#dashboard-direct-link`: buttons appended to the *All dashboards* li, whose `/` is
-  removed; menu parts as `li.dm-group` before the name; a MutationObserver re-splits after the native page writes the
-  full name on save).
+  removed; the name is left as the native page shows it).
 - Dashboards: `dashboard.get` **without `limit`** (8.0 rejects the parameter: the call returns false and adds an
   error message); order `strnatcasecmp` (= `order_result`).
   Name split at the first `/`, parts trimmed; empty menu or name → *Other* with the full name.
