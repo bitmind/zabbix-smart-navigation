@@ -168,8 +168,13 @@
 				cell.className = 'dm-level';
 
 				if (level < item.parts.length - 1) {
-					cell.textContent = item.parts[level];
-					cell.title = item.parts[level];
+					// A block in the cell: a table cell alone cannot be cut with an ellipsis.
+					const label = document.createElement('span');
+
+					label.className = 'grey';
+					label.textContent = item.parts[level];
+					label.title = item.parts[level];
+					cell.appendChild(label);
 				}
 
 				name_cell.before(cell);

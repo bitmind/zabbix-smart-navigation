@@ -28,17 +28,18 @@
 	vertical-align: middle;
 }
 
-/* All dashboards: menu columns, owner, rename. */
-.dashboard-list.dm-list td.dm-level {
-	color: #768d99;
+/* Menu columns and owner as narrow as their content: the name column takes the rest. */
+.dashboard-list.dm-list td.dm-level,
+.dashboard-list.dm-list td.dm-owner {
+	width: 1%;
 	white-space: nowrap;
-	max-width: 240px;
-	overflow: hidden;
-	text-overflow: ellipsis;
 }
 
-.dashboard-list.dm-list td.dm-owner {
-	white-space: nowrap;
+.dashboard-list.dm-list td.dm-level > span {
+	display: block;
+	max-width: 200px;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 .dashboard-list.dm-list .dm-rename {
