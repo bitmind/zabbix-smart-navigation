@@ -44,7 +44,9 @@ hostgrouptree-widget/                widget -> <frontend>/modules/hostgrouptree-
   assets/js/class.widget.js          the panel tree rewritten as a CWidget class
   assets/css/widget.css              the panel CSS with the hgtw- prefix (independent from the panel module)
 dashboard-menu/                      dashboard menu -> <frontend>/modules/dashboard-menu
-  manifest.json                      id dashboard_menu, namespace DashboardMenu, no actions; assets dashboard-menu.js/.css
+  manifest.json                      id dashboard_menu, namespace DashboardMenu; assets dashboard-menu.js/.css
+  actions/DashboardMenuList.php      dashboardmenu.list: owners of the listed dashboards + rename CSRF token (JSON)
+  actions/DashboardMenuRename.php    dashboardmenu.rename: POST dashboard.update(name) (JSON)
   Module.php                         onBeforeAction(): rebuilds the Dashboards item of menu.main
 tests/php/*_test.php                 PHP tests with stub classes
 tests/mock/{panel,widget}_server.py  mock pages for the browser
@@ -162,7 +164,7 @@ disabled pages build nothing and only call the endpoint with `config_only=1`; if
 
 ## Dashboard menu
 
-- Server side only. `onBeforeAction()` runs for every module on every request, **after** the native
+- Menu: server side. `onBeforeAction()` runs for every module on every request, **after** the native
   `menu.main->setSelectedByAction()`: it works only when the menu is rendered (logged in, not kiosk, router layout
   `layout.htmlpage`, or a `CLegacyAction` that is not an image/map endpoint), so JSON/AJAX requests cost nothing.
 - The item is found by action (`getAction() === 'dashboard.view'`), not by label (translated). `setSubMenu()` turns
@@ -175,10 +177,18 @@ disabled pages build nothing and only call the endpoint with `config_only=1`; if
   Menus: submenus first, then dashboards; no menus at all → first `DIRECT_ITEMS` (5) on the first level.
 - Dashboard leaves carry `data-dashboardid` / `data-name` (li): the JS reads them in DOM order for ‹ › on
   `dashboard.view` (breadcrumb `#dashboard-direct-link`: buttons appended to the *All dashboards* li, whose `/` is
-  removed; the name is left as the native page shows it).
+  removed; the name is left as the native page shows it). Disabled while `.dashboard` has `dashboard-is-edit-mode`
+  (CDashboard; MutationObserver). Classes `btn-icon zi-chevron-*` without `btn-small` (= time selector arrows).
+- First-level labels (inside the sidebar) cut in PHP at `FIRST_LEVEL_LENGTH` (15) + ellipsis (`shortLabel()`): CSS
+  cannot, the sidebar grows with the label. Popups: CSS ellipsis at 320px.
+- `dashboard.list` (JS): native rows = checkbox, name (`td > div > a`), tags; header Name colspan 2. The JS inserts
+  `td.dm-level` cells (max depth on the page) before the name, `td.dm-owner` after it; Name colspan = levels + 1,
+  new th Owner colspan 2. `splitName()` in JS = PHP (keep identical). Owners + rename token from
+  `dashboardmenu.list` (user.get like `CDashboardHelper::getOwnerName()`); pencil only where the native checkbox is
+  enabled (= editable). Module actions check the CSRF token of the **full action name**
+  (`CCsrfTokenHelper::get('dashboardmenu.rename')`).
 - Dashboards: `dashboard.get` **without `limit`** (8.0 rejects the parameter: the call returns false and adds an
   error message); order `strnatcasecmp` (= `order_result`).
-  Name split at the first `/`, parts trimmed; empty menu or name → *Other* with the full name.
   `groupDashboards()` is tested in `tests/php/dashboard_menu_test.php`.
 - Three menu levels are native (`.menu-main .submenu .submenu` in the themes, `CMenu`/`CMenuItem` JS recursive).
 - Any exception is logged (`[dashboard-menu]`) and the native item stays.

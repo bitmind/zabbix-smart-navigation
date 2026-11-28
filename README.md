@@ -86,13 +86,14 @@ The same release works on [Zabbix 7.0](#zabbix-70) and 8.0.
   (`//` = a slash that is not a separator).
 - *All dashboards* first, the dashboards without `/` under *•* at the end (no menus at all: the first five on top).
 - On a dashboard: ‹ › buttons for the previous / next dashboard of the menu.
+- *All dashboards*: the menus in their own columns, the owner, and a pencil to rename a dashboard in place.
 - Only the dashboards you can see, in the order of the *All dashboards* list.
 
 ## What's new
 
 | Version | Changes |
 |---|---|
-| 1.27.0 | **Data collection › Hosts › Items**: the item subfilter in the panel, as on Latest data (see [Items subfilter](#items-subfilter)); `config.json`: `pages.data_collection_items`. **Dashboard menu**: `Menu/Submenu/Dashboard` (third level), `//` as a literal slash, *Other* renamed *•*, the first five dashboards on top when no dashboard has a menu, long names cut; on a dashboard, previous / next buttons in the navigation line. |
+| 1.27.0 | **Data collection › Hosts › Items**: the item subfilter in the panel, as on Latest data (see [Items subfilter](#items-subfilter)); `config.json`: `pages.data_collection_items`. **Dashboard menu**: `Menu/Submenu/Dashboard` (third level), `//` as a literal slash, *Other* renamed *•*, the first five dashboards on top when no dashboard has a menu, long names cut (first level: 15 characters); on a dashboard, previous / next buttons in the navigation line (disabled while editing); *All dashboards*: menu columns, owner, inline rename. |
 | 1.26.0 | New module **Smart navigation dashboard menu** (`dashboard-menu/`): *Dashboards* in the main menu becomes a submenu, dashboards named `Menu/Dashboard` grouped by menu, plus *All dashboards* and *Other* (see [Dashboard menu](#dashboard-menu)). |
 | 1.25.0 | Renamed **Smart navigation panels for Zabbix**: modules *Smart navigation panels* and *Smart navigation widget* (the widget type is still *Host group tree*). Only the display names change: module ids, folders and settings are the same, nothing to do after the upgrade. |
 | 1.24.1 | Dot button: filled = on, empty = off, tooltip and default per page (Problems on, Hosts off, Data collection › Hosts on, Templates off). Hover tooltips: full name only when cut, Ctrl/Cmd hint on the other rows while one is selected. |
@@ -385,13 +386,22 @@ of the main menu with a submenu:
 - Only the dashboards the user can see in *All dashboards* (same API call).
 - Menus and the dashboards inside them are in the alphabetical order of the *All dashboards* list (natural,
   case-insensitive).
-- Long names are cut with an ellipsis; the full name is in the tooltip.
+- Long names are cut with an ellipsis, the full name is in the tooltip: on the first level (inside the sidebar) after
+  15 characters, so that a long name does not widen the whole menu; in the popup menus at 320 px.
 - On a dashboard its item and its menus are highlighted; *Dashboards* is open (only when the sidebar is not compact, as
   the native menu), the menus of the dashboard open on click.
 - **Dashboard page**: after *All dashboards* the ‹ › buttons (as in the time selector) open the previous / next
-  dashboard in the order of the menu (tooltip: its name; disabled at the ends): `All dashboards ‹ › [Name]`.
+  dashboard in the order of the menu (tooltip: its name; disabled at the ends and while the dashboard is edited):
+  `All dashboards ‹ › [Name]`.
+- **All dashboards** (the native list):
+  - the name is split into aligned columns: menu, submenu, name (a column is there only when a dashboard of the page
+    uses it; the header *Name* covers them);
+  - *Owner*: the owner of each dashboard, as in the dashboard properties (*Inaccessible user* when you cannot see
+    that user);
+  - a pencil next to the name (shown on hover, only on the dashboards you can edit) renames the dashboard in place:
+    the full name, `Menu/Submenu/Name`, *Enter* saves, *Esc* cancels; the page reloads with the new order and menu.
 - The menu is built on the server when the page is rendered, nothing on AJAX requests and in kiosk mode; the buttons
-  are added by a small script on the dashboard page. If anything goes wrong, the native *Dashboards*
+  and the list columns are added by a small script. If anything goes wrong, the native *Dashboards*
   link stays (the error is written to the web server log as `[dashboard-menu] ...`).
 
 ## Create maintenance
