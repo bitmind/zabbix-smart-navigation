@@ -146,15 +146,18 @@
 		loadListData(rows);
 
 		// The native sharing dialogue does not reload the page: read the list data again when it closes.
+		// The dialogue is in the body on 7.0, in a container on 8.0 (subtree).
+		const dialogue = `[data-dialogueid="${SHARE_DIALOGUE}"]`;
+
 		new MutationObserver((mutations) => {
 			const closed = mutations.some((mutation) => [...mutation.removedNodes].some((node) =>
-				node instanceof Element && node.matches(`[data-dialogueid="${SHARE_DIALOGUE}"]`)
+				node instanceof Element && (node.matches(dialogue) || node.querySelector(dialogue) !== null)
 			));
 
 			if (closed) {
 				loadListData(rows);
 			}
-		}).observe(document.body, {childList: true});
+		}).observe(document.body, {childList: true, subtree: true});
 	};
 
 	const element = (tag, class_name = '', text = '') => {
@@ -301,7 +304,8 @@
 
 		// The hint box takes HTML: serialized from nodes built with textContent, so the names are escaped.
 		label.dataset.hintbox = '1';
-		label.dataset.hintboxContents = hint.outerHTML;
+		label.dataset.hintboxContents = hint.outerHTML;	// 7.0
+		label.dataset.hintboxHtml = hint.outerHTML;		// 8.0
 		label.dataset.hintboxStatic = '1';
 		label.tabIndex = 0;
 
