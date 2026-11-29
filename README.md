@@ -6,6 +6,8 @@
 - **Smart navigation widget**: the *Host group tree* dashboard navigation widget (see [Dashboard widget](#dashboard-widget)).
 - **Smart navigation dashboard menu**: transform the *Dashboards* menu link into a structured menu, with the dashboards
   grouped by the prefix of their name (see [Dashboard menu](#dashboard-menu)).
+- **Big picture**: *what's going on?* Statistics on the problems listed in *Monitoring › Problems*, in an overlay (see
+  [Big picture](#big-picture)).
 
 The same release works on [Zabbix 7.0](#zabbix-70) and 8.0.
 
@@ -89,10 +91,28 @@ The same release works on [Zabbix 7.0](#zabbix-70) and 8.0.
 - *All dashboards*: owner, sharing, the action menu of each dashboard, and an icon to rename a dashboard in place.
 - Only the dashboards you can see, in the order of the *All dashboards* list.
 
+### Big picture
+
+- *Monitoring › Problems*: the **Big picture** button, next to *Export to CSV*, opens an overlay with the statistics of
+  the problems that match the filter (all the pages of the list). For now only with *Show: History*.
+- Events, severities, durations, hosts, problems timeline, time distribution (by hour, day or month, depending on the
+  period), top host groups, component tag distribution, top triggers, top event tags.
+- Click a severity, host group, trigger, tag, time interval or *Acknowledged*: the overlay closes and the list is
+  filtered. A value is not clickable when the native filter cannot narrow the list to it: e.g. a tag already in the
+  filter, tags combined with *Or*, the time with a custom time period in the saved filter, durations.
+- At most *Limit for search and filter results* problems (the newest ones): beyond it, a warning is shown.
+- *New problems* = all the problems of the list; *Unresolved* = still open now (so is their duration); *closed manually*
+  = resolved by a user. *Suppressed* / *Symptoms*: "not selected" when the filter does not include them.
+- A problem counts in every group of its hosts; subgroups are not added to the parent group (a click on a group uses
+  the native filter, which includes them).
+- `big-picture/config.json`: `component_tag` (default `component`), `top_host_groups`, `top_triggers`, `top_tags`,
+  `top_tag_values`.
+
 ## What's new
 
 | Version | Changes |
 |---|---|
+| 1.28.0 | New module **Big picture** (`big-picture/`): statistics on the filtered problems, in an overlay on *Monitoring › Problems* (*Show: History* only, see [Big picture](#big-picture)). |
 | 1.27.0 | **Data collection › Hosts › Items**: the item subfilter in the panel, as on Latest data (see [Items subfilter](#items-subfilter)); `config.json`: `pages.data_collection_items`. **Dashboard menu**: `Menu/Submenu/Dashboard` (third level), `//` as a literal slash, the first five dashboards on top when no dashboard has a menu, long names cut (first level: 15 characters); on a dashboard, previous / next buttons in the navigation line (disabled while editing); *All dashboards*: action menu, owner, sharing, inline rename. |
 | 1.26.0 | New module **Smart navigation dashboard menu** (`dashboard-menu/`): *Dashboards* in the main menu becomes a submenu, dashboards named `Menu/Dashboard` grouped by menu, plus *All dashboards* and *Other* (see [Dashboard menu](#dashboard-menu)). |
 | 1.25.0 | Renamed **Smart navigation panels for Zabbix**: modules *Smart navigation panels* and *Smart navigation widget* (the widget type is still *Host group tree*). Only the display names change: module ids, folders and settings are the same, nothing to do after the upgrade. |
@@ -125,7 +145,8 @@ The same release works on [Zabbix 7.0](#zabbix-70) and 8.0.
    owner/permissions as the other frontend files:
    - `hostgrouptree/` → the panel;
    - `hostgrouptree-widget/` → the dashboard widget;
-   - `dashboard-menu/` → the dashboard menu.
+   - `dashboard-menu/` → the dashboard menu;
+   - `big-picture/` → Big picture.
 
    Install any of them: they do not depend on each other. `hostgrouptree-all-<version>.zip` contains all the
    folders and can be extracted directly into `modules/`.
@@ -138,6 +159,7 @@ The same release works on [Zabbix 7.0](#zabbix-70) and 8.0.
    ln -s zabbix-smart-navigation/hostgrouptree        zabbix-smart-navigation-module
    ln -s zabbix-smart-navigation/hostgrouptree-widget zabbix-smart-navigation-widget
    ln -s zabbix-smart-navigation/dashboard-menu       zabbix-smart-navigation-dashboard-menu
+   ln -s zabbix-smart-navigation/big-picture          zabbix-smart-navigation-big-picture
    ```
 
    Upgrade with `git -C zabbix-smart-navigation pull`. If you edit `config.json`, first run
@@ -145,14 +167,14 @@ The same release works on [Zabbix 7.0](#zabbix-70) and 8.0.
    keeps it. Zabbix registers modules by folder: switching an existing installation between the copied folders and
    the links means scanning the directory and enabling the modules again (dashboard widgets are kept).
 2. *Administration › General › Modules* → **Scan directory** → enable **Smart navigation panels**,
-   **Smart navigation widget** and/or **Smart navigation dashboard menu**.
+   **Smart navigation widget**, **Smart navigation dashboard menu** and/or **Big picture**.
 3. Reload the page (Ctrl+F5 the first time, so that no cached assets are used).
 
 Separate modules because Zabbix loads widgets only from modules of type `widget`, and loads the assets of those
 modules only on dashboards: the panel, which runs on other pages, needs a module of its own; the dashboard menu is
 independent of both.
 
-To upgrade, replace the folders and keep your `hostgrouptree/config.json`. To uninstall: disable the modules. The
+To upgrade, replace the folders and keep your `hostgrouptree/config.json` and `big-picture/config.json`. To uninstall: disable the modules. The
 state saved in the browser (`localStorage` / `sessionStorage` keys starting with `hostgrouptree.`) is harmless.
 
 ## Zabbix 7.0
@@ -190,6 +212,13 @@ hostgrouptree-widget/                widget module -> <frontend>/modules/hostgro
 dashboard-menu/                      dashboard menu module -> <frontend>/modules/dashboard-menu
 ├── manifest.json
 └── Module.php                       builds the Dashboards submenu (server side, no assets)
+
+big-picture/                         Big picture module -> <frontend>/modules/big-picture
+├── manifest.json
+├── config.json
+├── actions/BigPictureData.php       zabbix.php?action=bigpicture.data → statistics JSON
+├── includes/Statistics.php          computations (no Zabbix API)
+└── assets/                          big-picture.js, big-picture.css
 
 tests/                               PHP tests and mock pages (no Zabbix needed)
 tools/package.sh [ref]               release zips in dist/

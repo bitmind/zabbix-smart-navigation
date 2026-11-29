@@ -101,6 +101,11 @@
 		return text.length > length ? text.slice(0, length - 1).trimEnd() + '\u2026' : text;
 	}
 
+	// Nested groups differ at the end of the name.
+	function cutStart(text, length) {
+		return text.length > length ? '\u2026' + text.slice(1 - length).trimStart() : text;
+	}
+
 	function percent(count, total) {
 		return total ? Math.round(count / total * 1000) / 10 + '%' : '0%';
 	}
@@ -654,7 +659,7 @@
 			mark.append(
 				svg('line', {x1: x0, y1: y0, x2: x1, y2: y1, class: 'bp-axis'}),
 				svg('text', {x, y: y + 4, class: 'bp-label', 'text-anchor': anchor(angles.middle)},
-					cut(item.name, 24) + ' (' + item.count + ')'
+					cutStart(item.name, 28) + ' (' + item.count + ')'
 				)
 			);
 

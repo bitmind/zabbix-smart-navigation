@@ -40,6 +40,7 @@ html.bp-open body {
 }
 
 .bp-dialog.bp-dark {
+	color-scheme: dark;
 	--bp-accent: #3987e5;
 	--bp-series-1: #3987e5;
 	--bp-series-2: #d95926;
