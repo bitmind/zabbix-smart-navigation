@@ -112,7 +112,7 @@ The same release works on [Zabbix 7.0](#zabbix-70) and 8.0.
 
 | Version | Changes |
 |---|---|
-| 1.28.0 | New module **Big picture** (`big-picture/`): statistics on the filtered problems, in an overlay on *Monitoring › Problems* (*Show: History* only, see [Big picture](#big-picture)). |
+| 1.28.0 | New module **Big picture** (`big-picture/`): statistics on the filtered problems, in an overlay on *Monitoring › Problems* (*Show: History* only, see [Big picture](#big-picture)). Panel on *Monitoring › Problems*: with *History* the counters follow the period of the time selector; on 8.0 all the filter fields are applied again (they fell back to the main ones). |
 | 1.27.0 | **Data collection › Hosts › Items**: the item subfilter in the panel, as on Latest data (see [Items subfilter](#items-subfilter)); `config.json`: `pages.data_collection_items`. **Dashboard menu**: `Menu/Submenu/Dashboard` (third level), `//` as a literal slash, the first five dashboards on top when no dashboard has a menu, long names cut (first level: 15 characters); on a dashboard, previous / next buttons in the navigation line (disabled while editing); *All dashboards*: action menu, owner, sharing, inline rename. |
 | 1.26.0 | New module **Smart navigation dashboard menu** (`dashboard-menu/`): *Dashboards* in the main menu becomes a submenu, dashboards named `Menu/Dashboard` grouped by menu, plus *All dashboards* and *Other* (see [Dashboard menu](#dashboard-menu)). |
 | 1.25.0 | Renamed **Smart navigation panels for Zabbix**: modules *Smart navigation panels* and *Smart navigation widget* (the widget type is still *Host group tree*). Only the display names change: module ids, folders and settings are the same, nothing to do after the upgrade. |
@@ -250,7 +250,8 @@ suppressed, acknowledgement, symptoms…) **except Host groups**, which is exact
 JS sends the page query to the endpoint (`problem_filter`) and the endpoint uses the same function as the native list,
 `CScreenProblem::getData()`. If it is not available in a version, it falls back to `problem.get` with the main fields
 (severities, hosts, triggers, name, tags, suppressed, acknowledgement, symptoms, age; *History* is treated as
-*Problems*). The counters are reloaded when a different filter is applied; selecting a group does not reload them.
+*Problems*). The counters are reloaded when a different filter is applied and, with *History*,
+when the time selector changes; selecting a group does not reload them.
 At most `problem_limit` problems are read (default 50,000).
 
 **Data collection › Hosts:** the number of hosts and the red indicator take into account the applied filter of the

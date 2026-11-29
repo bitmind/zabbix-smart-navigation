@@ -82,7 +82,9 @@ Deploy and package use **committed** files (`git archive`): commit first.
   filters include subgroups). Synthetic root `All` (`ROOT_PATH`) = empty filter.
 - **Endpoint** (`hostgrouptree.data`, GET, CSRF disabled, `public function init()` — must be public for 7.0):
   counts are distinct hosts/events per subtree. Extra inputs: `problem_filter` (Problems page query → all filter
-  fields applied through `CScreenProblem::getData()`, fallback `problem.get`), `mode=config` + `host_filter`
+  fields applied through `CScreenProblem::getData()`, called with arguments **by parameter name** (`methodArguments()`:
+  8.0 has `$column_options` before `$limit`); any failure is logged and falls back to `problem.get`; the period is the
+  one of the time selector in the profile unless `filter_custom_time`), `mode=config` + `host_filter`
   (Data collection filter → host.get options; unavailable interfaces with the *Host availability* widget logic).
   Returns `sev_counts` and `host_masks` (bitmask of severities per host) so the JS applies the page Severity filter
   without another request.
@@ -244,7 +246,7 @@ disabled pages build nothing and only call the endpoint with `config_only=1`; if
 
 Menu links `hostinventories.php?filter_groups[]`, `host.list&filter_groups[]`, `maintenance.list&filter_groups[]`;
 `filter_monitored_by` values (assumed equal to host `monitored_by`, `ZBX_MONITORED_BY_ANY` ignored);
-`CScreenProblem::getData($filter, $limit)` signature; maintenance form selectors (period *Add* button, period dialog
+maintenance form selectors (period *Add* button, period dialog
 fields `timeperiod_type`, `period_days|hours|minutes`). Warnings are logged as `[hostgrouptree] …` in the console.
 
 ## Testing

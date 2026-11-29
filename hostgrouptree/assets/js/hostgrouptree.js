@@ -1853,6 +1853,11 @@
 		window.location.assign(url.toString());
 	}
 
+	function reloadProblems() {
+		window.clearTimeout(problem_reload_timer);
+		problem_reload_timer = window.setTimeout(() => loadData(true), 300);
+	}
+
 	// Keeps the tree highlight in sync with the filter (tab switch, manual edit, Reset, browser history).
 	function initUrlWatcher() {
 		const notify = () => window.dispatchEvent(new Event('hgt:urlchange'));
@@ -1871,6 +1876,15 @@
 
 		window.addEventListener('popstate', notify);
 
+		// Problems page, History: the period of the time selector is not in the URL.
+		if (MODE === 'problems' && window.jQuery && typeof window.jQuery.subscribe === 'function') {
+			window.jQuery.subscribe('timeselector.rangeupdate', () => {
+				if (problem_query !== null && new URLSearchParams(window.location.search).get('show') === '2') {
+					reloadProblems();
+				}
+			});
+		}
+
 		window.addEventListener('hgt:urlchange', () => {
 			const url_ids = readUrlIds();
 
@@ -1880,8 +1894,7 @@
 
 			// Problems page: another filter applied -> reload the counters.
 			if (MODE === 'problems' && problem_query !== null && problemQuery() !== problem_query) {
-				window.clearTimeout(problem_reload_timer);
-				problem_reload_timer = window.setTimeout(() => loadData(true), 300);
+				reloadProblems();
 			}
 
 			const next = readSelectedIds();

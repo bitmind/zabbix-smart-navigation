@@ -25,6 +25,29 @@ $defaults = [
 	'subfilter_priority_tags' => ['target', 'component', 'application']
 ];
 
+// Arguments by parameter name: CScreenProblem::getData() of 7.0 and 8.0.
+class Screen70 { public static function getData(array $filter, int $limit, bool $resolve_comments = false) {} }
+class Screen80 {
+	public static function getData(array $filter, array $column_options, int $limit, bool $resolve_comments = false) {}
+}
+class ScreenNew { public static function getData(array $filter, int $limit, $unknown) {} }
+
+$arguments = $class->getMethod('methodArguments');
+$values = ['filter' => ['show' => 2], 'column_options' => [], 'limit' => 5];
+
+check('getData() arguments in 7.0', $arguments->invoke(null, 'Screen70', 'getData', $values), [['show' => 2], 5]);
+check('getData() arguments in 8.0', $arguments->invoke(null, 'Screen80', 'getData', $values), [['show' => 2], [], 5]);
+
+try {
+	$arguments->invoke(null, 'ScreenNew', 'getData', $values);
+	$error = null;
+}
+catch (RuntimeException $e) {
+	$error = $e->getMessage();
+}
+
+check('unknown required parameter = error', $error, 'unknown parameter $unknown');
+
 copy(__DIR__.'/../../hostgrouptree/config.json', $tmp);
 check('shipped config.json = defaults', $read->invoke(null, $tmp), $defaults);
 

@@ -778,7 +778,11 @@ class HostGroupTreeData extends CController {
 
 		try {
 			if (class_exists('CScreenProblem') && method_exists('CScreenProblem', 'getData')) {
-				$data = \CScreenProblem::getData($filter, (int) $this->config['problem_limit']);
+				$data = \CScreenProblem::getData(...self::methodArguments('CScreenProblem', 'getData', [
+					'filter' => $filter,
+					'column_options' => [],
+					'limit' => (int) $this->config['problem_limit']
+				]));
 				$problems = [];
 
 				foreach ($data['problems'] ?? [] as $eventid => $problem) {
@@ -796,9 +800,33 @@ class HostGroupTreeData extends CController {
 		}
 		catch (\Throwable $e) {
 			// Fall back to the API below.
+			error_log('[hostgrouptree] CScreenProblem::getData(): '.$e->getMessage());
 		}
 
 		return self::getProblemsByApi($filter);
+	}
+
+	/**
+	 * Arguments of a native method by parameter name: the order differs between versions, e.g. CScreenProblem::getData()
+	 * is ($filter, $limit) in 7.0 and ($filter, $column_options, $limit) in 8.0. Stops at the first optional parameter
+	 * without a value.
+	 */
+	private static function methodArguments(string $class, string $method, array $values): array {
+		$arguments = [];
+
+		foreach ((new \ReflectionMethod($class, $method))->getParameters() as $parameter) {
+			if (array_key_exists($parameter->getName(), $values)) {
+				$arguments[] = $values[$parameter->getName()];
+			}
+			elseif ($parameter->isOptional()) {
+				break;
+			}
+			else {
+				throw new \RuntimeException('unknown parameter $'.$parameter->getName());
+			}
+		}
+
+		return $arguments;
 	}
 
 	/**
@@ -865,6 +893,22 @@ class HostGroupTreeData extends CController {
 		$filter['inventory'] = array_values(array_filter($filter['inventory'], static function ($row) {
 			return is_array($row) && ($row['value'] ?? '') !== '';
 		}));
+
+		if (!empty($params['filter_custom_time'])) {
+			// The page always shows History for a saved filter with its own period.
+			$filter['show'] = $c('TRIGGERS_OPTION_ALL', 2);
+		}
+		else {
+			// The period of the time selector is in the user profile: the URL usually has no from / to.
+			try {
+				$profile = (new \CTabFilterProfile('web.monitoring.problem', ['from' => '', 'to' => '']))->read();
+				$filter['from'] = $profile->from;
+				$filter['to'] = $profile->to;
+			}
+			catch (\Throwable $e) {
+				// URL or default below.
+			}
+		}
 
 		// "History" mode: the time selector period as timestamps.
 		foreach (['from' => true, 'to' => false] as $key => $is_start) {
