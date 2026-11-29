@@ -1,0 +1,19 @@
+{
+	"manifest_version": 2.0,
+	"id": "big_picture",
+	"name": "Big picture",
+	"namespace": "BigPicture",
+	"version": "1.28.0",
+	"author": "bitmind",
+	"description": "What's going on? A Big picture button on Monitoring > Problems opens an overlay with statistics on the filtered problems: severities, durations, time distribution, host groups, triggers, tags. A click on a value filters the list. Show: History only, for now.",
+	"actions": {
+		"bigpicture.data": {
+			"class": "BigPictureData",
+			"layout": "layout.json"
+		}
+	},
+	"assets": {
+		"css": ["big-picture.css"],
+		"js": ["big-picture.js"]
+	}
+}

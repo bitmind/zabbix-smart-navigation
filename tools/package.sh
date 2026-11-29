@@ -3,6 +3,7 @@
 #   hostgrouptree-<version>.zip          panel module
 #   hostgrouptree-widget-<version>.zip   widget module
 #   dashboard-menu-<version>.zip         dashboard menu module
+#   big-picture-<version>.zip          big picture module
 #   hostgrouptree-all-<version>.zip      all the folders, to extract into <Zabbix frontend>/modules/
 set -eu
 
@@ -10,7 +11,7 @@ cd "$(dirname "$0")/.."
 ref="${1:-HEAD}"
 version=$(git show "$ref:hostgrouptree/manifest.json" | sed -n 's/.*"version": *"\([^"]*\)".*/\1/p')
 
-for module in hostgrouptree-widget dashboard-menu; do
+for module in hostgrouptree-widget dashboard-menu big-picture; do
 	module_version=$(git show "$ref:$module/manifest.json" | sed -n 's/.*"version": *"\([^"]*\)".*/\1/p')
 
 	if [ "$version" != "$module_version" ]; then
@@ -24,6 +25,7 @@ git archive --format=zip --prefix=hostgrouptree/ -o "dist/hostgrouptree-$version
 git archive --format=zip --prefix=hostgrouptree-widget/ -o "dist/hostgrouptree-widget-$version.zip" \
 	"$ref:hostgrouptree-widget"
 git archive --format=zip --prefix=dashboard-menu/ -o "dist/dashboard-menu-$version.zip" "$ref:dashboard-menu"
-git archive --format=zip -o "dist/hostgrouptree-all-$version.zip" "$ref" hostgrouptree hostgrouptree-widget dashboard-menu
+git archive --format=zip --prefix=big-picture/ -o "dist/big-picture-$version.zip" "$ref:big-picture"
+git archive --format=zip -o "dist/hostgrouptree-all-$version.zip" "$ref" hostgrouptree hostgrouptree-widget dashboard-menu big-picture
 
 ls -l dist/*-"$version".zip

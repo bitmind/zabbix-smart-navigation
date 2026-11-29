@@ -3,7 +3,7 @@
 	"id": "dashboard_menu",
 	"name": "Smart navigation dashboard menu",
 	"namespace": "DashboardMenu",
-	"version": "1.27.0",
+	"version": "1.28.0",
 	"author": "bitmind",
 	"description": "Turns the Dashboards item of the main menu into a submenu: dashboards named \"Menu/Dashboard\" or \"Menu/Submenu/Dashboard\" are grouped by menu, the others are under the \"Other\" menu, plus All dashboards. Previous / next dashboard buttons on the dashboard page; action menu with properties, owner, sharing and inline rename in the All dashboards list. Only the dashboards the user can see, sorted like the All dashboards list.",
 	"actions": {
