@@ -8,12 +8,13 @@ use CControllerResponseData;
 use CRoleHelper;
 
 /**
- * Renames a dashboard (inline rename of the All dashboards list). POST with the CSRF token of this action.
+ * Updates the name (inline rename) or the properties (properties dialogue) of a dashboard of the All dashboards list.
+ * POST with the CSRF token of this action.
  *
  * Response: {"success": true} or {"error": ["<message>", ...]}. dashboard.update checks the write permission and the
  * name (not empty, unique).
  */
-class DashboardMenuRename extends CController {
+class DashboardMenuUpdate extends CController {
 
 	public function init(): void {
 	}
@@ -21,7 +22,10 @@ class DashboardMenuRename extends CController {
 	protected function checkInput(): bool {
 		$ret = $this->validateInput([
 			'dashboardid' => 'required|db dashboard.dashboardid',
-			'name' => 'required|not_empty|db dashboard.name'
+			'name' => 'required|not_empty|db dashboard.name',
+			'userid' => 'db users.userid',
+			'display_period' => 'db dashboard.display_period|in '.implode(',', DASHBOARD_DISPLAY_PERIODS),
+			'auto_start' => 'db dashboard.auto_start|in 0,1'
 		]);
 
 		if (!$ret) {
@@ -37,10 +41,26 @@ class DashboardMenuRename extends CController {
 	}
 
 	protected function doAction(): void {
-		$result = API::Dashboard()->update([
+		$dashboard = [
 			'dashboardid' => $this->getInput('dashboardid'),
 			'name' => $this->getInput('name')
-		]);
+		];
+
+		$this->getInputs($dashboard, ['display_period', 'auto_start']);
+
+		if ($this->hasInput('userid')) {
+			// Only Super admins can set the owner: sent only when it changes.
+			$db_dashboards = API::Dashboard()->get([
+				'output' => ['userid'],
+				'dashboardids' => $dashboard['dashboardid']
+			]);
+
+			if ($db_dashboards && bccomp($db_dashboards[0]['userid'], $this->getInput('userid')) != 0) {
+				$dashboard['userid'] = $this->getInput('userid');
+			}
+		}
+
+		$result = API::Dashboard()->update($dashboard);
 
 		$this->respond($result ? ['success' => true] : ['error' => self::messages() ?: [_('Cannot update dashboard')]]);
 	}

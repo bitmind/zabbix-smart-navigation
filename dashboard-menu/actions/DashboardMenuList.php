@@ -19,10 +19,11 @@ use ReflectionMethod;
  *     "<dashboardid>": {
  *       "owner": "<name>", "editable": true, "public": false,
  *       "users": [{"name": "<name>", "read_write": true}, ...], "user_groups": [...],
- *       "menu": {"type": "dashboard", "data": {...}} | null
+ *       "menu": {"type": "dashboard", "data": {...}} | null,
+ *       "properties": {"userid": "1", "name": "..", "display_period": "30", "auto_start": "1"}
  *     }, ...
  *   },
- *   "rename": {"action": "dashboardmenu.rename", "token_name": "_csrf_token", "token": "..."} | null,
+ *   "update": {"action": "dashboardmenu.update", "token_name": "_csrf_token", "token": "..."} | null,
  *   "calendar": true
  * }
  *
@@ -59,7 +60,7 @@ class DashboardMenuList extends CController {
 		$can_create_reports = $this->checkAccess(CRoleHelper::ACTIONS_MANAGE_SCHEDULED_REPORTS);
 
 		$dashboards = API::Dashboard()->get([
-			'output' => ['dashboardid', 'userid', 'private'],
+			'output' => ['dashboardid', 'name', 'userid', 'private', 'display_period', 'auto_start'],
 			'selectUsers' => ['userid', 'permission'],
 			'selectUserGroups' => ['usrgrpid', 'permission'],
 			'dashboardids' => $this->getInput('dashboardids'),
@@ -120,17 +121,20 @@ class DashboardMenuList extends CController {
 					'can_edit_dashboards' => $can_edit,
 					'can_view_reports' => $can_view_reports,
 					'can_create_reports' => $can_create_reports
-				])
+				]),
+				'properties' => array_intersect_key($dashboard,
+					array_flip(['userid', 'name', 'display_period', 'auto_start'])
+				)
 			];
 		}
 
 		$this->respond([
 			'dashboards' => (object) $result,
-			'rename' => $can_edit
+			'update' => $can_edit
 				? [
-					'action' => 'dashboardmenu.rename',
+					'action' => 'dashboardmenu.update',
 					'token_name' => CSRF_TOKEN_NAME,
-					'token' => CCsrfTokenHelper::get('dashboardmenu.rename')
+					'token' => CCsrfTokenHelper::get('dashboardmenu.update')
 				]
 				: null,
 			'calendar' => $can_view_reports && $can_create_reports

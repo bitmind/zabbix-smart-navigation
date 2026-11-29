@@ -45,8 +45,8 @@ hostgrouptree-widget/                widget -> <frontend>/modules/hostgrouptree-
   assets/css/widget.css              the panel CSS with the hgtw- prefix (independent from the panel module)
 dashboard-menu/                      dashboard menu -> <frontend>/modules/dashboard-menu
   manifest.json                      id dashboard_menu, namespace DashboardMenu; assets dashboard-menu.js/.css
-  actions/DashboardMenuList.php      dashboardmenu.list: owner, sharing, popup menu of the listed dashboards + rename CSRF token (JSON)
-  actions/DashboardMenuRename.php    dashboardmenu.rename: POST dashboard.update(name) (JSON)
+  actions/DashboardMenuList.php      dashboardmenu.list: owner, sharing, popup menu of the listed dashboards + update CSRF token (JSON)
+  actions/DashboardMenuUpdate.php    dashboardmenu.update: POST dashboard.update (name, properties) (JSON)
   Module.php                         onBeforeAction(): rebuilds the Dashboards item of menu.main
 tests/php/*_test.php                 PHP tests with stub classes
 tests/mock/{panel,widget}_server.py  mock pages for the browser
@@ -184,12 +184,14 @@ disabled pages build nothing and only call the endpoint with `config_only=1`; if
 - `dashboard.list` (JS): native rows = checkbox, name (`td > div > a`), tags; header Name colspan 2. The JS adds
   `td.dm-menu` before the name, `td.dm-owner` and `td.dm-sharing` after it (header Sharing colspan 2, with the tags).
   Data from `dashboardmenu.list` (POST only for the number of ids, read-only; user.get / usergroup.get like the native
-  dialogues). Action menu = native `data-menu-popup` built by `CMenuPopupHelper::getDashboard()` (arguments by
-  parameter name, through reflection). Sharing details = native hint box: `data-hintbox-contents` (7.0) **and**
+  dialogues). Action menu = `getMenuPopupDashboard()` with the data of `CMenuPopupHelper::getDashboard()` (arguments by
+  parameter name, through reflection), without *Create new* (url `new=1`), *Properties* first: native
+  `dashboard.properties.edit` dialogue, whose Apply calls `ZABBIX.Dashboard.applyProperties()` (set by the JS, the list
+  page has no `ZABBIX.Dashboard`); the owner is sent to the API only when it changes (Super admin only). Sharing details = native hint box: `data-hintbox-contents` (7.0) **and**
   `data-hintbox-html` (8.0), HTML serialized from `textContent` nodes. The sharing dialogue does not reload the page:
   a MutationObserver reads the data again when it is removed (body on 7.0, a container on 8.0). 7.0 needs
   `class.calendar.js` for *Create new report* (`loadCalendar()`). Module actions check the CSRF token of the **full
-  action name** (`CCsrfTokenHelper::get('dashboardmenu.rename')`). `splitName()` is only in PHP.
+  action name** (`CCsrfTokenHelper::get('dashboardmenu.update')`). `splitName()` is only in PHP.
 - Dashboards: `dashboard.get` **without `limit`** (8.0 rejects the parameter: the call returns false and adds an
   error message); order `strnatcasecmp` (= `order_result`).
   `groupDashboards()` is tested in `tests/php/dashboard_menu_test.php`.

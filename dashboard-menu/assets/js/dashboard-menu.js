@@ -5,7 +5,7 @@
  *   order of the dashboards in the main menu (li[data-dashboardid], built by Module.php), so the buttons follow
  *   exactly what the menu shows. Disabled while the dashboard is edited.
  * - dashboard.list: action menu of each dashboard (the native menu of the dashboard page), Owner and Sharing columns,
- *   inline rename on the dashboards the user can edit (actions dashboardmenu.list / dashboardmenu.rename).
+ *   inline rename on the dashboards the user can edit (actions dashboardmenu.list / dashboardmenu.update).
  *
  * Nothing happens in kiosk mode (no navigation line, no menu) or when the module menu is not there.
  *
@@ -98,6 +98,7 @@
 	 */
 
 	const SHARE_DIALOGUE = 'dashboard_share_edit';
+	const PROPERTIES_DIALOGUE = 'dashboard_properties';
 
 	const initList = () => {
 		const table = document.querySelector('table.dashboard-list');
@@ -203,10 +204,10 @@
 
 					item.owner.textContent = dashboard.owner;
 					showSharing(item.sharing, dashboard);
-					showMenu(item, dashboard.menu);
+					showMenu(item, dashboard, data.update);
 
-					if (data.rename && dashboard.editable && item.rename === undefined) {
-						addRename(item, data.rename);
+					if (data.update && dashboard.editable && item.rename === undefined) {
+						addRename(item, data.update);
 					}
 				}
 			})
@@ -215,8 +216,32 @@
 			});
 	};
 
-	const showMenu = (item, menu) => {
-		if (menu === null || typeof getMenuPopupDashboard !== 'function') {
+	// The native menu of the dashboard page, with "Properties" first and without "Create new".
+	const menuSections = (item, dashboard, update, trigger) => {
+		const sections = getMenuPopupDashboard(dashboard.menu.data, trigger);
+
+		for (const section of sections) {
+			section.items = section.items.filter((entry) => !entry.url
+				|| new URL(entry.url, window.location.href).searchParams.get('new') !== '1'
+			);
+		}
+
+		if (update && sections.length > 0) {
+			sections[0].items.unshift({
+				label: 'Properties',
+				clickCallback: function() {
+					jQuery(this).closest('.menu-popup').menuPopup('close', null);
+					editProperties(item, dashboard.properties, update, trigger);
+				},
+				disabled: !dashboard.editable
+			});
+		}
+
+		return sections.filter((section) => section.items.length > 0);
+	};
+
+	const showMenu = (item, dashboard, update) => {
+		if (dashboard.menu === null || typeof getMenuPopupDashboard !== 'function') {
 			return;
 		}
 
@@ -226,11 +251,81 @@
 		button.title = 'Actions';
 		button.setAttribute('aria-label', 'Actions');
 		button.setAttribute('aria-haspopup', 'true');
-		// Opened by the native handler of [data-menu-popup].
-		button.dataset.menuPopup = JSON.stringify(menu);
-		button.disabled = getMenuPopupDashboard(menu.data, button).length === 0;
+		button.disabled = menuSections(item, dashboard, update, button).length === 0;
+
+		jQuery(button).on('click', (e) => {
+			jQuery('.menu-popup-top').menuPopup('close', null, false);
+			jQuery(button).menuPopup(menuSections(item, dashboard, update, button), e);
+
+			return false;
+		});
 
 		item.menu.replaceChildren(button);
+	};
+
+	/*
+	 * Native properties dialogue. Its Apply button calls ZABBIX.Dashboard.applyProperties(), an object of the dashboard
+	 * page: here the changes are saved at once.
+	 */
+	const editProperties = (item, properties, update, trigger_element) => {
+		ZABBIX.Dashboard = {applyProperties: () => applyProperties(item, update)};
+
+		PopUp('dashboard.properties.edit', properties, {
+			dialogueid: PROPERTIES_DIALOGUE,
+			dialogue_class: 'modal-popup-generic',
+			trigger_element
+		});
+	};
+
+	const applyProperties = (item, update) => {
+		const overlay = overlays_stack.getById(PROPERTIES_DIALOGUE);
+		const form = overlay.$dialogue.$body[0].querySelector('form');
+		const fields = getFormFields(form);
+
+		overlay.setLoading();
+
+		const fail = (messages) => {
+			for (const node of [...form.parentNode.children]) {
+				if (node.matches('.msg-good, .msg-bad, .msg-warning')) {
+					node.remove();
+				}
+			}
+
+			form.before(makeMessageBox('bad', messages, 'Failed to update dashboard properties.')[0]);
+			overlay.unsetLoading();
+		};
+
+		saveDashboard(update, {
+			dashboardid: item.id,
+			userid: fields.userid || '',
+			name: fields.name.trim(),
+			display_period: fields.display_period,
+			auto_start: fields.auto_start === '1' ? '1' : '0'
+		}, fail);
+	};
+
+	// Saves and reloads the page (order and main menu follow the new name).
+	const saveDashboard = (update, fields, fail) => {
+		const url = new URL('zabbix.php', window.location.href);
+
+		url.searchParams.set('action', update.action);
+
+		fetch(url.toString(), {
+			method: 'POST',
+			credentials: 'same-origin',
+			headers: {'Accept': 'application/json'},
+			body: new URLSearchParams({...fields, [update.token_name]: update.token})
+		})
+			.then((response) => response.json())
+			.then((data) => {
+				if (data.success) {
+					window.location.reload();
+				}
+				else {
+					fail(data.error || []);
+				}
+			})
+			.catch(() => fail([]));
 	};
 
 	// The "Create new report" form has date selectors: on 7.0 the calendar script is loaded only by some pages.
@@ -263,13 +358,13 @@
 		loadCalendar.done = true;
 	};
 
-	// "1 user group, 2 users, Public" ("Private" is not written), the names in the native hint box.
+	// "Public, 1 user group, 2 users" ("Private" is not written), the names in the native hint box.
 	const showSharing = (cell, dashboard) => {
 		const count = (list, label) => list.length > 0 ? [`${list.length} ${label}${list.length === 1 ? '' : 's'}`] : [];
 		const parts = [
+			...(dashboard.public ? ['Public'] : []),
 			...count(dashboard.user_groups, 'user group'),
-			...count(dashboard.users, 'user'),
-			...(dashboard.public ? ['Public'] : [])
+			...count(dashboard.users, 'user')
 		];
 
 		cell.replaceChildren();
@@ -295,12 +390,15 @@
 			hint.append(element('strong', '', title), ul);
 		};
 
+		if (dashboard.public) {
+			const ul = document.createElement('ul');
+
+			ul.appendChild(element('li', '', 'All users (Read-only)'));
+			hint.append(element('strong', '', 'Public'), ul);
+		}
+
 		addList('User groups', dashboard.user_groups);
 		addList('Users', dashboard.users);
-
-		if (dashboard.public) {
-			hint.append(element('strong', '', 'Public'), element('div', '', 'All users (Read-only)'));
-		}
 
 		// The hint box takes HTML: serialized from nodes built with textContent, so the names are escaped.
 		label.dataset.hintbox = '1';
@@ -327,20 +425,20 @@
 		return svg;
 	};
 
-	const addRename = (item, rename) => {
+	const addRename = (item, update) => {
 		const button = element('button', 'btn-icon dm-rename');
 
 		button.type = 'button';
 		button.title = 'Rename';
 		button.setAttribute('aria-label', 'Rename');
 		button.appendChild(renameIcon());
-		button.addEventListener('click', () => startRename(item, rename));
+		button.addEventListener('click', () => startRename(item, update));
 
 		item.rename = button;
 		item.link.after(button);
 	};
 
-	const startRename = (item, rename) => {
+	const startRename = (item, update) => {
 		const box = item.link.parentNode;
 		const input = document.createElement('input');
 
@@ -384,33 +482,7 @@
 			busy = true;
 			input.disabled = true;
 
-			const body = new URLSearchParams();
-
-			body.set('dashboardid', item.id);
-			body.set('name', name);
-			body.set(rename.token_name, rename.token);
-
-			const url = new URL('zabbix.php', window.location.href);
-
-			url.searchParams.set('action', rename.action);
-
-			fetch(url.toString(), {
-				method: 'POST',
-				credentials: 'same-origin',
-				headers: {'Accept': 'application/json'},
-				body
-			})
-				.then((response) => response.json())
-				.then((data) => {
-					if (data.success) {
-						// Reload: order and main menu follow the new name.
-						window.location.reload();
-					}
-					else {
-						fail(data.error || []);
-					}
-				})
-				.catch(() => fail([]));
+			saveDashboard(update, {dashboardid: item.id, name}, fail);
 		};
 
 		input.addEventListener('keydown', (e) => {

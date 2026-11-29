@@ -394,10 +394,10 @@ of the main menu with a submenu:
   dashboard in the order of the menu (tooltip: its name; disabled at the ends and while the dashboard is edited):
   `All dashboards ‹ › [Name]`.
 - **All dashboards** (the native list):
-  - the icon before the name opens the action menu of the dashboard page (*Sharing*, *Create new*, *Clone*, *Delete*,
-    *Export* on 8.0, reports);
+  - the icon before the name opens the action menu: *Properties* (the native dialogue, saved at once), then the
+    menu of the dashboard page (*Sharing*, *Clone*, *Delete*, *Export* on 8.0, reports);
   - *Owner*: the owner, as in the dashboard properties (*Inaccessible user* when you cannot see that user);
-  - *Sharing*: user groups and users with permissions, and *Public* (`1 user group, 2 users, Public`; empty when the
+  - *Sharing*: *Public*, user groups and users with permissions (`Public, 1 user group, 2 users`; empty when the
     dashboard is private and not shared). The mouse over it shows the names with their permission, a click keeps the
     box open;
   - the text cursor icon next to the name (on hover, only on the dashboards you can edit) renames the dashboard in
