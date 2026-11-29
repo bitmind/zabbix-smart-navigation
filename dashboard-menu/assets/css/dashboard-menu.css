@@ -50,6 +50,9 @@
 }
 
 .dashboard-list.dm-list .dm-rename {
+	width: 24px;
+	min-width: 0;
+	padding: 0;
 	margin-left: 4px;
 	vertical-align: middle;
 	opacity: 0;

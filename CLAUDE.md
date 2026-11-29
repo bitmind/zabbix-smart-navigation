@@ -45,7 +45,7 @@ hostgrouptree-widget/                widget -> <frontend>/modules/hostgrouptree-
   assets/css/widget.css              the panel CSS with the hgtw- prefix (independent from the panel module)
 dashboard-menu/                      dashboard menu -> <frontend>/modules/dashboard-menu
   manifest.json                      id dashboard_menu, namespace DashboardMenu; assets dashboard-menu.js/.css
-  actions/DashboardMenuList.php      dashboardmenu.list: owners of the listed dashboards + rename CSRF token (JSON)
+  actions/DashboardMenuList.php      dashboardmenu.list: owner, sharing, popup menu of the listed dashboards + rename CSRF token (JSON)
   actions/DashboardMenuRename.php    dashboardmenu.rename: POST dashboard.update(name) (JSON)
   Module.php                         onBeforeAction(): rebuilds the Dashboards item of menu.main
 tests/php/*_test.php                 PHP tests with stub classes
@@ -181,12 +181,15 @@ disabled pages build nothing and only call the endpoint with `config_only=1`; if
   (CDashboard; MutationObserver). Classes `btn-icon zi-chevron-*` without `btn-small` (= time selector arrows).
 - First-level labels (inside the sidebar) cut in PHP at `FIRST_LEVEL_LENGTH` (15) + ellipsis (`shortLabel()`): CSS
   cannot, the sidebar grows with the label. Popups: CSS ellipsis at 320px.
-- `dashboard.list` (JS): native rows = checkbox, name (`td > div > a`), tags; header Name colspan 2. The JS inserts
-  `td.dm-level` cells (max depth on the page) before the name, `td.dm-owner` after it; Name colspan = levels + 1,
-  new th Owner colspan 2. `splitName()` in JS = PHP (keep identical). Owners + rename token from
-  `dashboardmenu.list` (user.get like `CDashboardHelper::getOwnerName()`); pencil only where the native checkbox is
-  enabled (= editable). Module actions check the CSRF token of the **full action name**
-  (`CCsrfTokenHelper::get('dashboardmenu.rename')`).
+- `dashboard.list` (JS): native rows = checkbox, name (`td > div > a`), tags; header Name colspan 2. The JS adds
+  `td.dm-menu` before the name, `td.dm-owner` and `td.dm-sharing` after it (header Sharing colspan 2, with the tags).
+  Data from `dashboardmenu.list` (POST only for the number of ids, read-only; user.get / usergroup.get like the native
+  dialogues). Action menu = native `data-menu-popup` built by `CMenuPopupHelper::getDashboard()` (arguments by
+  parameter name, through reflection). Sharing details = native hint box: `data-hintbox-contents` (7.0) **and**
+  `data-hintbox-html` (8.0), HTML serialized from `textContent` nodes. The sharing dialogue does not reload the page:
+  a MutationObserver reads the data again when it is removed (body on 7.0, a container on 8.0). 7.0 needs
+  `class.calendar.js` for *Create new report* (`loadCalendar()`). Module actions check the CSRF token of the **full
+  action name** (`CCsrfTokenHelper::get('dashboardmenu.rename')`). `splitName()` is only in PHP.
 - Dashboards: `dashboard.get` **without `limit`** (8.0 rejects the parameter: the call returns false and adds an
   error message); order `strnatcasecmp` (= `order_result`).
   `groupDashboards()` is tested in `tests/php/dashboard_menu_test.php`.
