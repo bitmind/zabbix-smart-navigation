@@ -4,9 +4,8 @@
  * - dashboard.view: previous / next buttons in the navigation line ("All dashboards < > [Name]"). The order is the
  *   order of the dashboards in the main menu (li[data-dashboardid], built by Module.php), so the buttons follow
  *   exactly what the menu shows. Disabled while the dashboard is edited.
- * - dashboard.list: the name is split into aligned columns (menu, submenu, name; a column is there only when a
- *   dashboard of the page uses it), an Owner column and an inline rename button on the dashboards the user can edit
- *   (actions dashboardmenu.list / dashboardmenu.rename).
+ * - dashboard.list: action menu of each dashboard (the native menu of the dashboard page), Owner and Sharing columns,
+ *   inline rename on the dashboards the user can edit (actions dashboardmenu.list / dashboardmenu.rename).
  *
  * Nothing happens in kiosk mode (no navigation line, no menu) or when the module menu is not there.
  *
@@ -20,24 +19,6 @@
 	if (ACTION !== 'dashboard.view' && ACTION !== 'dashboard.list') {
 		return;
 	}
-
-	const ESCAPED_SLASH = '\u0000';
-
-	// Same rules as Module::splitName(): at most three parts, "//" = literal "/", an empty part = no menu.
-	const splitName = (name) => {
-		const escaped = name.split('//').join(ESCAPED_SLASH);
-		const parts = escaped.split('/');
-		const unescape = (part) => part.split(ESCAPED_SLASH).join('/');
-
-		if (parts.length === 1) {
-			return [unescape(escaped)];
-		}
-
-		const limited = parts.length > 3 ? [parts[0], parts[1], parts.slice(2).join('/')] : parts;
-		const result = limited.map((part) => unescape(part).trim());
-
-		return result.includes('') ? [name] : result;
-	};
 
 	const dashboardId = (link) => new URL(link.href, window.location.href).searchParams.get('dashboardid');
 
@@ -113,8 +94,10 @@
 	};
 
 	/* ---------------------------------------------------------------------------------------------------------------
-	 * dashboard.list: name columns, owner, rename.
+	 * dashboard.list: action menu, owner, sharing, rename.
 	 */
+
+	const SHARE_DIALOGUE = 'dashboard_share_edit';
 
 	const initList = () => {
 		const table = document.querySelector('table.dashboard-list');
@@ -123,119 +106,233 @@
 			return;
 		}
 
+		const header = [...table.tHead.rows[0].cells];
+
+		// Native header: checkbox, Name (colspan 2: name and tags).
+		if (header.length !== 2) {
+			return;
+		}
+
 		// Data rows: checkbox, name, tags ("My", "Shared"). The "No data found" row has one cell.
 		const rows = [...table.tBodies[0].rows]
 			.filter((row) => row.cells.length === 3 && row.cells[1].querySelector('a') !== null)
 			.map((row) => {
-				const link = row.cells[1].querySelector('a');
+				const cell = row.cells[1];
+				const link = cell.querySelector('a');
 
-				return {
-					row,
-					link,
-					id: dashboardId(link),
-					name: link.textContent,
-					parts: splitName(link.textContent),
-					checkbox: row.cells[0].querySelector('input[type="checkbox"]')
-				};
+				return {cell, link, id: dashboardId(link), name: link.textContent};
 			});
 
 		if (rows.length === 0) {
 			return;
 		}
 
-		const levels = Math.max(...rows.map((item) => item.parts.length - 1));
-		const header = [...table.tHead.rows[0].cells];
-
-		// Native header: checkbox, Name (colspan 2: name and tags). The menu columns have no header of their own.
-		if (header.length !== 2) {
-			return;
-		}
-
-		header[1].colSpan = levels + 1;
-
-		const owner_header = document.createElement('th');
-
-		owner_header.textContent = 'Owner';
-		owner_header.colSpan = 2;
-		header[1].after(owner_header);
+		// Columns: checkbox, action menu, Name, Owner, Sharing (with the native tags).
+		header[1].colSpan = 1;
+		header[1].before(element('th', 'cell-width'));
+		header[1].after(element('th', '', 'Owner'), element('th', '', 'Sharing'));
+		table.tHead.rows[0].lastElementChild.colSpan = 2;
 
 		for (const item of rows) {
-			const name_cell = item.row.cells[1];
+			item.menu = element('td', 'dm-menu');
+			item.owner = element('td', 'dm-owner');
+			item.sharing = element('td', 'dm-sharing');
 
-			for (let level = 0; level < levels; level++) {
-				const cell = document.createElement('td');
-
-				cell.className = 'dm-level';
-
-				if (level < item.parts.length - 1) {
-					// A block in the cell: a table cell alone cannot be cut with an ellipsis.
-					const label = document.createElement('span');
-
-					label.className = 'grey';
-					label.textContent = item.parts[level];
-					label.title = item.parts[level];
-					cell.appendChild(label);
-				}
-
-				name_cell.before(cell);
-			}
-
-			item.link.textContent = item.parts[item.parts.length - 1];
-			item.link.title = item.name;
-			item.cell = name_cell;
-
-			const owner = document.createElement('td');
-
-			owner.className = 'dm-owner';
-			name_cell.after(owner);
-			item.owner = owner;
+			item.cell.before(item.menu);
+			item.cell.after(item.owner, item.sharing);
 		}
 
 		table.classList.add('dm-list');
 		loadListData(rows);
+
+		// The native sharing dialogue does not reload the page: read the list data again when it closes.
+		new MutationObserver((mutations) => {
+			const closed = mutations.some((mutation) => [...mutation.removedNodes].some((node) =>
+				node instanceof Element && node.matches(`[data-dialogueid="${SHARE_DIALOGUE}"]`)
+			));
+
+			if (closed) {
+				loadListData(rows);
+			}
+		}).observe(document.body, {childList: true});
+	};
+
+	const element = (tag, class_name = '', text = '') => {
+		const node = document.createElement(tag);
+
+		node.className = class_name;
+		node.textContent = text;
+
+		return node;
 	};
 
 	const loadListData = (rows) => {
 		const url = new URL('zabbix.php', window.location.href);
+		const body = new URLSearchParams();
 
 		url.searchParams.set('action', 'dashboardmenu.list');
 
+		// POST: the list can have many rows.
 		for (const item of rows) {
-			url.searchParams.append('dashboardids[]', item.id);
+			body.append('dashboardids[]', item.id);
 		}
 
-		fetch(url.toString(), {credentials: 'same-origin', headers: {'Accept': 'application/json'}})
+		fetch(url.toString(), {
+			method: 'POST',
+			credentials: 'same-origin',
+			headers: {'Accept': 'application/json'},
+			body
+		})
 			.then((response) => response.json())
 			.then((data) => {
-				if (data.owners === undefined) {
+				if (data.dashboards === undefined) {
 					return;
 				}
 
+				loadCalendar(data);
+
 				for (const item of rows) {
-					if (data.owners[item.id] !== undefined) {
-						item.owner.textContent = data.owners[item.id];
+					const dashboard = data.dashboards[item.id];
+
+					if (dashboard === undefined) {
+						continue;
 					}
 
-					// The checkbox is enabled only on the dashboards the user can edit.
-					if (data.rename && item.checkbox !== null && !item.checkbox.disabled) {
+					item.owner.textContent = dashboard.owner;
+					showSharing(item.sharing, dashboard);
+					showMenu(item, dashboard.menu);
+
+					if (data.rename && dashboard.editable && item.rename === undefined) {
 						addRename(item, data.rename);
 					}
 				}
 			})
 			.catch(() => {
-				// Not JSON (session expired, no access): the list stays as it is, without owners.
+				// Not JSON (session expired, no access): the list stays as it is, without the added data.
 			});
 	};
 
-	const addRename = (item, rename) => {
-		const button = document.createElement('button');
+	const showMenu = (item, menu) => {
+		if (menu === null || typeof getMenuPopupDashboard !== 'function') {
+			return;
+		}
+
+		const button = element('button', 'btn-icon zi-more');
 
 		button.type = 'button';
-		button.className = 'btn-icon zi-pencil dm-rename';
+		button.title = 'Actions';
+		button.setAttribute('aria-label', 'Actions');
+		button.setAttribute('aria-haspopup', 'true');
+		// Opened by the native handler of [data-menu-popup].
+		button.dataset.menuPopup = JSON.stringify(menu);
+		button.disabled = getMenuPopupDashboard(menu.data, button).length === 0;
+
+		item.menu.replaceChildren(button);
+	};
+
+	// The "Create new report" form has date selectors: on 7.0 the calendar script is loaded only by some pages.
+	const loadCalendar = (data) => {
+		if (!data.calendar || typeof window.toggleCalendar === 'function' || loadCalendar.done) {
+			return;
+		}
+
+		const loader = document.querySelector('script[src*="jsLoader.php"]');
+
+		if (loader === null) {
+			return;
+		}
+
+		const params = new URL(loader.src).searchParams;
+		const url = new URL('jsLoader.php', window.location.href);
+
+		for (const name of ['ver', 'lang']) {
+			if (params.has(name)) {
+				url.searchParams.set(name, params.get(name));
+			}
+		}
+
+		url.searchParams.append('files[]', 'class.calendar.js');
+
+		const script = document.createElement('script');
+
+		script.src = url.toString();
+		document.head.appendChild(script);
+		loadCalendar.done = true;
+	};
+
+	// "1 user group, 2 users, Public" ("Private" is not written), the names in the native hint box.
+	const showSharing = (cell, dashboard) => {
+		const count = (list, label) => list.length > 0 ? [`${list.length} ${label}${list.length === 1 ? '' : 's'}`] : [];
+		const parts = [
+			...count(dashboard.user_groups, 'user group'),
+			...count(dashboard.users, 'user'),
+			...(dashboard.public ? ['Public'] : [])
+		];
+
+		cell.replaceChildren();
+
+		if (parts.length === 0) {
+			return;
+		}
+
+		const label = element('span', 'dm-sharing-label', parts.join(', '));
+		const hint = element('div', 'dm-sharing-hint');
+
+		const addList = (title, list) => {
+			if (list.length === 0) {
+				return;
+			}
+
+			const ul = document.createElement('ul');
+
+			for (const {name, read_write} of list) {
+				ul.appendChild(element('li', '', `${name} (${read_write ? 'Read-write' : 'Read-only'})`));
+			}
+
+			hint.append(element('strong', '', title), ul);
+		};
+
+		addList('User groups', dashboard.user_groups);
+		addList('Users', dashboard.users);
+
+		if (dashboard.public) {
+			hint.append(element('strong', '', 'Public'), element('div', '', 'All users (Read-only)'));
+		}
+
+		// The hint box takes HTML: serialized from nodes built with textContent, so the names are escaped.
+		label.dataset.hintbox = '1';
+		label.dataset.hintboxContents = hint.outerHTML;
+		label.dataset.hintboxStatic = '1';
+		label.tabIndex = 0;
+
+		cell.appendChild(label);
+	};
+
+	// Text cursor in a field (the usual "rename" icon, not in the Zabbix icon font).
+	const renameIcon = () => {
+		const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+		const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+
+		svg.setAttribute('viewBox', '0 0 16 16');
+		svg.setAttribute('aria-hidden', 'true');
+		path.setAttribute('d', 'M6.5 4.5h-5v7h5M11.5 4.5h3v7h-3M7 1.5h1a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H7'
+			+ 'M11 1.5h-1a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h1'
+		);
+		svg.appendChild(path);
+
+		return svg;
+	};
+
+	const addRename = (item, rename) => {
+		const button = element('button', 'btn-icon dm-rename');
+
+		button.type = 'button';
 		button.title = 'Rename';
 		button.setAttribute('aria-label', 'Rename');
+		button.appendChild(renameIcon());
 		button.addEventListener('click', () => startRename(item, rename));
 
+		item.rename = button;
 		item.link.after(button);
 	};
 
@@ -302,7 +399,7 @@
 				.then((response) => response.json())
 				.then((data) => {
 					if (data.success) {
-						// Reload: order, columns and main menu follow the new name.
+						// Reload: order and main menu follow the new name.
 						window.location.reload();
 					}
 					else {
