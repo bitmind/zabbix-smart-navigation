@@ -84,7 +84,7 @@ The same release works on [Zabbix 7.0](#zabbix-70) and 8.0.
 
 - Name the dashboards `Menu/Dashboard` or `Menu/Submenu/Dashboard`: *Dashboards* in the main menu shows the menus
   (`//` = a slash that is not a separator).
-- *All dashboards* first, the dashboards without `/` under *•* at the end (no menus at all: the first five on top).
+- *All dashboards* first, the dashboards without `/` under *Other* at the end (no menus at all: the first five on top).
 - On a dashboard: ‹ › buttons for the previous / next dashboard of the menu.
 - *All dashboards*: owner, sharing, the action menu of each dashboard, and an icon to rename a dashboard in place.
 - Only the dashboards you can see, in the order of the *All dashboards* list.
@@ -93,7 +93,7 @@ The same release works on [Zabbix 7.0](#zabbix-70) and 8.0.
 
 | Version | Changes |
 |---|---|
-| 1.27.0 | **Data collection › Hosts › Items**: the item subfilter in the panel, as on Latest data (see [Items subfilter](#items-subfilter)); `config.json`: `pages.data_collection_items`. **Dashboard menu**: `Menu/Submenu/Dashboard` (third level), `//` as a literal slash, *Other* renamed *•*, the first five dashboards on top when no dashboard has a menu, long names cut (first level: 15 characters); on a dashboard, previous / next buttons in the navigation line (disabled while editing); *All dashboards*: action menu, owner, sharing, inline rename. |
+| 1.27.0 | **Data collection › Hosts › Items**: the item subfilter in the panel, as on Latest data (see [Items subfilter](#items-subfilter)); `config.json`: `pages.data_collection_items`. **Dashboard menu**: `Menu/Submenu/Dashboard` (third level), `//` as a literal slash, the first five dashboards on top when no dashboard has a menu, long names cut (first level: 15 characters); on a dashboard, previous / next buttons in the navigation line (disabled while editing); *All dashboards*: action menu, owner, sharing, inline rename. |
 | 1.26.0 | New module **Smart navigation dashboard menu** (`dashboard-menu/`): *Dashboards* in the main menu becomes a submenu, dashboards named `Menu/Dashboard` grouped by menu, plus *All dashboards* and *Other* (see [Dashboard menu](#dashboard-menu)). |
 | 1.25.0 | Renamed **Smart navigation panels for Zabbix**: modules *Smart navigation panels* and *Smart navigation widget* (the widget type is still *Host group tree*). Only the display names change: module ids, folders and settings are the same, nothing to do after the upgrade. |
 | 1.24.1 | Dot button: filled = on, empty = off, tooltip and default per page (Problems on, Hosts off, Data collection › Hosts on, Templates off). Hover tooltips: full name only when cut, Ctrl/Cmd hint on the other rows while one is selected. |
@@ -376,13 +376,13 @@ of the main menu with a submenu:
 |---|---|
 | *All dashboards* | The native dashboard list. Always first. |
 | `Menu` | One menu per prefix: its submenus (`Menu/Submenu/<name>`), then its dashboards (`Menu/<name>`), shown without the prefix. |
-| *•* | The dashboards without a menu, with their full name. Always last, shown only if there are any. |
+| *Other* | The dashboards without a menu, with their full name. Always last, shown only if there are any. |
 
 - Names are split at `/`, at most three parts: `Menu/<name>` or `Menu/Submenu/<name>`; what follows the second `/`
   stays in the name (`A/B/C/D` is `C/D` in *A › B*). `//` is a slash that does not separate: `TCP//IP/Overview` is
   *Overview* in the menu *TCP/IP*. Spaces around the parts are ignored; a name with an empty part (`/Name`, `Menu/`)
-  goes to *•* as it is. Menus are case-sensitive (`Network` and `network` are two menus).
-- When no dashboard has a menu, the first five dashboards are directly under *Dashboards* and the others under *•*.
+  goes to *Other* as it is. Menus are case-sensitive (`Network` and `network` are two menus).
+- When no dashboard has a menu, the first five dashboards are directly under *Dashboards* and the others under *Other*.
 - Only the dashboards the user can see in *All dashboards* (same API call).
 - Menus and the dashboards inside them are in the alphabetical order of the *All dashboards* list (natural,
   case-insensitive).

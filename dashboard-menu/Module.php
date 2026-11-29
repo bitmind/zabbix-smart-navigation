@@ -21,9 +21,9 @@ use Zabbix\Core\CModule;
  * Dashboard names are split at "/" (at most three parts, "//" is a literal slash):
  * - "Menu/Name"          -> Menu > Name;
  * - "Menu/Submenu/Name"  -> Menu > Submenu > Name (the rest after the second "/" stays in the name);
- * - names without "/" (or with an empty part) go to the "•" menu, with their full name.
- * Items, in this order: All dashboards (dashboard.list), the menus, "•". Inside a menu: submenus, then dashboards.
- * When no dashboard has a menu, the first DIRECT_ITEMS dashboards are on the first level and the others under "•".
+ * - names without "/" (or with an empty part) go to the "Other" menu, with their full name.
+ * Items, in this order: All dashboards (dashboard.list), the menus, "Other". Inside a menu: submenus, then dashboards.
+ * When no dashboard has a menu, the first DIRECT_ITEMS dashboards are on the first level and the others under "Other".
  *
  * Dashboards come from dashboard.get (the API returns only the dashboards the user can read); menus and dashboards
  * are sorted like the list (natural, case-insensitive, by name).
@@ -32,9 +32,6 @@ use Zabbix\Core\CModule;
  * previous / next buttons of the dashboard page.
  */
 class Module extends CModule {
-
-	// Label of the menu with the dashboards that have no menu (bullet).
-	public const OTHER_LABEL = "\u{2022}";
 
 	// Dashboards on the first level when no dashboard has a menu.
 	public const DIRECT_ITEMS = 5;
@@ -119,7 +116,7 @@ class Module extends CModule {
 		}
 
 		if ($other) {
-			$submenu->add(self::folderItem(self::OTHER_LABEL, self::menuContent(['submenus' => [], 'items' => $other])));
+			$submenu->add(self::folderItem(_('Other'), self::menuContent(['submenus' => [], 'items' => $other])));
 		}
 
 		$item->setSubMenu($submenu);
