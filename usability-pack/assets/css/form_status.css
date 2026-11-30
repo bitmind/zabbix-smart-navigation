@@ -1,3 +1,8 @@
+/* Narrow dialogs: the status goes below the tabs. */
+.up-form-tabs {
+	display: flow-root;
+}
+
 .up-form-tabs > li.up-form-status {
 	display: flex;
 	align-items: center;
