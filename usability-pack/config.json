@@ -25,5 +25,9 @@
 	"problem_menu": true,
 
 	// 8. "Update" links only on the row under the mouse.
-	"update_on_hover": true
+	"update_on_hover": true,
+
+	// 9. Number of problems next to "Show symptoms" and "Show suppressed problems" (one more query per filter change and minute,
+	// while the filter is open).
+	"hidden_problem_counts": true
 }

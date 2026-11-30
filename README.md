@@ -154,6 +154,9 @@ For now on *Monitoring › Latest data*, *Hosts* and *Problems*.
    trigger), for the users who can do it.
 8. `update_on_hover`: in the list (Problems), the *Update* links are shown only on the row under the mouse (always on touch
    screens).
+9. `hidden_problem_counts`: in the filter of Problems, next to *Show symptoms* and *Show suppressed problems*, the number of
+   problems that the option adds to the list with the rest of the filter; `+` = the search limit was reached, only the newest
+   problems are counted.
 
 ## What's new
 
@@ -278,6 +281,7 @@ usability-pack/                      Usability pack module -> <frontend>/modules
 ├── config.json                      one option per tweak
 ├── Module.php                       list of the tweaks, loads the assets of the enabled ones
 ├── actions/UsabilityPackMenu.php    zabbix.php?action=usabilitypack.menu → native menu data + items of Execute items now
+├── actions/UsabilityPackProblemCounts.php  zabbix.php?action=usabilitypack.problemcounts → symptoms, suppressed
 └── assets/                          js/<id>.js, css/<id>.css
 
 tests/                               PHP tests and mock pages (no Zabbix needed)

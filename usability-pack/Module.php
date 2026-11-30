@@ -30,7 +30,10 @@ class Module extends CModule {
 		],
 		'short_duration' => ['default' => true, 'js' => ['short_duration.js']],
 		'problem_menu' => ['default' => true, 'js' => ['problem_menu.js']],
-		'update_on_hover' => ['default' => true, 'js' => ['update_on_hover.js'], 'css' => ['update_on_hover.css']]
+		'update_on_hover' => ['default' => true, 'js' => ['update_on_hover.js'], 'css' => ['update_on_hover.css']],
+		'hidden_problem_counts' => ['default' => true, 'js' => ['hidden_problem_counts.js'],
+			'css' => ['hidden_problem_counts.css']
+		]
 	];
 
 	// Pages and helpers, loaded before the tweaks.

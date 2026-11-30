@@ -10,6 +10,10 @@
 		"usabilitypack.menu": {
 			"class": "UsabilityPackMenu",
 			"layout": "layout.json"
+		},
+		"usabilitypack.problemcounts": {
+			"class": "UsabilityPackProblemCounts",
+			"layout": "layout.json"
 		}
 	}
 }

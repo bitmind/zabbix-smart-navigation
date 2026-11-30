@@ -9,7 +9,8 @@
  *         {type, name or prefix, off: value when not set, label: new label of the field,
  *         text: for a checkbox, field with its value and unit},
  *     reset_all: "Reset all" in the empty list,
- *     problem_menu: changes of the context menu of the problems
+ *     problem_menu: changes of the context menu of the problems,
+ *     hidden_problem_counts: numbers of symptoms and suppressed problems in the filter
  * }
  *
  * Every label goes in Module::STRINGS (translations).
@@ -80,7 +81,8 @@ window.UsabilityPackPages = (function () {
 				{type: 'radio', name: 'acknowledgement_status', off: '0'}
 			],
 			reset_all: true,
-			problem_menu: true
+			problem_menu: true,
+			hidden_problem_counts: true
 		}
 	};
 })();
