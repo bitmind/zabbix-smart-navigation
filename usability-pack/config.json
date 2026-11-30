@@ -21,6 +21,9 @@
 	// 6. At most two units in the durations ("10h 56m").
 	"short_duration": true,
 
-	// 7. Context menu of the problems: History/Graphs, tooltips, Update problem, Execute now.
-	"problem_menu": true
+	// 7. Context menu of the problems: History/Graphs, tooltips, Update, Execute items now.
+	"problem_menu": true,
+
+	// 8. "Update" links only on the row under the mouse.
+	"update_on_hover": true
 }

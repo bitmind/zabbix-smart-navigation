@@ -3,8 +3,8 @@
  *
  * Page (action) -> {
  *     list: selectors of the list, 8.0 (datatable) and 7.0 (table),
- *     columns: {native label: {label: new label, icon: 'host' | 'item' | 'info' | 'actions', tint: light
- *         background, mono: monospaced, duration: times such as "1h 2m 3s"}},
+ *     columns: {native label: {label: new label, icon: 'host' | 'item' | 'info', tint: light background,
+ *         mono: monospaced, update: link "Update", duration: times such as "1h 2m 3s"}},
  *     fields: fields of the filter that select the rows (not the ones that change the look of the list):
  *         {type, name or prefix, off: value when not set, label: new label of the field,
  *         text: for a checkbox, field with its value and unit},
@@ -69,7 +69,7 @@ window.UsabilityPackPages = (function () {
 				'Time': {label: 'Time/Details', icon: 'info'},
 				'Host': {icon: 'host'},
 				'Duration': {duration: true},
-				'Actions': {icon: 'actions'}
+				'Update': {update: true}
 			},
 			fields: [GROUPS, HOSTS, TRIGGERS,
 				{type: 'text', name: 'name'},

@@ -1,6 +1,6 @@
 /*
- * improved_readability: icons in the list headers, main columns tinted, last values in a monospaced font, no empty tag row
- * in the filter.
+ * improved_readability: icons in the list headers, main columns tinted, last values in a monospaced font, no empty tag and
+ * inventory rows in the filter.
  */
 (function () {
 	'use strict';
@@ -15,8 +15,7 @@
 	const ICONS = {
 		host: ['zi-server', 'zi-inventory'],
 		item: ['zi-reports'],
-		info: ['zi-circle-info'],
-		actions: ['zi-bullet-right']
+		info: ['zi-circle-info']
 	};
 
 	// The native one is Courier New: too thin.
@@ -34,14 +33,14 @@
 	document.addEventListener('input', (e) => {
 		const table = e.target instanceof Element ? e.target.closest('table') : null;
 
-		if (table && tagTables().includes(table)) {
+		if (table && rowTables().includes(table)) {
 			opened_tables.add(table);
 		}
 	}, true);
 
 	// Values set by a click on a tag, by a script or by a filter tab.
 	for (const event of ['change', 'click', 'urlset.tabfilter']) {
-		document.addEventListener(event, () => window.setTimeout(updateTags, 0), true);
+		document.addEventListener(event, () => window.setTimeout(updateRows, 0), true);
 	}
 
 	up.onChange(() => {
@@ -49,7 +48,7 @@
 
 		columns.filter(({column}) => column.icon).forEach(addIcon);
 		setColumns(columns);
-		updateTags();
+		updateRows();
 	});
 
 	function addIcon({label, column}) {
@@ -113,8 +112,10 @@
 		return hover_color;
 	}
 
-	function tagTables() {
-		return up.filterForms().map((form) => up.fieldNode(form, {type: 'tags'})).filter((table) => table !== null);
+	// Tags and host inventory.
+	function rowTables() {
+		return up.filterForms().flatMap((form) => ['tags', 'inventory'].map((type) => up.fieldNode(form, {type})))
+			.filter((table) => table !== null);
 	}
 
 	function isEmpty(table) {
@@ -122,10 +123,10 @@
 			.every((field) => field.value === '');
 	}
 
-	// No tags: only Add. The fields stay in the form, the filter does not change.
-	function updateTags() {
-		for (const table of tagTables()) {
-			table.classList.toggle('up-no-tags', !opened_tables.has(table) && isEmpty(table)
+	// No tags (inventory fields): only Add. The fields stay in the form, the filter does not change.
+	function updateRows() {
+		for (const table of rowTables()) {
+			table.classList.toggle('up-no-rows', !opened_tables.has(table) && isEmpty(table)
 				&& table.querySelector('tr.form_row') !== null
 			);
 		}
@@ -138,27 +139,27 @@
 			return;
 		}
 
-		const table = tagTables().find((other) => other.contains(button));
+		const table = rowTables().find((other) => other.contains(button));
 
 		if (button.name === 'filter_apply') {
-			tagTables().forEach((other) => opened_tables.delete(other));
+			rowTables().forEach((other) => opened_tables.delete(other));
 		}
-		else if (table && button.name === 'tags_add') {
+		else if (table && ['tags_add', 'inventory_add'].includes(button.name)) {
 			opened_tables.add(table);
 
 			// The first Add shows the empty row that is already there.
-			if (table.classList.contains('up-no-tags')) {
+			if (table.classList.contains('up-no-rows')) {
 				e.preventDefault();
 				e.stopImmediatePropagation();
-				updateTags();
-				table.querySelector('tr.form_row input[name$="[tag]"]').focus();
+				updateRows();
+				table.querySelector('tr.form_row input[type="text"]').focus();
 			}
 		}
 		else if (table && button.classList.contains('element-table-remove')) {
 			window.setTimeout(() => {
 				if (table.querySelectorAll('tr.form_row').length < 2 && isEmpty(table)) {
 					opened_tables.delete(table);
-					updateTags();
+					updateRows();
 				}
 			}, 0);
 		}

@@ -1,0 +1,6 @@
+/* Not with the focus too: it comes back to the link when the update form is closed. Touch screens: always shown. */
+@media (hover: hover) {
+	:is(tr, .datatable-row):not(:hover) a.up-update {
+		opacity: 0;
+	}
+}

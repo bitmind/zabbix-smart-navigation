@@ -1,6 +1,6 @@
 /*
  * problem_menu: context menu of the problems. "History" is "History/Graphs", the items whose name is cut have a tooltip, section
- * "Actions" with "Update problem" and "Execute now" (all the items of the trigger), for the users who can do it.
+ * "Problem" with "Update" and "Execute items now" (all the items of the trigger), for the users who can do it.
  *
  * The data of the menu is read through usabilitypack.menu: the native answer plus the items that can be executed.
  */
@@ -68,25 +68,45 @@
 			}
 		}
 
-		if (!options.execute) {
+		const items = [];
+		const actions = sections.findIndex(({label}) => label === up.text('Actions'));
+
+		// Native section, with "Update problem" only.
+		if (actions !== -1) {
+			items.push(...sections[actions].items.map((item) => item.label === up.text('Update problem')
+				? {...item, label: up.text('Update')}
+				: item
+			));
+			sections.splice(actions, 1);
+		}
+
+		if (options.execute) {
+			items.push({
+				label: up.text('Execute items now'),
+				clickCallback() {
+					window.jQuery(this).closest('.menu-popup-top').menuPopup('close', null);
+					executeNow(options.execute);
+				}
+			});
+		}
+
+		if (!items.length) {
 			return;
 		}
 
-		let actions = sections.find(({label}) => label === up.text('Actions'));
+		const problem = sections.find(({label}) => label === up.text('Problem'));
 
-		if (!actions) {
-			// The native place: after "View".
-			actions = {label: up.text('Actions'), items: []};
-			sections.splice(sections.findIndex(({label}) => label === up.text('View')) + 1, 0, actions);
+		if (problem) {
+			problem.items.unshift(...items);
 		}
+		else {
+			// The user cannot change the rank of the problems. Native place: after "View" and "Configuration".
+			const index = Math.max(...['View', 'Configuration']
+				.map((name) => sections.findIndex(({label}) => label === up.text(name)))
+			);
 
-		actions.items.push({
-			label: up.text('Execute now'),
-			clickCallback() {
-				window.jQuery(this).closest('.menu-popup-top').menuPopup('close', null);
-				executeNow(options.execute);
-			}
-		});
+			sections.splice(index + 1, 0, {label: up.text('Problem'), items});
+		}
 	}
 
 	// Native action of Latest data: it checks the permissions again.

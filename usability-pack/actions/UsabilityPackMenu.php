@@ -10,7 +10,7 @@ use CRoleHelper;
 use Throwable;
 
 /**
- * usabilitypack.menu: native data of a context menu (menu.popup); for a trigger, also the items of "Execute now".
+ * usabilitypack.menu: native data of a context menu (menu.popup); for a trigger, also the items of "Execute items now".
  */
 class UsabilityPackMenu extends CControllerMenuPopup {
 
