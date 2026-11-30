@@ -93,6 +93,12 @@ The same release works on [Zabbix 7.0](#zabbix-70) and 8.0.
 
 ### Big picture
 
+![Big picture button](docs/screenshots/big-picture-button.png)
+
+![Big picture](docs/screenshots/big-picture.png)
+
+![Big picture, lower panels](docs/screenshots/big-picture-details.png)
+
 - *Monitoring › Problems*: the **Big picture** button, next to *Export to CSV*, shows the statistics of the problems
   that match the filter (all the pages of the list) in place of the list; **Problem list** goes back to the list.
 - The button pulses three times when the list reaches 50 problems (*reduce motion*: a ring that fades; high contrast themes: nothing).
