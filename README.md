@@ -137,11 +137,8 @@ On these pages: *Dashboards › All dashboards*; *Monitoring › Problems*, *Hos
 *SLA*; *Reports › Scheduled reports*; *Data collection › Template groups*, *Host groups*, *Templates*, *Hosts*, *Maintenance*,
 *Discovery*; *Alerts* (all the pages); *Administration › Proxy groups*, *Proxies*.
 
-1. `improved_field_names`: in the filter and in the list header, *Name* becomes *Item name* and *Item* (Latest data) or *Host
-   name* (Monitoring and Data collection › Hosts), and so on (*Dashboard name*, *Map name*, *Service name*, *SLA name*,
-   *Report name*, *Template group name*, *Host group name*, *Template name*, *Maintenance period name*, *Discovery rule name*,
-   *Action name*, *Media type name*, *Script name*, *Proxy group name*, *Proxy name*). Filters: *Host tags* (Hosts), *Problem tags* (Problems). List of Problems:
-   *Time/Details*.
+1. `improved_field_names`: *Name* says of what: *Host name*, *Item name*, *Map name*, ... in the filter, *Host*, *Item*, *Map*, ...
+   in the list header. Filters: *Host tags* (Hosts), *Problem tags* (Problems). List of Problems: *Time/Details*.
 2. `improved_readability`: an icon before *Host*, *Item*, *Time*, *Proxy*, *Templates* and the names of hosts, templates and
    groups in the list header; *Item* and *Last value* (Latest data)
    with a light background (the one of the headers under the mouse); *Last value* in a monospaced font; in the filter, when
