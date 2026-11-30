@@ -135,9 +135,9 @@ Independent tweaks of the frontend. Each one has an id, which is also its option
 
 For now on *Monitoring › Latest data*, *Hosts* and *Problems*, *Data collection › Hosts*.
 
-1. `improved_field_names`: *Name* becomes *Item name* (Latest data) or *Host name* (Hosts) in the filter, *Item* or *Host*
-   in the list header; *Data collection › Hosts*: *Host name* in both. Filters: *Host status*, *Host tags* (Hosts), *Problem
-   tags* (Problems). List of Problems: *Time/Details*.
+1. `improved_field_names`: in the filter and in the list header, *Name* becomes *Item name* and *Item* (Latest data) or *Host
+   name* (Monitoring and Data collection › Hosts). Filters: *Host tags* (Hosts), *Problem tags* (Problems). List of Problems:
+   *Time/Details*.
 2. `improved_readability`: an icon before *Host*, *Item*, *Time*, *Proxy* and *Templates* in the list header; *Item* and *Last value* (Latest data)
    with a light background (the one of the headers under the mouse); *Last value* in a monospaced font; in the filter, when
    there are no tags or no inventory fields, only *Add* is shown.

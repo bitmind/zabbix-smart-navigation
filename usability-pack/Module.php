@@ -42,7 +42,7 @@ class Module extends CModule {
 
 	// Native labels used by the tweaks (UsabilityPack.text()), translated by the catalog of the frontend if they are there.
 	private const STRINGS = ['Actions', 'Agent encryption', 'Configuration', 'Duration', 'Execute items now', 'History',
-		'History/Graphs', 'Host', 'Host name', 'Host status', 'Host tags', 'Item', 'Item name', 'Last value', 'Links',
+		'History/Graphs', 'Host', 'Host name', 'Host tags', 'Item', 'Item name', 'Last value', 'Links',
 		'Maintenance', 'Name', 'None', 'Problem', 'Problem tags', 'Proxy', 'Scripts', 'Templates', 'Time', 'Time/Details',
 		'Unexpected server error.', 'Update', 'Update problem', 'View'
 	];

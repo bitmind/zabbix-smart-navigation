@@ -48,7 +48,7 @@ window.UsabilityPackPages = (function () {
 		'host.view': {
 			list: ['#datatable-hosts', 'form[name="host_view"] .list-table'],
 			columns: {
-				'Name': {label: 'Host', icon: 'host'}
+				'Name': {label: 'Host name', icon: 'host'}
 			},
 			fields: [
 				{type: 'text', name: 'name', label: 'Host name'},
@@ -57,7 +57,7 @@ window.UsabilityPackPages = (function () {
 				{type: 'text', name: 'dns'},
 				{type: 'text', name: 'port'},
 				SEVERITIES,
-				{type: 'radio', name: 'status', off: '-1', label: 'Host status'},
+				{type: 'radio', name: 'status', off: '-1'},
 				{...TAGS, label: 'Host tags'},
 				{type: 'checkbox', name: 'maintenance_status', off: true}
 			],
