@@ -231,9 +231,11 @@ disabled pages build nothing and only call the endpoint with `config_only=1`; if
 - Two views: *Show: History* (its list contains the events **started** in the period, so "new" is the whole list) and the
   others (`history: false`: no period, timeline from the oldest problem; no resolved / unresolved / closed figures,
   "New problems" is "Problems").
-- Undo: every click pushes a history entry (`history.state.bigpicture` = index, the native filter only uses
-  replaceState) and an entry of `undo_stack` with the function that restores the changed field only; `popstate` runs it
-  and applies. The stack is dropped when the filter tab changes and is not kept on reload.
+- Undo: every click pushes a history entry (`history.state.bigpicture` = index) and an entry of `undo_stack` with the
+  function that restores the changed field only; the button or `popstate` (while the view is active) runs the last one
+  and applies. The native filter only uses replaceState, but the 8.0 list pushes entries without a state (`page=`), so
+  any step that is not surely Forward undoes one click. The stack is dropped when the filter tab changes and on reload.
+- Apply on the home tab saves the filter in the user profile (`tabfilter.profile.update`): so does a click.
 - *Actions*: alert.get on the problem and recovery events (like the native *Actions* column). A command alert has no
   script id: its message is `<host>:<command>` (`<host>:<script name>` for webhooks, `escalator.c`), matched with
   script.get; otherwise *Remote command*.

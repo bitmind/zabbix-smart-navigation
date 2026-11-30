@@ -1053,8 +1053,8 @@
 	}
 
 	/*
-	 * Undo: the button, or Back in the browser (one history entry per click; the native filter only replaces the URL of
-	 * the current entry).
+	 * Undo: the button, or Back in the browser. Each click adds an entry to the history, but on 8.0 the native list adds
+	 * entries too (page number, without a state): any step that is not surely Forward undoes the last click.
 	 */
 	function historyIndex(state) {
 		return state && typeof state === 'object' && Number.isInteger(state.bigpicture) ? state.bigpicture : 0;
@@ -1063,7 +1063,7 @@
 	function pushUndo(entry) {
 		history_index++;
 		window.history.pushState({...window.history.state, bigpicture: history_index}, '', window.location.href);
-		undo_stack.push({...entry, index: history_index});
+		undo_stack.push(entry);
 		updateUndoButton();
 	}
 
@@ -1083,36 +1083,31 @@
 	}
 
 	function undoLast() {
-		const last = undo_stack[undo_stack.length - 1];
-
-		if (!last) {
-			return;
-		}
-
-		if (historyIndex(window.history.state) === last.index) {
-			window.history.back();
-		}
-		else {
-			runUndo([undo_stack.pop()]);
+		if (undo_stack.length) {
+			runUndo(undo_stack.pop());
 		}
 	}
 
 	function onPopState(index) {
-		const back = index < history_index;
+		const forward = index > history_index;
 
-		history_index = index;
+		history_index = index || Math.max(0, history_index - 1);
 
-		const entries = [];
-
-		while (back && undo_stack.length && undo_stack[undo_stack.length - 1].index > index) {
-			entries.push(undo_stack.pop());
+		if (!active) {
+			// Pages of the native list.
+			return;
 		}
 
-		runUndo(entries);
+		if (!forward && undo_stack.length) {
+			undoLast();
+		}
+		else if (index) {
+			// Forward, or Back after a page reload: the URL gets the current filter again.
+			runUndo(null);
+		}
 	}
 
-	// Last change first. Without entries (Forward, or Back after a page reload) the URL gets the current filter again.
-	function runUndo(entries) {
+	function runUndo(entry) {
 		const parts = filterParts();
 
 		if (!parts) {
@@ -1120,13 +1115,15 @@
 		}
 
 		try {
-			entries.forEach((entry) => entry.form === parts.form && entry.undo());
+			if (entry && entry.form === parts.form) {
+				entry.undo();
+			}
 		}
 		catch (error) {
 			console.warn(LOG, 'undo failed', error);
 		}
 
-		if (!entries.length || entries.some((entry) => entry.apply)) {
+		if (!entry || entry.apply) {
 			parts.apply.click();
 		}
 
