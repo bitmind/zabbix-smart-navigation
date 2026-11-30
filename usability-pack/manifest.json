@@ -14,6 +14,10 @@
 		"usabilitypack.problemcounts": {
 			"class": "UsabilityPackProblemCounts",
 			"layout": "layout.json"
+		},
+		"usabilitypack.hoststatus": {
+			"class": "UsabilityPackHostStatus",
+			"layout": "layout.json"
 		}
 	}
 }

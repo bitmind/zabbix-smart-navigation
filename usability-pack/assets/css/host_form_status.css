@@ -1,0 +1,11 @@
+.up-host-tabs > li.up-host-status {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	float: right;
+	height: 30px;
+	margin-left: auto;
+	padding: 0 4px;
+	border: 0;
+	background: none;
+}
