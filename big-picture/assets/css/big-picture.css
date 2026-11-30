@@ -193,6 +193,10 @@ tr.bp-link:focus-visible,
 	width: 40%;
 }
 
+.bp-triggers .bp-bar-cell {
+	width: 20%;
+}
+
 /* Durations. */
 .bp-durations {
 	display: flex;
@@ -382,7 +386,7 @@ tr.bp-link:focus-visible,
 }
 
 .bp-chart.bp-radial {
-	max-height: 310px;
+	max-height: 290px;
 }
 
 .bp-chart text {

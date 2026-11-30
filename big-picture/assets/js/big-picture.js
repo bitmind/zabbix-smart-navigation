@@ -423,7 +423,7 @@
 			panel('Severity', 'bp-w4', severitiesChart(data)),
 			panel('Top hosts', 'bp-w5', hostsTable(data.top_hosts)),
 			panel('Timeline', 'bp-w12', timelineChart(data.timeline), severityLegend(data.severities)),
-			panel('Top host groups', 'bp-w6', ...hostGroupsChart(data.host_groups, data.severities)),
+			panel('Top host groups', 'bp-w6', ...hostGroupsChart(data.host_groups)),
 			panel('Top tags', 'bp-w6', tagsList(data.tags)),
 			panel('Component tag', 'bp-w6', ...componentChart(data.component, data.component_tag)),
 			panel('Top triggers', 'bp-w6', triggersTable(data.triggers)),
@@ -714,7 +714,7 @@
 		return Math.abs(side) < 0.1 ? 'middle' : (side > 0 ? 'start' : 'end');
 	}
 
-	function hostGroupsChart(groups, severities) {
+	function hostGroupsChart(groups) {
 		const items = groups.items;
 
 		if (!items.length) {
@@ -775,7 +775,7 @@
 			));
 		}
 
-		return [chart, severityLegend(severities), groups.total > items.length
+		return [chart, groups.total > items.length
 			? el('div', 'bp-note', 'Top ' + items.length + ' of ' + groups.total + ' host groups')
 			: null
 		];
@@ -876,7 +876,7 @@
 			);
 		});
 
-		return el('table', 'bp-table', el('thead', '', head), el('tbody', '', ...rows));
+		return el('table', 'bp-table bp-triggers', el('thead', '', head), el('tbody', '', ...rows));
 	}
 
 	// The name opens the native host menu, the number and the bar filter the list.
