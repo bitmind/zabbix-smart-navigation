@@ -11,6 +11,9 @@
 	const ICON_HOST = ['zi-server', 'zi-inventory'];
 	const ICON_ITEM = ['zi-reports'];
 
+	// The native one is Courier New: too thin.
+	const MONO_FONT = 'ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace';
+
 	// Page: list of the page, icons of the headers, tinted columns, monospaced columns (native labels). A header can
 	// be renamed by improved_field_names.
 	const PAGES = {
@@ -91,8 +94,7 @@
 		const tint = cells(page.tint, ':not(.row-selected):not(:hover)');
 		const mono = cells(page.mono, '');
 		const text = (tint ? tint + ' {\n\tbackground-color: ' + hoverColor() + ';\n}\n' : '')
-			+ (mono ? mono + ' {\n\tfont-family: var(--font-stack-mono, ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", '
-				+ 'monospace);\n}\n' : '');
+			+ (mono ? mono + ' {\n\tfont-family: ' + MONO_FONT + ';\n}\n' : '');
 
 		if (text !== style_text) {
 			style_text = text;
