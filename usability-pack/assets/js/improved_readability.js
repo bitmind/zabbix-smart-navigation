@@ -11,16 +11,6 @@
 		return;
 	}
 
-	// Native icons; the second one when the first is missing (7.0).
-	const ICONS = {
-		host: ['zi-server', 'zi-inventory'],
-		item: ['zi-reports'],
-		info: ['zi-circle-info'],
-		proxy: ['zi-proxy', 'zi-arrows-left-right'],
-		template: ['zi-copy'],
-		group: ['zi-dashboards']
-	};
-
 	// The native one is Courier New: too thin.
 	const MONO_FONT = 'ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace';
 
@@ -59,17 +49,7 @@
 			return;
 		}
 
-		const icon = document.createElement('span');
-
-		label.prepend(icon);
-
-		for (const class_name of ICONS[column.icon]) {
-			icon.className = 'up-header-icon ' + class_name;
-
-			if (!['none', 'normal', ''].includes(window.getComputedStyle(icon, '::before').content)) {
-				break;
-			}
-		}
+		up.addIcon(label, column.icon).classList.add('up-header-icon');
 	}
 
 	// Rules by position of the header: nothing to do when the rows are drawn again.

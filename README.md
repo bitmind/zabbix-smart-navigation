@@ -165,6 +165,9 @@ On these pages: *Dashboards › All dashboards*; *Monitoring › Problems*, *Hos
 11. `form_status`: in the configuration forms (from any page), at the right of the tabs: hosts, the availability of the
     interfaces and, if discovered, the discovery rule; items and discovery rules *Not supported*, triggers *Unknown*, with the
     error; the native warning of hosts, items, triggers, graphs and discovery rules that are not discovered anymore.
+12. `page_context`: in the title of the configuration pages of a host or a template (items, triggers, graphs, discovery rules,
+    prototypes, web scenarios, ...), its name with an icon: *Zabbix server › Items*, *Zabbix server › Block devices discovery ›
+    Item prototypes*. Nothing when the list is of several hosts.
 
 ## What's new
 

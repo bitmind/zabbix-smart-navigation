@@ -31,6 +31,16 @@ window.UsabilityPack = (function () {
 			.map((node) => node.nodeValue).join('').trim();
 	}
 
+	// Native icons of the objects; the second one when the first is missing (7.0).
+	const ICONS = {
+		host: ['zi-server', 'zi-inventory'],
+		item: ['zi-reports'],
+		info: ['zi-circle-info'],
+		proxy: ['zi-proxy', 'zi-arrows-left-right'],
+		template: ['zi-copy'],
+		group: ['zi-dashboards']
+	};
+
 	// Element of a field of the filter, by type (pages.js).
 	const FIELD_NODES = {
 		multiselect: (form, field) => form.querySelector('.multiselect[id^="' + field.prefix + '"]'),
@@ -109,6 +119,23 @@ window.UsabilityPack = (function () {
 
 				return [];
 			});
+		},
+
+		// Adds the icon of an object before the content of an element.
+		addIcon(parent, object) {
+			const icon = document.createElement('span');
+
+			parent.prepend(icon);
+
+			for (const class_name of ICONS[object]) {
+				icon.className = class_name;
+
+				if (!['none', 'normal', ''].includes(window.getComputedStyle(icon, '::before').content)) {
+					break;
+				}
+			}
+
+			return icon;
 		},
 
 		// Changes the text of a label, not its icons.
