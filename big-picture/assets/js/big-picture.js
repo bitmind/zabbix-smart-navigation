@@ -448,7 +448,7 @@
 			panel('Tags', 'bp-w6', tagsList(data.tags)),
 			panel('Top triggers', 'bp-w6', triggersTable(data.triggers)),
 			panel('Actions', 'bp-w6', actionsTable(data.actions)),
-			panel('Durations', 'bp-w6', ...durationsChart(data.durations, data.history))
+			panel('Event duration', 'bp-w6', ...durationsChart(data.durations, data.history))
 		);
 
 		// Same scroll position in the lists after a refresh.
@@ -483,16 +483,16 @@
 		const rows = [
 			[data.history ? 'New problems' : 'Problems', events.new, 'bp-strong'],
 			...(data.history
-				? [['Resolved', events.resolved, 'bp-strong'], ['Unresolved', events.unresolved, 'bp-strong']]
+				? [['Resolved', events.resolved, ''], ['Unresolved', events.unresolved, '']]
 				: []
 			),
-			['Hosts with problems', data.hosts, ''],
 			['Acknowledged', data.show_acknowledged ? events.acknowledged : null, '',
 				events.acknowledged ? ackAction() : null
 			],
 			...(data.history ? [['Closed', events.closed, '']] : []),
 			['Suppressed', data.show_suppressed ? events.suppressed : null, ''],
-			['Symptoms', data.show_symptoms ? events.symptoms : null, '']
+			['Symptoms', data.show_symptoms ? events.symptoms : null, ''],
+			['Hosts with problems', data.hosts, 'bp-strong']
 		];
 
 		return el('table', 'bp-table', el('tbody', '', ...rows.map(([label, count, class_name, action]) => {
@@ -539,7 +539,7 @@
 				const next = angle + 2 * Math.PI * count / total;
 				// A full circle cannot be drawn with one arc.
 				const path = svg('path', {
-					d: sector(center, center, 48, 76, angle, Math.min(next, angle + 2 * Math.PI - 0.001)),
+					d: sector(center, center, 38, 76, angle, Math.min(next, angle + 2 * Math.PI - 0.001)),
 					fill: severity_colors[severity],
 					class: 'bp-sector'
 				});
