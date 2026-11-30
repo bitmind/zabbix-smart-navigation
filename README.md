@@ -142,7 +142,7 @@ For now on *Monitoring › Latest data* only.
 3. `menu_icons`: in the host and item context menus, an icon before *View*, *Configuration*, *Links*, *Scripts*
    and *Actions*.
 4. `active_filters`: the labels of the filter fields that are set are in bold; when the list is empty, the active filters
-   (subfilter included) are listed there, each one with a button to remove it, and *Reset all*. Removing a filter is the same
+   (subfilter included) are listed there, each one with a button to remove it. Removing a filter is the same
    as changing the field and pressing *Apply*.
 
 ## What's new

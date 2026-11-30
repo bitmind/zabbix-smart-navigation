@@ -9,7 +9,8 @@
 
 	const up = window.UsabilityPack;
 
-	// Page: list of the page and fields that select its rows (not the ones that change its look).
+	// Page: list of the page and fields that select its rows (not the ones that change its look), "Reset all" in the
+	// empty list.
 	const PAGES = {
 		'latest.view': {
 			list: '#datatable-latest, form[name="items"]',
@@ -19,7 +20,9 @@
 				{type: 'text', name: 'name'},
 				{type: 'tags'},
 				{type: 'radio', name: 'state', off: '-1'}
-			]
+			],
+			// Without a filter this page shows nothing.
+			reset_all: false
 		}
 	};
 
@@ -276,7 +279,7 @@
 			list.append(chip);
 		}
 
-		if (items.length > 1) {
+		if (page.reset_all && items.length > 1) {
 			const clear = document.createElement('button');
 
 			clear.type = 'button';
