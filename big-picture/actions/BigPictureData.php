@@ -32,8 +32,8 @@ class BigPictureData extends CController {
 	private const CONFIG_DEFAULTS = [
 		'component_tag' => 'component',
 		'top_host_groups' => 14,
-		'top_triggers' => 10,
-		'top_hosts' => 10,
+		'top_triggers' => 7,
+		'top_hosts' => 5,
 		'top_tags' => 8,
 		'top_tag_values' => 5
 	];
@@ -121,6 +121,7 @@ class BigPictureData extends CController {
 			'show_suppressed' => (bool) $filter['show_suppressed'],
 			'show_symptoms' => (bool) $filter['show_symptoms'],
 			'severities' => Statistics::severities($problems),
+			'hosts' => count($hosts),
 			'top_hosts' => self::addHosts(Statistics::topHosts($problems, $config['top_hosts']), $hosts),
 			'durations' => Statistics::durations($problems, $now),
 			'timeline' => self::addTimes(Statistics::timeline($problems, $from, $till)),

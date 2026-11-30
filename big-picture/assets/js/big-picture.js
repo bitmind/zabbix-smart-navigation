@@ -33,6 +33,9 @@
 	const FILTER_ID = 'monitoring_problem_filter';
 	const STORAGE_KEY = 'bigpicture.active';
 
+	// Pixels between the panels (--bp-gap), as beside the host group panel.
+	const GAP = 10;
+
 	// Seconds.
 	const MIN_REFRESH = 60;
 
@@ -45,9 +48,8 @@
 	let request = null;
 	let last_data = null;
 
-	// Filters set from the view: [{label, form, undo, apply}, ...]; history_index = entries of the browser history.
+	// Filters set from the view: [{form, undo, apply}, ...]; history_index = entries of the browser history.
 	let undo_stack = [];
-	let undo_button = null;
 	let history_index = 0;
 	let last_width = 0;
 
@@ -81,20 +83,14 @@
 		toggle.title = 'What\'s going on? Statistics on the filtered problems';
 		toggle.addEventListener('click', () => setActive(!active));
 
-		undo_button = el('button', 'btn-alt', '\u21b6 Undo filter');
-		undo_button.type = 'button';
-		undo_button.id = 'big-picture-undo';
-		undo_button.addEventListener('click', undoLast);
-
-		item.before(el('li', 'bp-undo-item', undo_button), el('li', '', toggle));
-		updateUndoButton();
+		item.before(el('li', '', toggle));
 
 		history_index = historyIndex(window.history.state);
 		window.addEventListener('popstate', (e) => onPopState(historyIndex(e.state)));
 
 		// Filter applied or filter tab changed (TABFILTER_EVENT_URLSET: the URL is already the new one).
 		filter.addEventListener('urlset.tabfilter', () => {
-			updateUndoButton();
+			checkUndoStack();
 			scheduleLoad();
 		});
 
@@ -255,7 +251,6 @@
 		active = value;
 		saveActive();
 
-		updateUndoButton();
 		toggle.textContent = active ? 'Problem list' : 'Big picture';
 		toggle.title = active ? 'Back to the list' : 'What\'s going on? Statistics on the filtered problems';
 
@@ -263,6 +258,7 @@
 			dom = dom || build();
 			document.documentElement.classList.add('bp-active');
 			dom.view.hidden = false;
+			alignView();
 			readTheme();
 			load();
 		}
@@ -278,6 +274,14 @@
 			// The native list could have been drawn while hidden.
 			window.dispatchEvent(new Event('resize'));
 		}
+	}
+
+	// Same distance from the filter as between the panels (the native one differs between versions).
+	function alignView() {
+		const filter = document.getElementById(FILTER_ID);
+
+		dom.view.style.marginTop = '0';
+		dom.view.style.marginTop = GAP - (dom.view.getBoundingClientRect().top - filter.getBoundingClientRect().bottom) + 'px';
 	}
 
 	// The view is kept on page reload, in the same browser tab.
@@ -478,6 +482,7 @@
 				? [['Resolved', events.resolved, 'bp-strong'], ['Unresolved', events.unresolved, 'bp-strong']]
 				: []
 			),
+			['Hosts with problems', data.hosts, ''],
 			['Acknowledged', data.show_acknowledged ? events.acknowledged : null, '',
 				events.acknowledged ? ackAction() : null
 			],
@@ -877,12 +882,12 @@
 
 	function triggersTable(triggers) {
 		const max = Math.max(1, ...triggers.map((trigger) => trigger.count));
-		const head = el('tr', '', el('th', '', 'Host'), el('th', '', 'Trigger'), el('th', 'bp-num', 'Problems'),
+		const head = el('tr', '', el('th', 'bp-host', 'Host'), el('th', '', 'Trigger'), el('th', 'bp-num', 'Problems'),
 			el('th', 'bp-bar-cell')
 		);
 		const rows = triggers.map((trigger) => {
 			const hosts = trigger.hosts.join(', ');
-			const row = el('tr', '', el('td', 'bp-wrap', hosts), el('td', 'bp-wrap', trigger.name),
+			const row = el('tr', '', el('td', 'bp-cut', hosts), el('td', 'bp-cut', trigger.name),
 				el('td', 'bp-num', String(trigger.count)), barCell(trigger.count, max, trigger.severity)
 			);
 
@@ -917,7 +922,7 @@
 			// One keyboard stop per host: the number.
 			bar.removeAttribute('tabindex');
 
-			return el('tr', '', el('td', 'bp-wrap', link),
+			return el('tr', '', el('td', 'bp-cut', link),
 				interactive(el('td', 'bp-num', String(host.count)), tip, action), bar
 			);
 		});
@@ -1032,7 +1037,7 @@
 	 * The action is available if check(form) is true. set(form) changes the fields before Apply and returns the function
 	 * that restores them (same fields only: the rest of the filter can change in the meantime).
 	 */
-	function filterAction(label, check, set) {
+	function filterAction(check, set) {
 		const parts = filterParts();
 
 		if (!parts || !check(parts.form)) {
@@ -1043,7 +1048,7 @@
 			try {
 				const undo = set(parts.form);
 
-				pushUndo({label, form: parts.form, undo, apply: true});
+				pushUndo({form: parts.form, undo, apply: true});
 				parts.apply.click();
 			}
 			catch (error) {
@@ -1053,7 +1058,7 @@
 	}
 
 	/*
-	 * Undo: the button, or Back in the browser. Each click adds an entry to the history, but on 8.0 the native list adds
+	 * Undo: Back in the browser. Each click adds an entry to the history, but on 8.0 the native list adds
 	 * entries too (page number, without a state): any step that is not surely Forward undoes the last click.
 	 */
 	function historyIndex(state) {
@@ -1064,27 +1069,14 @@
 		history_index++;
 		window.history.pushState({...window.history.state, bigpicture: history_index}, '', window.location.href);
 		undo_stack.push(entry);
-		updateUndoButton();
 	}
 
 	// Only the filters of the selected filter tab.
-	function updateUndoButton() {
+	function checkUndoStack() {
 		const parts = filterParts();
 
-		// Not known yet while the page loads.
 		if (parts && undo_stack.some((entry) => entry.form !== parts.form)) {
 			undo_stack = [];
-		}
-
-		const last = undo_stack[undo_stack.length - 1];
-
-		undo_button.parentElement.hidden = !last || !active;
-		undo_button.title = last ? 'Undo: ' + last.label : '';
-	}
-
-	function undoLast() {
-		if (undo_stack.length) {
-			runUndo(undo_stack.pop());
 		}
 	}
 
@@ -1099,7 +1091,7 @@
 		}
 
 		if (!forward && undo_stack.length) {
-			undoLast();
+			runUndo(undo_stack.pop());
 		}
 		else if (index) {
 			// Forward, or Back after a page reload: the URL gets the current filter again.
@@ -1126,14 +1118,12 @@
 		if (!entry || entry.apply) {
 			parts.apply.click();
 		}
-
-		updateUndoButton();
 	}
 
 	function severityAction(severity) {
 		const boxes = (form) => [...form.querySelectorAll('input[type="checkbox"][name^="severities["]')];
 
-		return filterAction(severity_names[severity],
+		return filterAction(
 			(form) => {
 				const own = boxes(form);
 				const checked = own.filter((box) => box.checked);
@@ -1161,7 +1151,7 @@
 			return null;
 		}
 
-		return filterAction(item.name,
+		return filterAction(
 			(form) => {
 				const node = field(form);
 
@@ -1204,7 +1194,7 @@
 
 	// Adds the condition "tag equals value".
 	function tagAction(tag, value) {
-		return filterAction(tag + ': ' + value,
+		return filterAction(
 			(form) => {
 				const rows = tagRows(form).filter((row) => row.tag.value !== '');
 				const evaltype = form.querySelector('[name="evaltype"]:checked');
@@ -1269,7 +1259,7 @@
 			radio.dispatchEvent(new Event('change', {bubbles: true}));
 		};
 
-		return filterAction('Acknowledged',
+		return filterAction(
 			(form) => {
 				const current = form.querySelector('[name="acknowledgement_status"]:checked');
 
@@ -1302,7 +1292,6 @@
 				const before = {from: from.value, to: to.value};
 
 				pushUndo({
-					label: item.label,
 					form: parts.form,
 					undo: () => $.publish('timeselector.rangechange', before),
 					apply: false

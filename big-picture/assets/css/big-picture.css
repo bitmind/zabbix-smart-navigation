@@ -12,6 +12,7 @@ html.bp-active #flickerfreescreen_problem {
 }
 
 .bp-view {
+	--bp-gap: 10px;
 	--bp-accent: #2a78d6;
 	--bp-line: color-mix(in srgb, var(--bp-text) 14%, var(--bp-panel));
 	--bp-axis: color-mix(in srgb, var(--bp-text) 34%, var(--bp-panel));
@@ -41,7 +42,6 @@ html.bp-active #flickerfreescreen_problem {
 	--bp-series-8: #e66767;
 }
 
-.bp-undo-item[hidden],
 .bp-view [hidden],
 .bp-view[hidden] {
 	display: none;
@@ -68,10 +68,12 @@ html.bp-active #flickerfreescreen_problem {
 .bp-grid {
 	display: grid;
 	grid-template-columns: repeat(12, minmax(0, 1fr));
-	gap: 12px;
+	gap: var(--bp-gap);
 }
 
 .bp-panel {
+	/* Themes add a bottom margin to sections. */
+	margin: 0;
 	display: flex;
 	flex-direction: column;
 	min-width: 0;
@@ -131,6 +133,12 @@ html.bp-active #flickerfreescreen_problem {
 
 .bp-table .bp-strong td {
 	font-weight: bold;
+}
+
+.bp-table .bp-cut {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .bp-wrap {
@@ -194,8 +202,20 @@ tr.bp-link:focus-visible,
 	width: 40%;
 }
 
+.bp-triggers {
+	table-layout: fixed;
+}
+
 .bp-triggers .bp-bar-cell {
 	width: 20%;
+}
+
+.bp-triggers .bp-host {
+	width: 24%;
+}
+
+.bp-triggers th.bp-num {
+	width: 60px;
 }
 
 /* Durations. */

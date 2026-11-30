@@ -103,7 +103,7 @@ The same release works on [Zabbix 7.0](#zabbix-70) and 8.0.
 - Click a severity, host group, trigger, host, tag value, time interval or *Acknowledged*: the value is set in the
   filter. A value is not clickable when the native filter cannot narrow the list to it: e.g. a tag already in the
   filter, tags combined with *Or*, the time with a custom time period in the saved filter, durations.
-- **Undo filter** (or Back in the browser) undoes the last click, one at a time.
+- Back in the browser undoes the last click, one at a time.
 - *Show: History*: problems started in the period. *Recent problems* and *Problems* have no period: the timeline starts at
   the oldest problem, and there are no figures on resolved, unresolved and closed problems.
 - At most *Limit for search and filter results* problems (the newest ones): beyond it, a note is shown in *Statistics* and the
