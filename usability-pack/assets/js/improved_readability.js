@@ -7,29 +7,18 @@
 
 	const up = window.UsabilityPack;
 
+	if (!up.page) {
+		return;
+	}
+
 	// Native icons; the second one when the first is missing (7.0).
-	const ICON_HOST = ['zi-server', 'zi-inventory'];
-	const ICON_ITEM = ['zi-reports'];
+	const ICONS = {
+		host: ['zi-server', 'zi-inventory'],
+		item: ['zi-reports']
+	};
 
 	// The native one is Courier New: too thin.
 	const MONO_FONT = 'ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace';
-
-	// Page: list of the page, icons of the headers, tinted columns, monospaced columns (native labels). A header can
-	// be renamed by improved_field_names.
-	const PAGES = {
-		'latest.view': {
-			list: '#datatable-latest, form[name="items"] .list-table',
-			icons: {'Host': ICON_HOST, 'Name': ICON_ITEM, 'Item': ICON_ITEM},
-			tint: ['Name', 'Item', 'Last value'],
-			mono: ['Last value']
-		}
-	};
-
-	const page = PAGES[up.action];
-
-	if (!page) {
-		return;
-	}
 
 	// Tables in use (Add, or a value being typed): shown even if empty, until Apply or the last Remove.
 	const opened_tables = new WeakSet();
@@ -54,17 +43,15 @@
 	}
 
 	up.onChange(() => {
-		const headers = up.headers(page.list);
+		const columns = up.columns();
 
-		headers.forEach(({label}) => addIcon(label));
-		setColumns(headers);
+		columns.filter(({column}) => column.icon).forEach(addIcon);
+		setColumns(columns);
 		updateTags();
 	});
 
-	function addIcon(label) {
-		const name = Object.keys(page.icons).find((text) => up.ownText(label) === up.text(text));
-
-		if (!name || label.querySelector('.up-header-icon')) {
+	function addIcon({label, column}) {
+		if (label.querySelector('.up-header-icon')) {
 			return;
 		}
 
@@ -72,7 +59,7 @@
 
 		label.prepend(icon);
 
-		for (const class_name of page.icons[name]) {
+		for (const class_name of ICONS[column.icon]) {
 			icon.className = 'up-header-icon ' + class_name;
 
 			if (!['none', 'normal', ''].includes(window.getComputedStyle(icon, '::before').content)) {
@@ -82,17 +69,16 @@
 	}
 
 	// Rules by position of the header: nothing to do when the rows are drawn again.
-	function setColumns(headers) {
-		const lists = page.list.split(',').map((list) => list.trim());
-		const cells = (labels, rows) => headers
-			.filter(({label}) => labels.some((text) => up.ownText(label) === up.text(text)))
+	function setColumns(columns) {
+		const cells = (option, rows) => columns
+			.filter(({column}) => column[option])
 			.map(({cell}) => [...cell.parentNode.children].indexOf(cell) + 1)
-			.flatMap((position) => lists.flatMap((list) => [
+			.flatMap((position) => up.page.list.flatMap((list) => [
 				list + ' .datatable-body > .datatable-row' + rows + ' > .datatable-cell:nth-child(' + position + ')',
 				list + ' > tbody > tr' + rows + ' > td:nth-child(' + position + ')'
 			])).join(',\n');
-		const tint = cells(page.tint, ':not(.row-selected):not(:hover)');
-		const mono = cells(page.mono, '');
+		const tint = cells('tint', ':not(.row-selected):not(:hover)');
+		const mono = cells('mono', '');
 		const text = (tint ? tint + ' {\n\tbackground-color: ' + hoverColor() + ';\n}\n' : '')
 			+ (mono ? mono + ' {\n\tfont-family: ' + MONO_FONT + ';\n}\n' : '');
 

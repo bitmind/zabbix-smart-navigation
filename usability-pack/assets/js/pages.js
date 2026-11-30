@@ -1,0 +1,60 @@
+/*
+ * Usability pack: the pages and what the tweaks need to know about each one.
+ *
+ * Page (action) -> {
+ *     list: selectors of the list, 8.0 (datatable) and 7.0 (table),
+ *     columns: {native label: {label: new label, icon: 'host' | 'item', tint: light background, mono: monospaced}},
+ *     fields: fields of the filter that select the rows (not the ones that change the look of the list):
+ *         {type, name or prefix, off: value when not set, label: new label of the field},
+ *     reset_all: "Reset all" in the empty list
+ * }
+ *
+ * Every label goes in Module::STRINGS (translations).
+ */
+window.UsabilityPackPages = (function () {
+	'use strict';
+
+	// Fields of many filters.
+	const GROUPS = {type: 'multiselect', prefix: 'groupids_'};
+	const HOSTS = {type: 'multiselect', prefix: 'hostids_'};
+	const TAGS = {type: 'tags'};
+
+	return {
+		// Monitoring > Latest data
+		'latest.view': {
+			list: ['#datatable-latest', 'form[name="items"] .list-table'],
+			columns: {
+				'Host': {icon: 'host'},
+				'Name': {label: 'Item', icon: 'item', tint: true},
+				'Last value': {tint: true, mono: true}
+			},
+			fields: [GROUPS, HOSTS,
+				{type: 'text', name: 'name', label: 'Item name'},
+				TAGS,
+				{type: 'radio', name: 'state', off: '-1'}
+			],
+			// Without a filter this page shows nothing.
+			reset_all: false
+		},
+
+		// Monitoring > Hosts
+		'host.view': {
+			list: ['#datatable-hosts', 'form[name="host_view"] .list-table'],
+			columns: {
+				'Name': {label: 'Host', icon: 'host', tint: true}
+			},
+			fields: [
+				{type: 'text', name: 'name', label: 'Host name'},
+				GROUPS,
+				{type: 'text', name: 'ip'},
+				{type: 'text', name: 'dns'},
+				{type: 'text', name: 'port'},
+				{type: 'checkboxes', prefix: 'severities['},
+				{type: 'radio', name: 'status', off: '-1'},
+				TAGS,
+				{type: 'checkbox', name: 'maintenance_status', off: true}
+			],
+			reset_all: true
+		}
+	};
+})();

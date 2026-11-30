@@ -266,9 +266,11 @@ disabled pages build nothing and only call the endpoint with `config_only=1`; if
 - To add a tweak: an entry in `TWEAKS` (id = lowercase with underscores, never renamed: it is the option in the users'
   `config.json`), the same id with its default in `config.json`, `assets/js/<id>.js` / `assets/css/<id>.css`, and an
   item in the numbered list of the README (id, page, what it does). Numbers are not reused.
+- **Pages**: `pages.js` is the only place that describes them (list, columns, filter fields); a new page is a new entry
+  there (and its labels in `Module::STRINGS`), no change in the tweaks. A tweak does nothing where `UsabilityPack.page` is null.
 - Shared helpers in `usability-pack.js` (`window.UsabilityPack`): translated native labels (`text()`, strings in
   `Module::STRINGS` through `getTranslationStrings()`), `onChange()` (one MutationObserver: callbacks run before painting
-  and must be idempotent), `headers()` (8.0 datatable and 7.0 table). Pages of a tweak: its `PAGES`.
+  and must be idempotent), `columns()` (8.0 datatable and 7.0 table), `fieldLabel()` (form grid and old form list).
 - Icons: native icon font classes `zi-*` (check they exist in 7.0).
 - One IIFE per tweak, independent of the others; it exits at once on the pages it does not handle.
 - Existing installations keep their `config.json`: an id missing there uses the default of `TWEAKS`.

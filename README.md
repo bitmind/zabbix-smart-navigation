@@ -133,16 +133,18 @@ The same release works on [Zabbix 7.0](#zabbix-70) and 8.0.
 Independent tweaks of the frontend. Each one has an id, which is also its option in `usability-pack/config.json`:
 `"<id>": true` enables it, `"<id>": false` disables it (reload the page to apply). A disabled tweak loads nothing.
 
-For now on *Monitoring › Latest data* only.
+For now on *Monitoring › Latest data* and *Monitoring › Hosts*.
 
-1. `improved_field_names`: *Name* becomes *Item name* in the filter and *Item* in the list header.
-2. `improved_readability`: an icon before *Host* and *Item* in the list header; *Item* and *Last value* with a light
-   background (the one of the headers under the mouse); *Last value* in a monospaced font; in the filter, when
+1. `improved_field_names`: *Name* becomes *Item name* (Latest data) or *Host name* (Hosts) in the filter, *Item* or *Host*
+   in the list header.
+2. `improved_readability`: an icon before *Host* and *Item* in the list header; *Item* and *Last value* (Latest data),
+   *Host* (Hosts) with a light background (the one of the headers under the mouse); *Last value* in a monospaced font; in the filter, when
    there are no tags, only *Add* is shown.
 3. `menu_icons`: in the host and item context menus, an icon before *View*, *Configuration*, *Links*, *Scripts*
    and *Actions*.
 4. `active_filters`: the labels of the filter fields that are set are in bold; when the list is empty, the active filters
-   (subfilter included) are listed there, each one with a button to remove it. Removing a filter is the same
+   (subfilter included) are listed there, each one with a button to remove it,
+   and *Reset all* (not on Latest data, which shows nothing without a filter). Removing a filter is the same
    as changing the field and pressing *Apply*.
 
 ## What's new

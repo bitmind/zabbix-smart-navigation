@@ -1,6 +1,6 @@
 /*
- * active_filters: the labels of the fields of the filter that are set are in bold; an empty list shows which filters are active, with
- * the buttons to remove them.
+ * active_filters: the labels of the filter fields that are set are in bold; an empty list shows which filters are active,
+ * with the buttons to remove them.
  *
  * The values are user data: textContent only.
  */
@@ -9,24 +9,7 @@
 
 	const up = window.UsabilityPack;
 
-	// Page: list of the page and fields that select its rows (not the ones that change its look), "Reset all" in the
-	// empty list.
-	const PAGES = {
-		'latest.view': {
-			list: '#datatable-latest, form[name="items"]',
-			fields: [
-				{type: 'multiselect', prefix: 'groupids_'},
-				{type: 'multiselect', prefix: 'hostids_'},
-				{type: 'text', name: 'name'},
-				{type: 'tags'},
-				{type: 'radio', name: 'state', off: '-1'}
-			],
-			// Without a filter this page shows nothing.
-			reset_all: false
-		}
-	};
-
-	const page = PAGES[up.action];
+	const page = up.page;
 
 	if (!page) {
 		return;
@@ -59,6 +42,25 @@
 			},
 			clear: (node, field) => node.querySelector('input[value="' + field.off + '"]').checked = true
 		},
+		checkbox: {
+			node: (form, field) => form.querySelector('input[type="checkbox"][name="' + field.name + '"]'),
+			values: (node, field) => node.checked === field.off ? [] : [node.checked ? 'Yes' : 'No'],
+			clear: (node, field) => {
+				node.checked = field.off;
+				// Other fields can depend on it.
+				node.dispatchEvent(new Event('change', {bubbles: true}));
+			}
+		},
+		checkboxes: {
+			node: (form, field) => {
+				const box = form.querySelector('input[type="checkbox"][name^="' + field.prefix + '"]');
+
+				return box ? box.closest('ul') : null;
+			},
+			values: (node) => [...node.querySelectorAll('input:checked')]
+				.map((box) => node.querySelector('label[for="' + box.id + '"]').textContent.trim()),
+			clear: (node) => node.querySelectorAll('input:checked').forEach((box) => box.checked = false)
+		},
 		tags: {
 			node: (form) => form.querySelector('table[id^="tags_"]'),
 			values: (node) => tagRows(node).map((row) => row.text),
@@ -72,7 +74,7 @@
 
 	for (const event of ['pointerdown', 'keydown', 'input']) {
 		document.addEventListener(event, (e) => {
-			const form = filterForm();
+			const form = up.filterForm();
 
 			if (form && e.target instanceof Element && form.contains(e.target)) {
 				edited = true;
@@ -93,7 +95,7 @@
 	up.onChange(update);
 
 	function update() {
-		const form = filterForm();
+		const form = up.filterForm();
 
 		if (!form) {
 			return;
@@ -110,32 +112,16 @@
 		explainEmptyList();
 	}
 
-	// Form of the selected filter tab.
-	function filterForm() {
-		for (const label of document.querySelectorAll('.tabfilter-container .tabfilter-item-label.selected')) {
-			const content = label.dataset.target ? document.getElementById(label.dataset.target) : null;
-			const form = content ? content.querySelector('form') : null;
-
-			if (form) {
-				return form;
-			}
-		}
-
-		return null;
-	}
-
 	function readField(form, field) {
 		const type = TYPES[field.type];
 		const node = type.node(form, field);
-		const box = node ? node.closest('.form-field') : null;
-		const label = box ? box.previousElementSibling : null;
+		const label = node ? up.fieldLabel(node) : null;
 
 		if (!label) {
 			return null;
 		}
 
 		return {
-			node,
 			label,
 			name: label.textContent.trim(),
 			values: type.values(node, field),
@@ -225,7 +211,7 @@
 	}
 
 	function explainEmptyList() {
-		const lists = page.list.split(',').map((list) => list.trim() + ' .no-data-message').join(', ');
+		const lists = page.list.map((list) => list + ' .no-data-message').join(', ');
 		const texts = applied.map((field) => field.name + ': ' + field.values.join(', '));
 		const key = texts.join('\n');
 
@@ -268,7 +254,7 @@
 			text.title = item.text;
 			remove.type = 'button';
 			remove.className = 'up-active-remove';
-			remove.textContent = '×';
+			remove.textContent = '\u00d7';
 			remove.title = 'Remove this filter';
 			remove.setAttribute('aria-label', 'Remove: ' + item.text);
 			remove.addEventListener('click', () => {
@@ -286,7 +272,7 @@
 			clear.className = 'btn-link up-active-clear';
 			clear.textContent = 'Reset all';
 			clear.addEventListener('click', () => {
-				const form = filterForm();
+				const form = up.filterForm();
 
 				edited = false;
 

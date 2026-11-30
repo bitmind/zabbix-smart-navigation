@@ -7,6 +7,7 @@ window.UsabilityPack = (function () {
 	'use strict';
 
 	const action = new URLSearchParams(window.location.search).get('action');
+	const page = Object.hasOwn(window.UsabilityPackPages, action) ? window.UsabilityPackPages[action] : null;
 	const callbacks = [];
 	let observer = null;
 
@@ -19,14 +20,21 @@ window.UsabilityPack = (function () {
 		}
 	}
 
-	return {
-		// Action of the page ("latest.view").
-		action,
+	// Native label in the language of the user (strings listed in Module::STRINGS).
+	function text(string) {
+		return typeof window.t === 'function' ? window.t(string) : string;
+	}
 
-		// Native label in the language of the user (strings listed in Module::STRINGS).
-		text(string) {
-			return typeof window.t === 'function' ? window.t(string) : string;
-		},
+	// Text of a label: only its own text, without the icons and the sort arrow.
+	function ownText(label) {
+		return [...label.childNodes].filter((node) => node.nodeType === Node.TEXT_NODE)
+			.map((node) => node.nodeValue).join('').trim();
+	}
+
+	return {
+		// Definition of the page (pages.js), null = page not handled.
+		page,
+		text,
 
 		/*
 		 * Calls the function now and every time the page changes (lists, menus and filters are drawn by scripts), before
@@ -42,23 +50,60 @@ window.UsabilityPack = (function () {
 			}
 		},
 
-		// Columns of the main list, 8.0 (datatable) and 7.0 (table; sortable columns are links): [{cell, label}, ...].
-		headers(list) {
-			return [...document.querySelectorAll(list.split(',').map((selector) => selector.trim())
-				.flatMap((selector) => [
-					selector + ' .datatable-header .datatable-cell-header',
-					selector + ' > thead > tr > th'
-				]).join(', ')
-			)].map((cell) => ({
-				cell,
-				label: cell.querySelector('.name, .header-name') || cell.querySelector('a') || cell
-			}));
+		// Columns of page.columns, with their native or new label: [{cell, label (element), column}, ...].
+		columns() {
+			const cells = document.querySelectorAll(page.list.flatMap((list) => [
+				list + ' .datatable-header .datatable-cell-header',
+				list + ' > thead > tr > th'
+			]).join(', '));
+
+			return [...cells].flatMap((cell) => {
+				// 8.0: span or div; 7.0: link of the sortable columns, or the cell.
+				const label = cell.querySelector('.name, .header-name') || cell.querySelector('a') || cell;
+				const own = ownText(label);
+				const name = Object.keys(page.columns)
+					.find((key) => own === text(key) || own === text(page.columns[key].label || key));
+
+				return name ? [{cell, label, column: page.columns[name]}] : [];
+			});
 		},
 
-		// Text of a label: only its own text, without the icons and the sort arrow.
-		ownText(label) {
-			return [...label.childNodes].filter((node) => node.nodeType === Node.TEXT_NODE)
-				.map((node) => node.nodeValue).join('').trim();
+		// Changes the text of a label, not its icons.
+		rename(label, name) {
+			const new_text = text(name);
+
+			for (const node of label.childNodes) {
+				if (node.nodeType === Node.TEXT_NODE && node.nodeValue.trim() !== '' && node.nodeValue !== new_text) {
+					node.nodeValue = new_text;
+				}
+			}
+		},
+
+		// Forms of the filter tabs.
+		filterForms() {
+			return [...document.querySelectorAll('.tabfilter-container .tabfilter-content-container form')];
+		},
+
+		// Form of the selected filter tab.
+		filterForm() {
+			for (const label of document.querySelectorAll('.tabfilter-container .tabfilter-item-label.selected')) {
+				const content = label.dataset.target ? document.getElementById(label.dataset.target) : null;
+				const form = content ? content.querySelector('form') : null;
+
+				if (form) {
+					return form;
+				}
+			}
+
+			return null;
+		},
+
+		// Label of the row that holds an element of the filter (the two native layouts).
+		fieldLabel(node) {
+			const box = node.closest('.form-field, .table-forms-td-right');
+			const label = box ? box.previousElementSibling : null;
+
+			return label && !label.matches('label') ? label.querySelector('label') : label;
 		}
 	};
 })();

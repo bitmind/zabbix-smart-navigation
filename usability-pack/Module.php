@@ -27,11 +27,11 @@ class Module extends CModule {
 		'active_filters' => ['default' => true, 'js' => ['active_filters.js'], 'css' => ['active_filters.css']]
 	];
 
-	// Helpers of the tweaks, loaded before them.
-	private const COMMON_JS = 'usability-pack.js';
+	// Pages and helpers, loaded before the tweaks.
+	private const COMMON_JS = ['pages.js', 'usability-pack.js'];
 
 	// Native labels used by the tweaks (UsabilityPack.text()), translated by the catalog of the frontend if they are there.
-	private const STRINGS = ['Actions', 'Configuration', 'Host', 'Item', 'Item name', 'Last value', 'Links', 'Name',
+	private const STRINGS = ['Actions', 'Configuration', 'Host', 'Host name', 'Item', 'Item name', 'Last value', 'Links', 'Name',
 		'Scripts', 'View'
 	];
 
@@ -41,7 +41,7 @@ class Module extends CModule {
 	}
 
 	public function getTranslationStrings(): array {
-		return [self::COMMON_JS => array_combine(self::STRINGS, array_map('_', self::STRINGS))];
+		return [self::COMMON_JS[0] => array_combine(self::STRINGS, array_map('_', self::STRINGS))];
 	}
 
 	private static function tweakAssets(array $tweaks, array $config): array {
@@ -56,7 +56,7 @@ class Module extends CModule {
 		}
 
 		if ($assets['js']) {
-			array_unshift($assets['js'], self::COMMON_JS);
+			$assets['js'] = array_merge(self::COMMON_JS, $assets['js']);
 		}
 
 		return $assets;

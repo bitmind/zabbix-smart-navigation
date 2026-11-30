@@ -6,7 +6,6 @@
 
 	const up = window.UsabilityPack;
 
-	const PAGES = ['latest.view'];
 	const MENUS = ['host', 'item'];
 
 	// Native title -> native icon.
@@ -18,7 +17,7 @@
 		'Actions': 'zi-play'
 	};
 
-	if (!PAGES.includes(up.action)) {
+	if (!up.page) {
 		return;
 	}
 

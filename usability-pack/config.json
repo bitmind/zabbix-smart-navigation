@@ -3,7 +3,7 @@
 // One option per tweak: "<tweak id>": true = enabled, false = disabled. Missing options or options of the wrong type use
 // the default. The tweaks are described in the README.
 {
-	// 1. Labels that say what they are: "Name" -> "Item", "Item name".
+	// 1. Labels that say what they are: "Name" -> "Item", "Host name", ...
 	"improved_field_names": true,
 
 	// 2. Icons in the list headers, tinted columns, monospaced last values, no empty tag row in the filter.
