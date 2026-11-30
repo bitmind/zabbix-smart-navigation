@@ -3,7 +3,7 @@
  *
  * Page (action) -> {
  *     list: selectors of the list, 8.0 (datatable) and 7.0 (table),
- *     columns: {native label: {label: new label, icon: 'host' | 'item' | 'info' | 'proxy' | 'template',
+ *     columns: {native label: {label: new label, icon: 'host' | 'item' | 'info' | 'proxy' | 'template' | 'group',
  *         tint: light background, mono: monospaced, update: link "Update", duration: times such as "1h 2m 3s",
  *         encryption: "None" is off}},
  *     fields: fields of the filter that select the rows (not the ones that change the look of the list):
@@ -107,6 +107,70 @@ window.UsabilityPackPages = (function () {
 				{type: 'multiselect', prefix: 'filter_proxyids_'},
 				{type: 'multiselect', prefix: 'filter_proxy_groupids_'},
 				{...TAGS, label: 'Host tags'}
+			],
+			reset_all: true
+		},
+
+		// Data collection > Template groups
+		'templategroup.list': {
+			list: ['form[name="templategroup_list"] .list-table'],
+			columns: {
+				'Name': {label: 'Template group name', icon: 'group'}
+			},
+			fields: [{type: 'text', name: 'filter_name', label: 'Template group name'}],
+			reset_all: true
+		},
+
+		// Data collection > Host groups
+		'hostgroup.list': {
+			list: ['form[name="hostgroup_list"] .list-table'],
+			columns: {
+				'Name': {label: 'Host group name', icon: 'group'}
+			},
+			fields: [{type: 'text', name: 'filter_name', label: 'Host group name'}],
+			reset_all: true
+		},
+
+		// Data collection > Templates
+		'template.list': {
+			list: ['#datatable-templates', 'form[name="templates"] .list-table'],
+			columns: {
+				'Name': {label: 'Template name', icon: 'template'}
+			},
+			fields: [
+				{type: 'multiselect', prefix: 'filter_groups_'},
+				{type: 'multiselect', prefix: 'filter_templates_'},
+				{type: 'text', name: 'filter_name', label: 'Template name'},
+				{type: 'text', name: 'filter_vendor_name'},
+				{type: 'text', name: 'filter_vendor_version'},
+				TAGS
+			],
+			reset_all: true
+		},
+
+		// Data collection > Maintenance
+		'maintenance.list': {
+			list: ['form[name="maintenance_list"] .list-table'],
+			columns: {
+				'Name': {label: 'Maintenance period name'}
+			},
+			fields: [
+				{type: 'multiselect', prefix: 'filter_groups_'},
+				{type: 'text', name: 'filter_name', label: 'Maintenance period name'},
+				{type: 'radio', name: 'filter_status', off: '-1'}
+			],
+			reset_all: true
+		},
+
+		// Data collection > Discovery
+		'discovery.list': {
+			list: ['form[name="druleForm"] .list-table'],
+			columns: {
+				'Name': {label: 'Discovery rule name'}
+			},
+			fields: [
+				{type: 'text', name: 'filter_name', label: 'Discovery rule name'},
+				{type: 'radio', name: 'filter_status', off: '-1'}
 			],
 			reset_all: true
 		}

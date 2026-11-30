@@ -133,12 +133,15 @@ The same release works on [Zabbix 7.0](#zabbix-70) and 8.0.
 Independent tweaks of the frontend. Each one has an id, which is also its option in `usability-pack/config.json`:
 `"<id>": true` enables it, `"<id>": false` disables it (reload the page to apply). A disabled tweak loads nothing.
 
-For now on *Monitoring › Latest data*, *Hosts* and *Problems*, *Data collection › Hosts*.
+For now on *Monitoring › Latest data*, *Hosts* and *Problems*, *Data collection › Template groups*, *Host groups*,
+*Templates*, *Hosts*, *Maintenance* and *Discovery*.
 
 1. `improved_field_names`: in the filter and in the list header, *Name* becomes *Item name* and *Item* (Latest data) or *Host
-   name* (Monitoring and Data collection › Hosts). Filters: *Host tags* (Hosts), *Problem tags* (Problems). List of Problems:
+   name* (Monitoring and Data collection › Hosts), and so on (*Template group name*, *Host group name*, *Template name*,
+   *Maintenance period name*, *Discovery rule name*). Filters: *Host tags* (Hosts), *Problem tags* (Problems). List of Problems:
    *Time/Details*.
-2. `improved_readability`: an icon before *Host*, *Item*, *Time*, *Proxy* and *Templates* in the list header; *Item* and *Last value* (Latest data)
+2. `improved_readability`: an icon before *Host*, *Item*, *Time*, *Proxy*, *Templates* and the names of hosts, templates and
+   groups in the list header; *Item* and *Last value* (Latest data)
    with a light background (the one of the headers under the mouse); *Last value* in a monospaced font; in the filter, when
    there are no tags or no inventory fields, only *Add* is shown.
 3. `menu_icons`: in the host, item and problem context menus, an icon before *View*, *Configuration*, *Links*, *Scripts*,

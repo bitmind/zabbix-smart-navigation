@@ -41,9 +41,10 @@ class Module extends CModule {
 	private const COMMON_JS = ['pages.js', 'usability-pack.js'];
 
 	// Native labels used by the tweaks (UsabilityPack.text()), translated by the catalog of the frontend if they are there.
-	private const STRINGS = ['Actions', 'Agent encryption', 'Configuration', 'Duration', 'Execute items now', 'History',
-		'History/Graphs', 'Host', 'Host name', 'Host tags', 'Item', 'Item name', 'Last value', 'Links',
-		'Maintenance', 'Name', 'None', 'Problem', 'Problem tags', 'Proxy', 'Scripts', 'Templates', 'Time', 'Time/Details',
+	private const STRINGS = ['Actions', 'Agent encryption', 'Configuration', 'Discovery rule name', 'Duration',
+		'Execute items now', 'History', 'History/Graphs', 'Host', 'Host group name', 'Host name', 'Host tags', 'Item',
+		'Item name', 'Last value', 'Links', 'Maintenance', 'Maintenance period name', 'Name', 'None', 'Problem',
+		'Problem tags', 'Proxy', 'Scripts', 'Template group name', 'Template name', 'Templates', 'Time', 'Time/Details',
 		'Unexpected server error.', 'Update', 'Update problem', 'View'
 	];
 

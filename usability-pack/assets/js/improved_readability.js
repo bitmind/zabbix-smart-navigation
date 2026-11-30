@@ -17,7 +17,8 @@
 		item: ['zi-reports'],
 		info: ['zi-circle-info'],
 		proxy: ['zi-proxy', 'zi-arrows-left-right'],
-		template: ['zi-copy']
+		template: ['zi-copy'],
+		group: ['zi-dashboards']
 	};
 
 	// The native one is Courier New: too thin.
