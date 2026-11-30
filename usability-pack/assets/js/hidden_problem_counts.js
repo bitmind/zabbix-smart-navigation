@@ -1,6 +1,7 @@
 /*
  * hidden_problem_counts: number of problems next to "Show symptoms" and "Show suppressed problems", in the filter of Monitoring >
- * Problems: what the checkbox adds to the list.
+ * Problems:
+ * the ones that match the rest of the filter and are shown only with that option.
  */
 (function () {
 	'use strict';
@@ -116,12 +117,16 @@
 			if (!node || !node.classList.contains('up-count')) {
 				node = document.createElement('span');
 				node.className = 'up-count grey';
-				node.title = 'Problems that this option adds to the list, with the rest of the filter';
 				label.after(node);
 			}
 
-			// The problems are read up to the search limit.
-			const text = counts ? counts[key] + (counts.truncated ? '+' : '') : '';
+			const text = counts ? counts[key] + (counts.limit ? '+' : '') : '';
+			const title = 'Problems that match the rest of the filter and are shown only with this option'
+				+ (counts && counts.limit ? ' (among the newest ' + counts.limit + ' problems)' : '');
+
+			if (node.title !== title) {
+				node.title = title;
+			}
 
 			if (node.textContent !== text) {
 				node.textContent = text;

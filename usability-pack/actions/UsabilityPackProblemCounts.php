@@ -16,8 +16,8 @@ use RuntimeException;
 use Throwable;
 
 /**
- * usabilitypack.problemcounts: how many problems "Show symptoms" and "Show suppressed problems" add to the list of
- * Monitoring > Problems with its filter (or have added, when they are checked).
+ * usabilitypack.problemcounts: how many problems match the filter of Monitoring > Problems only with "Show symptoms" or
+ * "Show suppressed problems".
  *
  * The problems are read with the function of the native list. getFilter() and getScreenData() are copied from the Big
  * picture module: each module works on its own.
@@ -27,6 +27,9 @@ class UsabilityPackProblemCounts extends CController {
 	private const FILTER_IDX = 'web.monitoring.problem';
 
 	private const EVENTS_PER_REQUEST = 5000;
+
+	// Newest problems read: more than the search limit of the list, whose newest problems can be all of the other kind.
+	private const LIMIT = 10000;
 
 	// Public: matches CController::init() in Zabbix 7.0 (a protected override can be a fatal error there).
 	public function init(): void {
@@ -72,7 +75,7 @@ class UsabilityPackProblemCounts extends CController {
 	private static function getCounts(array $filter): array {
 		$show_symptoms = (bool) $filter['show_symptoms'];
 		$show_suppressed = (bool) $filter['show_suppressed'];
-		$limit = (int) CSettingsHelper::get(CSettingsHelper::SEARCH_LIMIT);
+		$limit = max(self::LIMIT, (int) CSettingsHelper::get(CSettingsHelper::SEARCH_LIMIT));
 
 		// With both, then each one is counted as the native filter would.
 		$problems = self::getScreenData(['show_symptoms' => 1, 'show_suppressed' => 1] + $filter, $limit)['problems'];
@@ -95,7 +98,7 @@ class UsabilityPackProblemCounts extends CController {
 			$suppressed += array_column($events, 'suppressed', 'eventid');
 		}
 
-		$counts = ['symptoms' => 0, 'suppressed' => 0, 'truncated' => $truncated];
+		$counts = ['symptoms' => 0, 'suppressed' => 0, 'limit' => $truncated ? $limit : 0];
 
 		foreach ($problems as $eventid => $problem) {
 			$is_symptom = $problem['cause_eventid'] != 0;

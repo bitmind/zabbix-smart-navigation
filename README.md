@@ -155,8 +155,8 @@ For now on *Monitoring › Latest data*, *Hosts* and *Problems*.
 8. `update_on_hover`: in the list (Problems), the *Update* links are shown only on the row under the mouse (always on touch
    screens).
 9. `hidden_problem_counts`: in the filter of Problems, next to *Show symptoms* and *Show suppressed problems*, the number of
-   problems that the option adds to the list with the rest of the filter; `+` = the search limit was reached, only the newest
-   problems are counted.
+   problems that match the rest of the filter and are shown only with that option; `+` = only the newest problems (at least
+   10,000) are counted.
 
 ## What's new
 
