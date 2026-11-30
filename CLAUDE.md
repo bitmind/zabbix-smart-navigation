@@ -52,6 +52,7 @@ big-picture/                         Big picture -> <frontend>/modules/big-pictu
   manifest.json                      id big_picture, namespace BigPicture, action bigpicture.data (layout.json)
   config.json                        component_tag, top_* (JSON with // comments on their own line)
   actions/BigPictureData.php         filter, API calls, JSON
+  actions/BigPictureProblems.php     bigpicture.problems: list of the problems of a bar
   includes/Statistics.php            pure computations, tested
   assets/js/big-picture.js           button, view in place of the list, SVG charts, filter on click
 tests/php/*_test.php                 PHP tests with stub classes
@@ -243,6 +244,11 @@ disabled pages build nothing and only call the endpoint with `config_only=1`; if
   script.get; otherwise *Remote command*.
 - *Top hosts*: `a.link-action[data-menu-popup]` with `CMenuPopupHelper::getHost()` (native delegated handler).
 - The timeline is drawn for the width of the view and redrawn when it changes (ResizeObserver).
+- Hover list of a bar: the statistics hold the newest 20 event ids of each bucket (`Statistics::timeline()`);
+  `bigpicture.problems` renders them with the native `makeProblemsPopup()` (same signature in 7.0 and 8.0); the JS drops
+  the *Tags* column and sets the duration of the resolved problems (the native one always runs until now).
+- Panels in a 24 column grid, rows in `LAYOUT`; sizes of the user (columns per row, height per row) in localStorage
+  `bigpicture.layout`. One drag helper (`trackPointer()`): panel handles and timeline zoom.
 - Buckets in the user time zone; days, weeks, months by calendar (daylight saving); the period is cut at "now".
 - Click = native filter of the active tab + Apply (`filterAction(check, set)`: no action when the native filter cannot
   narrow the list to that value); time = `$.publish('timeselector.rangechange')`.

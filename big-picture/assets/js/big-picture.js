@@ -39,6 +39,24 @@
 	// Pixels between the panels (--bp-gap).
 	const GAP = 12;
 
+	const COLUMNS = 24;
+	const MIN_COLUMNS = 4;
+	const MIN_HEIGHT = 110;
+
+	// Rows of panels: default number of columns of each one. The user can change them, and the height of the rows.
+	const LAYOUT = [
+		{statistics: 6, severity: 8, hosts: 10},
+		{timeline: 24},
+		{groups: 12, component: 12},
+		{tags: 12, triggers: 12},
+		{actions: 12, duration: 12}
+	];
+	const LAYOUT_KEY = 'bigpicture.layout';
+
+	// Milliseconds: the list of the problems of a bar opens / closes.
+	const POP_OPEN = 300;
+	const POP_CLOSE = 250;
+
 	// Seconds.
 	const MIN_REFRESH = 60;
 
@@ -55,6 +73,15 @@
 	let undo_stack = [];
 	let history_index = 0;
 	let last_width = 0;
+
+	// Sizes set by the user: {spans: {row: [columns, ...]}, heights: {row: pixels}}, by index of the row.
+	let sizes = {spans: {}, heights: {}};
+
+	// List of problems of a bar: bar (null = closed), timers; a drag is in progress.
+	let pop_bar = null;
+	let pop_open_timer = null;
+	let pop_close_timer = null;
+	let dragging = false;
 
 	// Sections of "Tags" opened / closed by the user: tag => open. The first one is open by default.
 	const tag_states = new Map();
@@ -176,10 +203,14 @@
 	 * Makes a mark or a row clickable (mouse and keyboard). Without an action (filter not applicable) only the tooltip
 	 * is set. "tip" is a list of lines.
 	 */
-	function interactive(node, tip, action = null) {
-		const lines = action ? [...tip, 'Click to filter'] : tip;
+	function interactive(node, tip, action = null, hint = 'Click to filter') {
+		const lines = action ? [...tip, hint] : tip;
 
-		node.addEventListener('mousemove', (e) => showTip(lines, e.clientX, e.clientY));
+		node.addEventListener('mousemove', (e) => {
+			if (!dragging && node !== pop_bar) {
+				showTip(lines, e.clientX, e.clientY);
+			}
+		});
 		node.addEventListener('mouseleave', hideTip);
 
 		if (action) {
@@ -235,19 +266,38 @@
 		const body = el('div', 'bp-body');
 		const tip = el('div', 'bp-tip');
 		// The tooltip is outside of the size container, which would be the reference of its fixed position.
-		const view = el('div', 'bp-view', el('div', 'bp-container', body), tip);
+		const pop = el('div', 'bp-pop');
+		const view = el('div', 'bp-view', el('div', 'bp-container', body), pop, tip);
 
-		tip.hidden = true;
+		tip.hidden = pop.hidden = true;
+		pop.addEventListener('mouseenter', () => {
+			window.clearTimeout(pop_open_timer);
+			window.clearTimeout(pop_close_timer);
+		});
+		pop.addEventListener('mouseleave', hidePopSoon);
+		document.addEventListener('keydown', (e) => {
+			if (e.key === 'Escape') {
+				hidePop();
+			}
+		});
+		// The list stays where it is when the page scrolls under it.
+		document.addEventListener('scroll', (e) => {
+			if (!(e.target instanceof Element) || !pop.contains(e.target)) {
+				hidePop();
+			}
+		}, true);
+
+		readSizes();
 		document.getElementById(FILTER_ID).after(view);
 
 		// The timeline is drawn for the width of the view.
 		new ResizeObserver(() => {
-			if (active && last_data && Math.abs(body.clientWidth - last_width) > 20) {
+			if (active && last_data && !dragging && Math.abs(body.clientWidth - last_width) > 20) {
 				render(last_data);
 			}
 		}).observe(body);
 
-		return {view, body, tip};
+		return {view, body, tip, pop};
 	}
 
 	// Shows the statistics instead of the list, or the list again. The native list is only hidden (CSS).
@@ -273,6 +323,7 @@
 
 			if (dom) {
 				hideTip();
+				hidePop();
 				dom.view.hidden = true;
 			}
 
@@ -458,7 +509,7 @@
 
 	function autoRefresh() {
 		// Not while a value is being read or the browser tab is hidden: again in a moment.
-		if (document.hidden || !dom.tip.hidden) {
+		if (document.hidden || !dom.tip.hidden || pop_bar || dragging) {
 			load_timer = window.setTimeout(autoRefresh, 2000);
 		}
 		else {
@@ -468,6 +519,7 @@
 
 	function message(text, class_name = '') {
 		hideTip();
+		hidePop();
 		last_data = null;
 		dom.body.replaceChildren(el('div', 'bp-message ' + class_name, text));
 	}
@@ -482,31 +534,222 @@
 		}
 
 		hideTip();
+		hidePop();
 		last_data = data;
 		last_width = dom.body.clientWidth;
 
 		const grid = el('div', 'bp-grid',
-			panel('Statistics', 'bp-w3', statisticsTable(data), limitNote(data)),
-			panel('Severity', 'bp-w4', severitiesChart(data)),
-			panel('Top hosts', 'bp-w5', hostsTable(data.top_hosts)),
-			panel('Timeline', 'bp-w12', timelineChart(data.timeline), severityLegend(data.severities)),
-			panel('Top host groups', 'bp-w6', ...hostGroupsChart(data.host_groups)),
-			panel('Component tag', 'bp-w6', ...componentChart(data.component, data.component_tag)),
-			panel('Tags', 'bp-w6', tagsList(data.tags)),
-			panel('Top triggers', 'bp-w6', triggersTable(data.triggers)),
-			panel('Actions', 'bp-w6', actionsTable(data.actions)),
-			panel('Event duration', 'bp-w6', ...durationsChart(data.durations, data.history))
+			panel('statistics', ['Statistics', limitNote(data)], statisticsTable(data)),
+			panel('severity', ['Severity'], severitiesTable(data)),
+			panel('hosts', ['Top hosts'], hostsTable(data.top_hosts)),
+			panel('timeline', ['Timeline'], timelineChart(data.timeline), severityLegend(data.severities)),
+			panel('groups', ['Top host groups'], ...hostGroupsChart(data.host_groups)),
+			panel('component', ['Component tag'], ...componentChart(data.component, data.component_tag)),
+			panel('tags', ['Tags'], tagsList(data.tags)),
+			panel('triggers', ['Top triggers'], triggersTable(data.triggers)),
+			panel('actions', ['Actions'], actionsTable(data.actions)),
+			panel('duration', ['Event duration'], ...durationsChart(data.durations, data.history))
 		);
 
 		// Same scroll position in the lists after a refresh.
-		const scrolls = [...dom.body.querySelectorAll('.bp-scroll')].map((node) => node.scrollTop);
+		const lists = () => [...dom.body.querySelectorAll('.bp-scroll, .bp-content')];
+		const scrolls = lists().map((node) => node.scrollTop);
 
 		dom.body.replaceChildren(grid);
-		dom.body.querySelectorAll('.bp-scroll').forEach((node, i) => node.scrollTop = scrolls[i] || 0);
+		lists().forEach((node, i) => node.scrollTop = scrolls[i] || 0);
 	}
 
-	function panel(title, class_name, ...content) {
-		return el('section', 'bp-panel ' + class_name, el('h5', '', title), ...content);
+	function panel(id, title, ...content) {
+		const row = LAYOUT.findIndex((panels) => id in panels);
+		const index = Object.keys(LAYOUT[row]).indexOf(id);
+		const node = el('section', 'bp-panel bp-w' + LAYOUT[row][id] + (row === 0 ? ' bp-compact' : ''),
+			el('h5', '', ...title), el('div', 'bp-content', ...content), heightHandle(row),
+			index < Object.keys(LAYOUT[row]).length - 1 ? widthHandle(row, index) : null
+		);
+
+		node.dataset.row = row;
+		node.style.setProperty('--bp-span', rowSpans(row)[index]);
+		setHeight(node, sizes.heights[row]);
+
+		return node;
+	}
+
+	/* ---------------------------------------------------------------------------------------------------------- */
+	/* Sizes of the panels                                                                                        */
+	/* ---------------------------------------------------------------------------------------------------------- */
+
+	function rowSpans(row) {
+		return sizes.spans[row] || Object.values(LAYOUT[row]);
+	}
+
+	function rowPanels(row) {
+		return [...dom.body.querySelectorAll('.bp-panel[data-row="' + row + '"]')];
+	}
+
+	function setHeight(node, height) {
+		node.classList.toggle('bp-sized', Boolean(height));
+		node.style.setProperty('--bp-height', height ? height + 'px' : 'auto');
+	}
+
+	// Right side of a panel: moves the border with the next one.
+	function widthHandle(row, index) {
+		return handle('bp-size-x', () => {
+			const start = rowSpans(row);
+			const total = start[index] + start[index + 1];
+			const column = (dom.body.clientWidth + GAP) / COLUMNS;
+
+			return (dx) => {
+				const spans = [...start];
+
+				spans[index] = Math.max(MIN_COLUMNS, Math.min(total - MIN_COLUMNS,
+					start[index] + Math.round(dx / column)
+				));
+				spans[index + 1] = total - spans[index];
+				sizes.spans[row] = spans;
+				rowPanels(row).forEach((node, i) => node.style.setProperty('--bp-span', spans[i]));
+			};
+		}, () => delete sizes.spans[row]);
+	}
+
+	// Lower side of a panel: height of the whole row.
+	function heightHandle(row) {
+		return handle('bp-size-y', () => {
+			const start = rowPanels(row)[0].getBoundingClientRect().height;
+
+			return (dx, dy) => {
+				sizes.heights[row] = Math.max(MIN_HEIGHT, Math.round(start + dy));
+				rowPanels(row).forEach((node) => setHeight(node, sizes.heights[row]));
+			};
+		}, () => delete sizes.heights[row]);
+	}
+
+	// start() is called when the drag begins and returns the function called while it goes on.
+	function handle(class_name, start, reset) {
+		const node = el('div', class_name);
+		const done = () => {
+			saveSizes();
+			render(last_data);
+		};
+
+		node.title = 'Drag to resize, double click to reset';
+		node.addEventListener('dblclick', () => {
+			reset();
+			done();
+		});
+		node.addEventListener('pointerdown', (e) => {
+			if (e.button !== 0) {
+				return;
+			}
+
+			let move = null;
+
+			e.preventDefault();
+			hideTip();
+			hidePop();
+			node.classList.add('bp-dragging');
+			trackPointer(e, (dx, dy) => {
+				move = move || start();
+				move(dx, dy);
+			}, () => {
+				node.classList.remove('bp-dragging');
+
+				if (move) {
+					done();
+				}
+			});
+		});
+
+		return node;
+	}
+
+	/*
+	 * Follows the mouse until the button is released: move(dx, dy, event) from the first real movement on, then
+	 * end(canceled).
+	 */
+	function trackPointer(down, move, end) {
+		const onMove = (e) => {
+			const dx = e.clientX - down.clientX;
+			const dy = e.clientY - down.clientY;
+
+			if (dragging || Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+				dragging = true;
+				move(dx, dy, e);
+			}
+		};
+		const stop = (canceled, released = true) => {
+			window.removeEventListener('pointermove', onMove);
+			window.removeEventListener('pointerup', onUp);
+			window.removeEventListener('pointercancel', onCancel);
+			window.removeEventListener('keydown', onKey, true);
+
+			if (dragging) {
+				// The click that follows the drag is not a click on the value.
+				const block = (e) => {
+					e.stopPropagation();
+					e.preventDefault();
+				};
+
+				const unblock = () => window.setTimeout(() => window.removeEventListener('click', block, true), 0);
+
+				window.addEventListener('click', block, true);
+
+				if (released) {
+					unblock();
+				}
+				else {
+					window.addEventListener('pointerup', unblock, {once: true});
+				}
+			}
+
+			dragging = false;
+			end(canceled);
+		};
+		const onUp = () => stop(false);
+		const onCancel = () => stop(true);
+		const onKey = (e) => {
+			if (e.key === 'Escape') {
+				stop(true, false);
+			}
+		};
+
+		window.addEventListener('pointermove', onMove);
+		window.addEventListener('pointerup', onUp);
+		window.addEventListener('pointercancel', onCancel);
+		window.addEventListener('keydown', onKey, true);
+	}
+
+	// Kept in the browser. Anything that does not fit the current layout is ignored.
+	function readSizes() {
+		try {
+			const saved = JSON.parse(window.localStorage.getItem(LAYOUT_KEY)) || {};
+
+			LAYOUT.forEach((panels, row) => {
+				const spans = (saved.spans || {})[row];
+				const height = (saved.heights || {})[row];
+
+				if (Array.isArray(spans) && spans.length === Object.keys(panels).length
+						&& spans.every((span) => Number.isInteger(span) && span >= MIN_COLUMNS)
+						&& sum(spans) === COLUMNS) {
+					sizes.spans[row] = spans;
+				}
+
+				if (Number.isFinite(height) && height >= MIN_HEIGHT) {
+					sizes.heights[row] = height;
+				}
+			});
+		}
+		catch (e) {
+			// Not available or not valid.
+		}
+	}
+
+	function saveSizes() {
+		try {
+			window.localStorage.setItem(LAYOUT_KEY, JSON.stringify(sizes));
+		}
+		catch (e) {
+			// Not available.
+		}
 	}
 
 	function empty(text) {
@@ -568,58 +811,30 @@
 			: null;
 	}
 
-	function severitiesChart(data) {
+	function severitiesTable(data) {
 		const total = data.events.new;
-		const size = 160;
-		const center = size / 2;
-		const chart = svg('svg', {viewBox: '0 0 ' + size + ' ' + size, class: 'bp-chart bp-donut', role: 'group'});
-		const tip = (severity) => [severity_names[severity],
-			plural(data.severities[severity].new, data.history ? 'new problem' : 'problem') + ' (' + percent(data.severities[severity].new, total) + ')',
-			...(data.history ? [data.severities[severity].unresolved + ' unresolved'] : [])
-		];
-		let angle = 0;
-
-		for (const severity of SEVERITIES_DESC) {
-			const count = data.severities[severity].new;
-
-			if (count) {
-				const next = angle + 2 * Math.PI * count / total;
-				// A full circle cannot be drawn with one arc.
-				const path = svg('path', {
-					d: sector(center, center, 38, 76, angle, Math.min(next, angle + 2 * Math.PI - 0.001)),
-					fill: severity_colors[severity],
-					class: 'bp-sector'
-				});
-
-				chart.append(interactive(svg('g', {}, path), tip(severity), severityAction(severity)));
-				angle = next;
-			}
-		}
-
-		chart.append(
-			svg('text', {x: center, y: center + 4, class: 'bp-donut-value', 'text-anchor': 'middle'}, String(total)),
-			svg('text', {x: center, y: center + 20, class: 'bp-tick', 'text-anchor': 'middle'},
-				total === 1 ? 'problem' : 'problems'
-			)
-		);
-
+		const max = Math.max(1, ...data.severities.map((item) => item.new));
 		const head = el('tr', '', el('th'), el('th', 'bp-num', data.history ? 'New' : 'Problems'),
-			data.history ? el('th', 'bp-num', 'Unresolved') : null
+			data.history ? el('th', 'bp-num', 'Unresolved') : null, el('th', 'bp-bar-cell')
 		);
 		const rows = SEVERITIES_DESC.map((severity) => {
 			const {new: count, unresolved} = data.severities[severity];
 			const row = el('tr', count ? '' : 'bp-dim',
 				el('td', '', swatch(severity_colors[severity]), severity_names[severity]),
 				el('td', 'bp-num', String(count)),
-				data.history ? el('td', 'bp-num', String(unresolved)) : null
+				data.history ? el('td', 'bp-num', String(unresolved)) : null,
+				barCell(count, max, severity)
 			);
 
-			return count ? interactive(row, tip(severity), severityAction(severity)) : row;
+			return count
+				? interactive(row, [severity_names[severity],
+					plural(count, data.history ? 'new problem' : 'problem') + ' (' + percent(count, total) + ')',
+					...(data.history ? [unresolved + ' unresolved'] : [])
+				], severityAction(severity))
+				: row;
 		});
 
-		return el('div', 'bp-split bp-severity', chart,
-			el('table', 'bp-table', el('thead', '', head), el('tbody', '', ...rows))
-		);
+		return el('table', 'bp-table', el('thead', '', head), el('tbody', '', ...rows));
 	}
 
 	/* ---------------------------------------------------------------------------------------------------------- */
@@ -671,7 +886,8 @@
 		const items = timeline.items;
 		// The panel has 30px of padding and border.
 		const width = Math.max(500, dom.body.clientWidth - 30);
-		const height = 260;
+		// Height set by the user: what is left by the padding, the title and the legend.
+		const height = sizes.heights[1] ? Math.max(130, sizes.heights[1] - 92) : 260;
 		const left = 44;
 		const bottom = 40;
 		const top = 10;
@@ -681,7 +897,11 @@
 		const y = (value) => top + plot_height * (1 - value / scale.top);
 		const step = plot_width / items.length;
 		const bar_width = Math.min(48, Math.max(2, step - Math.min(8, step * 0.25)));
-		const chart = svg('svg', {viewBox: '0 0 ' + width + ' ' + height, class: 'bp-chart', role: 'group'});
+		const chart = svg('svg', {viewBox: '0 0 ' + width + ' ' + height, class: 'bp-chart bp-timeline', role: 'group'});
+		const can_zoom = periodAction(items[0], items[0]) !== null;
+
+		// 1 unit = 1 pixel.
+		chart.style.maxHeight = 'none';
 
 		for (const value of scale.values) {
 			chart.append(
@@ -718,10 +938,19 @@
 				}
 			});
 
-			interactive(bar, [item.label, plural(total, 'problem'), ...SEVERITIES_DESC
+			interactive(bar, [item.label + ' \u2013 ' + item.label_to, plural(total, 'problem'), ...SEVERITIES_DESC
 				.filter((severity) => item.severities[severity])
 				.map((severity) => severity_names[severity] + ': ' + item.severities[severity])
-			], total ? periodAction(item) : null);
+			], total ? periodAction(item, item) : null, 'Click to select the interval, drag to zoom');
+
+			if (total) {
+				bar.addEventListener('mouseenter', () => showPopSoon(bar, item));
+				bar.addEventListener('mouseleave', () => {
+					window.clearTimeout(pop_open_timer);
+					hidePopSoon();
+				});
+			}
+
 			chart.append(bar);
 
 			if (i % label_step === 0 && x + step / 2 < width - 30) {
@@ -736,7 +965,193 @@
 			}
 		});
 
+		if (can_zoom) {
+			chart.classList.add('bp-can-zoom');
+			addZoom(chart, items, {width, left, step, top, plot_height});
+		}
+
 		return chart;
+	}
+
+	// Drag on the timeline: the time selector gets the interval of the bars touched.
+	function addZoom(chart, items, {width, left, step, top, plot_height}) {
+		const indexAt = (e) => {
+			const rect = chart.getBoundingClientRect();
+			const x = (e.clientX - rect.left) * width / rect.width;
+
+			return Math.max(0, Math.min(items.length - 1, Math.floor((x - left) / step)));
+		};
+
+		chart.addEventListener('pointerdown', (down) => {
+			if (down.button !== 0 || down.pointerType === 'touch') {
+				return;
+			}
+
+			const start = indexAt(down);
+			const area = svg('rect', {y: top, height: plot_height, class: 'bp-zoom'});
+			let range = null;
+
+			hidePop();
+			// No text selection.
+			down.preventDefault();
+
+			trackPointer(down, (dx, dy, e) => {
+				const end = indexAt(e);
+				const first = Math.min(start, end);
+				const last = Math.max(start, end);
+
+				range = [items[first], items[last]];
+				area.setAttribute('x', left + step * first);
+				area.setAttribute('width', step * (last - first + 1));
+				chart.append(area);
+				showTip([range[0].label + ' \u2013 ' + range[1].label_to,
+					plural(sum(items.slice(first, last + 1).map((item) => sum(item.severities))), 'problem'),
+					'Esc to cancel'
+				], e.clientX, e.clientY);
+			}, (canceled) => {
+				area.remove();
+
+				if (range) {
+					const action = canceled ? null : periodAction(...range);
+
+					hideTip();
+
+					if (action) {
+						action();
+					}
+				}
+			});
+		});
+	}
+
+	/* ---------------------------------------------------------------------------------------------------------- */
+	/* List of the problems of a bar (native table), while the mouse is on the bar or on the list                 */
+	/* ---------------------------------------------------------------------------------------------------------- */
+
+	function showPopSoon(bar, item) {
+		window.clearTimeout(pop_open_timer);
+
+		if (bar === pop_bar) {
+			window.clearTimeout(pop_close_timer);
+		}
+		else {
+			pop_open_timer = window.setTimeout(() => showPop(bar, item), POP_OPEN);
+		}
+	}
+
+	function hidePopSoon() {
+		window.clearTimeout(pop_close_timer);
+
+		pop_close_timer = window.setTimeout(() => {
+			// Menus and hints opened from the list are elsewhere in the page.
+			if (pop_bar && [pop_bar, dom.pop, ...document.querySelectorAll('.menu-popup, .overlay-dialogue')]
+					.some((node) => node.matches(':hover'))) {
+				hidePopSoon();
+			}
+			else {
+				hidePop();
+			}
+		}, POP_CLOSE);
+	}
+
+	function hidePop() {
+		window.clearTimeout(pop_open_timer);
+		window.clearTimeout(pop_close_timer);
+
+		pop_bar = null;
+
+		if (dom) {
+			dom.pop.hidden = true;
+			dom.pop.replaceChildren();
+		}
+	}
+
+	function showPop(bar, item) {
+		if (!active || dragging || !bar.isConnected) {
+			return;
+		}
+
+		hidePop();
+		pop_bar = bar;
+
+		// Kept until the next statistics.
+		item.list = item.list || fetch('zabbix.php?action=bigpicture.problems', {
+			method: 'POST',
+			body: new URLSearchParams(item.eventids.map((eventid) => ['eventids[]', eventid]))
+		})
+			.then((response) => response.json())
+			.then((data) => {
+				if (data.error) {
+					throw new Error(typeof data.error === 'string' ? data.error : (data.error.title || 'Error'));
+				}
+
+				return data;
+			});
+
+		item.list
+			.then((data) => {
+				if (pop_bar === bar) {
+					hideTip();
+					drawPop(bar, item, data);
+				}
+			})
+			.catch((error) => {
+				console.warn(LOG, error);
+				item.list = null;
+
+				if (pop_bar === bar) {
+					hidePop();
+				}
+			});
+	}
+
+	function drawPop(bar, item, data) {
+		const total = sum(item.severities);
+		const list = el('div');
+
+		// HTML of the native table.
+		list.innerHTML = data.html;
+
+		list.querySelectorAll('tbody tr').forEach((row, i) => {
+			// Time, Info, Host, Problem, Duration, Update, Actions, Tags.
+			if (row.cells.length === 8 && data.durations[i]) {
+				row.cells[4].textContent = data.durations[i];
+			}
+		});
+		list.querySelectorAll('tr').forEach((row) => {
+			if (row.cells.length === 8) {
+				row.cells[7].remove();
+			}
+		});
+
+		dom.pop.replaceChildren(
+			el('div', 'bp-pop-head', el('b', '', item.label + ' \u2013 ' + item.label_to), ' \u00b7 ' + plural(total, 'problem')),
+			list
+		);
+
+		if (total > item.eventids.length) {
+			dom.pop.append(el('div', 'bp-note', 'Newest ' + item.eventids.length + ' of ' + total));
+		}
+
+		// Next to the bars, where the mouse gets without crossing the other ones: below them, or above.
+		const area = bar.querySelector('.bp-hit').getBoundingClientRect();
+		const below = window.innerHeight - area.bottom - 8;
+		const above = area.top - 8;
+
+		dom.pop.hidden = false;
+		dom.pop.style.maxHeight = 'none';
+		dom.pop.style.left = dom.pop.style.top = '0';
+
+		const is_below = below >= Math.min(dom.pop.offsetHeight, 300) || below >= above;
+
+		dom.pop.style.maxHeight = Math.min(480, is_below ? below : above) + 'px';
+
+		const {offsetWidth: width, offsetHeight: height} = dom.pop;
+
+		dom.pop.style.left = Math.max(8, Math.min(area.left + area.width / 2 - width / 2,
+			document.documentElement.clientWidth - width - 8
+		)) + 'px';
+		dom.pop.style.top = (is_below ? area.bottom : area.top - height) + 'px';
 	}
 
 	function severityLegend(severities) {
@@ -925,7 +1340,7 @@
 	function barCell(count, max, severity) {
 		const bar = el('span', 'bp-bar');
 
-		bar.style.width = 'max(2px, ' + count / max * 100 + '%)';
+		bar.style.width = count ? 'max(2px, ' + count / max * 100 + '%)' : '0';
 		bar.style.background = severity_colors[severity];
 
 		return el('td', 'bp-bar-cell', bar);
@@ -1325,7 +1740,8 @@
 	}
 
 	// Time selector: not with the "custom time period" of a saved filter, whose period is part of the filter.
-	function periodAction(item) {
+	// From the start of a bar of the timeline to the end of another one.
+	function periodAction(first, last) {
 		const parts = filterParts();
 		const $ = window.jQuery;
 		const show = parts ? parts.form.querySelector('[name="show"]:checked') : null;
@@ -1349,7 +1765,7 @@
 				});
 			}
 
-			$.publish('timeselector.rangechange', {from: item.select_from, to: item.select_to});
+			$.publish('timeselector.rangechange', {from: first.select_from, to: last.select_to});
 		};
 	}
 })();

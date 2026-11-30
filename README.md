@@ -110,6 +110,10 @@ The same release works on [Zabbix 7.0](#zabbix-70) and 8.0.
 - Click a severity, host group, trigger, host, tag value, time interval or *Acknowledged*: the value is set in the
   filter. A value is not clickable when the native filter cannot narrow the list to it: e.g. a tag already in the
   filter, tags combined with *Or*, the time with a custom time period in the saved filter, durations.
+- Timeline: the problems of a bar are listed on hover (the 20 newest; the list stays open while the mouse is on it); drag
+  on the bars to zoom (sets the time selector: *Show: History* only).
+- Drag the space between two panels to resize them, or the one below a row to change its height; double click to reset.
+  The sizes are kept in the browser.
 - Back in the browser undoes the last click, one at a time.
 - *Show: History*: problems started in the period. *Recent problems* and *Problems* have no period: the timeline starts at
   the oldest problem, and there are no figures on resolved, unresolved and closed problems.
@@ -232,6 +236,7 @@ big-picture/                         Big picture module -> <frontend>/modules/bi
 ├── manifest.json
 ├── config.json
 ├── actions/BigPictureData.php       zabbix.php?action=bigpicture.data → statistics JSON
+├── actions/BigPictureProblems.php   zabbix.php?action=bigpicture.problems → problems of a bar
 ├── includes/Statistics.php          computations (no Zabbix API)
 └── assets/                          big-picture.js, big-picture.css
 

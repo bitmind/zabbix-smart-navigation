@@ -23,6 +23,8 @@ class Statistics {
 	// Timeline: the first step that gives at most this number of bars; then days, weeks, months.
 	private const TIMELINE_BARS = 60;
 	private const DAYS_MAX_SPAN = 7948800;
+	// Newest problems of each bar listed on hover (rows of the native problem popups).
+	private const TIMELINE_EVENTS = 20;
 	private const TIMELINE_STEPS = [60, 300, 600, 900, 1800, 3600, 10800, 21600, 43200];
 
 	public static function events(array $problems): array {
@@ -220,7 +222,8 @@ class Statistics {
 	/**
 	 * Number of problems per severity along the period.
 	 *
-	 * @return array  ['step' => seconds|'day'|'week'|'month', 'items' => [['from', 'to', 'severities'], ...]]
+	 * @return array  ['step' => seconds|'day'|'week'|'month', 'items' => [['from', 'to', 'severities', 'eventids'], ...]]
+	 *                'eventids': the first ones of the list (newest first).
 	 */
 	public static function timeline(array $problems, int $from, int $to): array {
 		$span = $to - $from;
@@ -248,7 +251,8 @@ class Statistics {
 			$buckets[] = [
 				'from' => max($start, $from),
 				'to' => $i < $last ? $starts[$i + 1] - 1 : $to,
-				'severities' => array_fill(0, self::SEVERITY_COUNT, 0)
+				'severities' => array_fill(0, self::SEVERITY_COUNT, 0),
+				'eventids' => []
 			];
 		}
 
@@ -273,6 +277,10 @@ class Statistics {
 			}
 
 			$buckets[$low]['severities'][$problem['severity']]++;
+
+			if (count($buckets[$low]['eventids']) < self::TIMELINE_EVENTS) {
+				$buckets[$low]['eventids'][] = $problem['eventid'];
+			}
 		}
 
 		return $buckets;

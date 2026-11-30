@@ -10,6 +10,10 @@
 		"bigpicture.data": {
 			"class": "BigPictureData",
 			"layout": "layout.json"
+		},
+		"bigpicture.problems": {
+			"class": "BigPictureProblems",
+			"layout": "layout.json"
 		}
 	},
 	"assets": {

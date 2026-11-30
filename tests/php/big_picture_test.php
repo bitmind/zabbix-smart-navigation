@@ -119,6 +119,11 @@ namespace {
 		[problem(['clock' => $now - 3600]), problem(['clock' => $now]), problem(['clock' => $now + 1])], $now - 3600, $now
 	)['items']), 2);
 
+	$many = Statistics::timeline(array_map(static fn(int $i): array => problem(['eventid' => (string) $i, 'clock' => $now]),
+		range(30, 1)), $now - 60, $now
+	)['items'];
+	check('timeline: first 20 events of a bar', end($many)['eventids'], array_map('strval', range(30, 11)));
+
 	$read = (new ReflectionClass('Modules\BigPicture\Actions\BigPictureData'))->getMethod('readConfig');
 	$defaults = $read->invoke(null, '/nonexistent');
 	check('shipped config.json = defaults', $read->invoke(null, __DIR__.'/../../big-picture/config.json'), $defaults);

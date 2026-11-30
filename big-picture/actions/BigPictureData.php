@@ -390,7 +390,7 @@ class BigPictureData extends CController {
 	}
 
 	/**
-	 * Adds to the buckets: label, short label (axis), limits in the format of the time selector.
+	 * Adds to the buckets: labels of the start and of the end, short label (axis), limits in the format of the time selector.
 	 */
 	private static function addTimes(array $data): array {
 		$formats = ['day' => [DATE_FORMAT, 'm-d'], 'week' => [DATE_FORMAT, 'm-d'], 'month' => ['M Y', 'M Y']];
@@ -401,6 +401,7 @@ class BigPictureData extends CController {
 
 		foreach ($data['items'] as &$item) {
 			$item['label'] = zbx_date2str($format[0], $item['from']);
+			$item['label_to'] = zbx_date2str($format[0], is_int($data['step']) ? $item['to'] + 1 : $item['to']);
 			$item['short'] = zbx_date2str($format[1], $item['from']);
 
 			// Hours and minutes: the date at the first bar of each day.
