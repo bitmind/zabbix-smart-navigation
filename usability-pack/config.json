@@ -3,4 +3,12 @@
 // One option per tweak: "<tweak id>": true = enabled, false = disabled. Missing options or options of the wrong type use
 // the default. The tweaks are described in the README.
 {
+	// 1. Labels that say what they are: "Name" -> "Item name".
+	"improved_field_names": true,
+
+	// 2. Icons in the list headers, last values in bold, no empty tag row in the filter.
+	"improved_readability": true,
+
+	// 3. Icons before the titles of the host and item context menus.
+	"menu_icons": true
 }

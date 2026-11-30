@@ -19,11 +19,26 @@ class Module extends CModule {
 	 * assets/css, named after the id.
 	 */
 	public const TWEAKS = [
+		'improved_field_names' => ['default' => true, 'js' => ['improved_field_names.js']],
+		'improved_readability' => ['default' => true, 'js' => ['improved_readability.js'],
+			'css' => ['improved_readability.css']
+		],
+		'menu_icons' => ['default' => true, 'js' => ['menu_icons.js'], 'css' => ['menu_icons.css']]
 	];
+
+	// Helpers of the tweaks, loaded before them.
+	private const COMMON_JS = 'usability-pack.js';
+
+	// Native labels used by the tweaks (UsabilityPack.text()), translated by the catalog of the frontend if they are there.
+	private const STRINGS = ['Actions', 'Configuration', 'Host', 'Item name', 'Last value', 'Name', 'Scripts', 'View'];
 
 	// Called by the page layouts of 7.0 and 8.0. The manifest has no assets.
 	public function getAssets(): array {
 		return self::tweakAssets(self::TWEAKS, self::readConfig(self::TWEAKS, __DIR__.'/config.json'));
+	}
+
+	public function getTranslationStrings(): array {
+		return [self::COMMON_JS => array_combine(self::STRINGS, array_map('_', self::STRINGS))];
 	}
 
 	private static function tweakAssets(array $tweaks, array $config): array {
@@ -35,6 +50,10 @@ class Module extends CModule {
 					$assets[$type] = array_merge($assets[$type], $tweak[$type] ?? []);
 				}
 			}
+		}
+
+		if ($assets['js']) {
+			array_unshift($assets['js'], self::COMMON_JS);
 		}
 
 		return $assets;

@@ -1,0 +1,16 @@
+/* Headers: icon before the label. */
+.up-header-icon {
+	display: inline-block;
+	margin-right: 4px;
+	vertical-align: -2px;
+	text-decoration: none;
+}
+
+.up-header-icon::before {
+	font-size: 15px;
+}
+
+/* Filter without tags: only Add. */
+.up-no-tags tr:not(:last-child) {
+	display: none;
+}

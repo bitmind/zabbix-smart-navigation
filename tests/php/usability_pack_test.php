@@ -29,7 +29,7 @@ namespace {
 	$config = $read->invoke(null, $tweaks, $file);
 	check('wrong types and unknown ids ignored', $config, ['one' => false, 'two' => true, 'three' => true]);
 	check('only the enabled tweaks', $assets->invoke(null, $tweaks, $config),
-		['css' => ['two.css'], 'js' => ['three.js']]
+		['css' => ['two.css'], 'js' => ['usability-pack.js', 'three.js']]
 	);
 
 	file_put_contents($file, '{');

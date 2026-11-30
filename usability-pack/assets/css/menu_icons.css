@@ -1,0 +1,11 @@
+/* In the left padding of the menu (25px). */
+.menu-popup h3.up-menu-title {
+	position: relative;
+}
+
+.menu-popup h3.up-menu-title::before {
+	position: absolute;
+	top: 4px;
+	left: -20px;
+	font-size: 16px;
+}

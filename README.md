@@ -133,7 +133,12 @@ The same release works on [Zabbix 7.0](#zabbix-70) and 8.0.
 Independent tweaks of the frontend. Each one has an id, which is also its option in `usability-pack/config.json`:
 `"<id>": true` enables it, `"<id>": false` disables it (reload the page to apply). A disabled tweak loads nothing.
 
-*No tweaks yet.*
+For now on *Monitoring › Latest data* only.
+
+1. `improved_field_names`: *Name* becomes *Item name* in the filter and in the list header.
+2. `improved_readability`: an icon before *Host* and *Item name* in the list header; *Last value* in bold; in the filter, when
+   there are no tags, only *Add* is shown.
+3. `menu_icons`: in the host and item context menus, an icon before *View*, *Configuration*, *Scripts* and *Actions*.
 
 ## What's new
 
