@@ -12,6 +12,7 @@ use CScreenProblem;
 use CSettingsHelper;
 use CSeverityHelper;
 use CTabFilterProfile;
+use CWebUser;
 use Modules\BigPicture\Includes\Statistics;
 use ReflectionMethod;
 use RuntimeException;
@@ -98,6 +99,8 @@ class BigPictureData extends CController {
 
 		return [
 			'supported' => true,
+			// Seconds, 0 = no automatic refresh.
+			'refresh' => (int) CWebUser::getRefresh(),
 			'truncated' => $truncated,
 			'limit' => $limit,
 			'period' => [

@@ -53,7 +53,7 @@ big-picture/                         Big picture -> <frontend>/modules/big-pictu
   config.json                        component_tag, top_* (JSON with // comments on their own line)
   actions/BigPictureData.php         filter, API calls, JSON
   includes/Statistics.php            pure computations, tested
-  assets/js/big-picture.js           button, <dialog> overlay, SVG charts, filter on click
+  assets/js/big-picture.js           button, view in place of the list, SVG charts, filter on click
 tests/php/*_test.php                 PHP tests with stub classes
 tests/mock/{panel,widget}_server.py  mock pages for the browser
 tools/package.sh [ref]               dist/hostgrouptree-<v>.zip, hostgrouptree-widget-<v>.zip, hostgrouptree-all-<v>.zip
@@ -212,9 +212,15 @@ disabled pages build nothing and only call the endpoint with `config_only=1`; if
 
 ## Big picture
 
-- *Monitoring › Problems* only; button before the `li` of `#export_csv` (absent in kiosk mode). Overlay = `<dialog>` +
-  `showModal()` (focus, Escape and backdrop are native); colors read from probe elements of the theme (`readTheme()`,
-  severity classes included), charts are plain SVG/HTML, one tooltip element.
+- *Monitoring › Problems* only; button before the `li` of `#export_csv` (absent in kiosk mode) that toggles the view:
+  `div.bp-view` after `#monitoring_problem_filter`, native list hidden by CSS (`html.bp-active`: `#problem_form` 8.0,
+  `#flickerfreescreen_problem` 7.0), never removed. State in sessionStorage `bigpicture.active`. The first version was
+  a `<dialog>` overlay: dropped, closing it to change the filter was inconvenient.
+- Reloaded on the DOM event `urlset.tabfilter` of the filter (Apply, tab change; the URL is already updated), on
+  `timeselector.rangeupdate` (jQuery pub/sub; the profile is already updated) and every `CWebUser::getRefresh()` seconds
+  (min 60). Old figures stay until the new ones arrive.
+- Colors read from probe elements of the theme (`readTheme()`, severity classes included), charts are plain SVG/HTML, one
+  tooltip element, outside of `.bp-container` (container queries: it would contain `position: fixed`).
 - Data: POST of `location.search` to `bigpicture.data`. With `show` in the query (the tab filter writes all the fields in
   the URL) it is the whole filter, otherwise the selected tab of the profile is the base; the period is the one of the
   time selector in the profile, unless `filter_custom_time`. `CTabFilterProfile` is only read (`setInput()` may write).

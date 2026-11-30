@@ -1,8 +1,8 @@
-/* Big picture overlay. Colors: --bp-page, --bp-panel, --bp-text, --bp-muted are read from the theme by the JS. */
+/* Big picture. Colors: --bp-page, --bp-panel, --bp-text, --bp-muted are read from the theme by the JS. */
 
-html.bp-open,
-html.bp-open body {
-	overflow: hidden;
+html.bp-active #problem_form,
+html.bp-active #flickerfreescreen_problem {
+	display: none;
 }
 
 .bp-probe {
@@ -11,7 +11,7 @@ html.bp-open body {
 	pointer-events: none;
 }
 
-.bp-dialog {
+.bp-view {
 	--bp-accent: #2a78d6;
 	--bp-line: color-mix(in srgb, var(--bp-text) 14%, var(--bp-panel));
 	--bp-axis: color-mix(in srgb, var(--bp-text) 34%, var(--bp-panel));
@@ -25,21 +25,10 @@ html.bp-open body {
 	--bp-series-7: #6250d6;
 	--bp-series-8: #e34948;
 
-	box-sizing: border-box;
-	width: calc(100vw - 48px);
-	max-width: 1800px;
-	height: calc(100vh - 48px);
-	max-height: none;
-	padding: 0;
-	overflow: hidden;
-	border: 1px solid var(--bp-line);
-	border-radius: 4px;
-	background: var(--bp-page);
 	color: var(--bp-text);
-	box-shadow: 0 8px 40px rgba(0, 0, 0, 0.4);
 }
 
-.bp-dialog.bp-dark {
+.bp-view.bp-dark {
 	color-scheme: dark;
 	--bp-accent: #3987e5;
 	--bp-series-1: #3987e5;
@@ -52,34 +41,22 @@ html.bp-open body {
 	--bp-series-8: #e66767;
 }
 
-.bp-dialog[open] {
-	display: flex;
-	flex-direction: column;
-}
-
-.bp-dialog::backdrop {
-	background: rgba(0, 0, 0, 0.5);
-}
-
-.bp-dialog [hidden] {
+.bp-view [hidden],
+.bp-view[hidden] {
 	display: none;
+}
+
+/* The layout follows the width of the view: a side panel can be open. */
+.bp-container {
+	container-type: inline-size;
 }
 
 .bp-head {
 	display: flex;
-	flex: none;
 	align-items: center;
-	gap: 14px;
-	padding: 10px 14px 10px 16px;
-	border-bottom: 1px solid var(--bp-line);
-}
-
-.bp-head h4 {
-	margin: 0;
-	padding: 0;
-	font-size: 18px;
-	line-height: 24px;
-	color: inherit;
+	gap: 8px;
+	min-height: 24px;
+	margin-bottom: 8px;
 }
 
 .bp-head .bp-subtitle {
@@ -87,21 +64,14 @@ html.bp-open body {
 	color: var(--bp-muted);
 }
 
-.bp-head .bp-refresh,
-.bp-head .btn-overlay-close {
-	position: static;
-	flex: none;
-}
-
 .bp-head .bp-refresh {
+	flex: none;
 	font-size: 18px;
 }
 
 .bp-body {
-	flex: 1;
-	min-height: 0;
-	padding: 12px;
-	overflow: auto;
+	position: relative;
+	min-height: 120px;
 }
 
 .bp-message,
@@ -110,11 +80,6 @@ html.bp-open body {
 	text-align: center;
 	color: var(--bp-muted);
 	white-space: pre-line;
-}
-
-.bp-message.is-loading {
-	position: relative;
-	min-height: 120px;
 }
 
 .bp-warning {
@@ -479,7 +444,7 @@ tr.bp-link:focus-visible,
 /* Tooltip. */
 .bp-tip {
 	position: fixed;
-	z-index: 1;
+	z-index: 1000;
 	max-width: 360px;
 	padding: 6px 10px;
 	border: 1px solid var(--bp-axis);
@@ -497,11 +462,11 @@ tr.bp-link:focus-visible,
 	font-weight: bold;
 }
 
-@media (max-width: 1200px) {
+@container (max-width: 1100px) {
 	.bp-w2, .bp-w3, .bp-w4 { grid-column: span 6; }
 	.bp-w5, .bp-w6, .bp-w7, .bp-w8 { grid-column: span 12; }
 }
 
-@media (max-width: 700px) {
+@container (max-width: 640px) {
 	.bp-grid > * { grid-column: span 12; }
 }

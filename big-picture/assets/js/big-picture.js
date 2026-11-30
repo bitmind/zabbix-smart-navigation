@@ -1,8 +1,9 @@
 /*
- * Big picture: overlay with statistics on the problems listed in Monitoring > Problems.
+ * Big picture: statistics on the problems of Monitoring > Problems, in place of the list (button near "Export to CSV").
  *
- * The data comes from bigpicture.data (same filter as the list). A click on a value sets the native filter (or the time
- * selector) and closes the overlay. All the names are user data: textContent only.
+ * The data comes from bigpicture.data (same filter as the list) and is read again when the filter is applied or the time
+ * selector changes. A click on a value sets the native filter (or the time selector). All the names are user data:
+ * textContent only.
  *
  * ASCII only: non-ASCII characters as \uXXXX.
  */
@@ -30,7 +31,16 @@
 	const ACK_ALL = '0';
 	const ACK_ACKNOWLEDGED = '2';
 
+	const FILTER_ID = 'monitoring_problem_filter';
+	const STORAGE_KEY = 'bigpicture.active';
+
+	// Seconds.
+	const MIN_REFRESH = 60;
+
 	let dom = null;
+	let toggle = null;
+	let active = false;
+	let load_timer = null;
 	let severity_names = [];
 	let severity_colors = [];
 	let request = null;
@@ -50,19 +60,31 @@
 		// Not there in kiosk mode.
 		const export_csv = document.getElementById('export_csv');
 		const item = export_csv ? export_csv.closest('li') : null;
+		const filter = document.getElementById(FILTER_ID);
 
-		if (!item || typeof HTMLDialogElement === 'undefined') {
+		if (!item || !filter) {
 			return;
 		}
 
-		const button = el('button', '', 'Big picture');
+		toggle = el('button', '', 'Big picture');
+		toggle.type = 'button';
+		toggle.id = 'big-picture-toggle';
+		toggle.title = 'What\'s going on? Statistics on the filtered problems';
+		toggle.addEventListener('click', () => setActive(!active));
 
-		button.type = 'button';
-		button.id = 'big-picture-open';
-		button.title = 'What\'s going on? Statistics on the filtered problems';
-		button.addEventListener('click', open);
+		item.before(el('li', '', toggle));
 
-		item.before(el('li', '', button));
+		// Filter applied or filter tab changed (TABFILTER_EVENT_URLSET: the URL is already the new one).
+		filter.addEventListener('urlset.tabfilter', () => scheduleLoad());
+
+		if (window.jQuery && typeof window.jQuery.subscribe === 'function') {
+			// The period is already saved in the profile, where the data action reads it.
+			window.jQuery.subscribe('timeselector.rangeupdate', () => scheduleLoad());
+		}
+
+		if (readActive()) {
+			setActive(true);
+		}
 	}
 
 	/* ---------------------------------------------------------------------------------------------------------- */
@@ -134,14 +156,14 @@
 	 * is set. "tip" is a list of lines.
 	 */
 	function interactive(node, tip, action = null) {
-		const lines = action ? [...tip, 'Click to filter the list'] : tip;
+		const lines = action ? [...tip, 'Click to filter'] : tip;
 
 		node.addEventListener('mousemove', (e) => showTip(lines, e.clientX, e.clientY));
 		node.addEventListener('mouseleave', hideTip);
 
 		if (action) {
 			const run = () => {
-				dom.dialog.close();
+				hideTip();
 				action();
 			};
 
@@ -185,65 +207,93 @@
 	}
 
 	/* ---------------------------------------------------------------------------------------------------------- */
-	/* Overlay                                                                                                    */
+	/* View                                                                                                       */
 	/* ---------------------------------------------------------------------------------------------------------- */
 
 	function build() {
 		const refresh = el('button', 'btn-icon bp-refresh', '\u21bb');
-		const close = el('button', 'btn-overlay-close');
+		const subtitle = el('span', 'bp-subtitle');
+		const body = el('div', 'bp-body');
+		const tip = el('div', 'bp-tip');
+		// The tooltip is outside of the size container, which would be the reference of its fixed position.
+		const view = el('div', 'bp-view', el('div', 'bp-container', el('div', 'bp-head', subtitle, refresh), body), tip);
 
 		refresh.type = 'button';
 		refresh.title = 'Refresh';
 		refresh.setAttribute('aria-label', 'Refresh');
-		close.type = 'button';
-		close.title = 'Close';
-		close.setAttribute('aria-label', 'Close');
-
-		const title = el('h4', '', 'Big picture');
-		const subtitle = el('span', 'bp-subtitle');
-		const body = el('div', 'bp-body');
-		const tip = el('div', 'bp-tip');
-		const dialog = el('dialog', 'bp-dialog',
-			el('div', 'bp-head', title, subtitle, refresh, close), body, tip
-		);
-
-		title.id = 'big-picture-title';
-		dialog.setAttribute('aria-labelledby', title.id);
+		refresh.addEventListener('click', load);
+		subtitle.setAttribute('role', 'status');
 		tip.hidden = true;
 
-		refresh.addEventListener('click', load);
-		close.addEventListener('click', () => dialog.close());
+		document.getElementById(FILTER_ID).after(view);
 
-		// Click on the backdrop.
-		dialog.addEventListener('mousedown', (e) => {
-			if (e.target === dialog) {
-				dialog.close();
-			}
-		});
-
-		// The page handles some keys too (Escape in the filter, ...).
-		dialog.addEventListener('keydown', (e) => e.stopPropagation());
-		dialog.addEventListener('close', () => {
-			hideTip();
-			document.documentElement.classList.remove('bp-open');
-
-			if (request) {
-				request.abort();
-				request = null;
-			}
-		});
-
-		document.body.append(dialog);
-
-		return {dialog, subtitle, body, tip, refresh};
+		return {view, subtitle, body, tip};
 	}
 
-	function open() {
-		dom = dom || build();
-		readTheme();
-		document.documentElement.classList.add('bp-open');
-		dom.dialog.showModal();
-		load();
+	// Shows the statistics instead of the list, or the list again. The native list is only hidden (CSS).
+	function setActive(value) {
+		active = value;
+		saveActive();
+
+		toggle.textContent = active ? 'Problem list' : 'Big picture';
+		toggle.title = active ? 'Back to the list' : 'What\'s going on? Statistics on the filtered problems';
+
+		if (active) {
+			dom = dom || build();
+			document.documentElement.classList.add('bp-active');
+			dom.view.hidden = false;
+			readTheme();
+			load();
+		}
+		else {
+			cancel();
+			document.documentElement.classList.remove('bp-active');
+
+			if (dom) {
+				hideTip();
+				dom.view.hidden = true;
+			}
+
+			// The native list could have been drawn while hidden.
+			window.dispatchEvent(new Event('resize'));
+		}
+	}
+
+	// The view is kept on page reload, in the same browser tab.
+	function saveActive() {
+		try {
+			window.sessionStorage.setItem(STORAGE_KEY, active ? '1' : '0');
+		}
+		catch (e) {
+			// Not available.
+		}
+	}
+
+	function readActive() {
+		try {
+			return window.sessionStorage.getItem(STORAGE_KEY) === '1';
+		}
+		catch (e) {
+			return false;
+		}
+	}
+
+	// Filter applied, filter tab changed, time selector changed: several events can come together.
+	function scheduleLoad(delay = 150) {
+		window.clearTimeout(load_timer);
+
+		if (active) {
+			load_timer = window.setTimeout(load, delay);
+		}
+	}
+
+	function cancel() {
+		window.clearTimeout(load_timer);
+
+		if (request) {
+			request.abort();
+			request = null;
+		}
 	}
 
 	// Colors of the current theme (also custom severity colors), read from native elements.
@@ -268,7 +318,7 @@
 
 		severity_colors = boxes.map((node) => style(node).backgroundColor);
 
-		dom.dialog.classList.toggle('bp-dark', dark);
+		dom.view.classList.toggle('bp-dark', dark);
 
 		for (const [name, value] of Object.entries({
 			'--bp-page': page,
@@ -276,22 +326,23 @@
 			'--bp-text': style(document.body).color,
 			'--bp-muted': style(head).color
 		})) {
-			dom.dialog.style.setProperty(name, value);
+			dom.view.style.setProperty(name, value);
 		}
 
 		probe.remove();
 	}
 
 	function load() {
-		if (request) {
-			request.abort();
-		}
+		cancel();
 
 		const current = request = new AbortController();
 
-		hideTip();
-		dom.subtitle.textContent = '';
-		dom.body.replaceChildren(el('div', 'bp-message is-loading'));
+		// The previous statistics stay visible until the new ones arrive.
+		dom.body.classList.add('is-loading', 'is-loading-fadein');
+
+		if (!dom.body.firstChild) {
+			dom.body.append(el('div', 'bp-message'));
+		}
 
 		fetch('zabbix.php?action=bigpicture.data', {
 			method: 'POST',
@@ -305,27 +356,49 @@
 				}
 
 				render(data);
+				scheduleRefresh(data.refresh);
 			})
 			.catch((error) => {
 				if (error.name !== 'AbortError') {
 					console.warn(LOG, error);
-					dom.body.replaceChildren(el('div', 'bp-message red', error.message || 'Cannot read the statistics.'));
+					message(error.message || 'Cannot read the statistics.', 'red');
 				}
 			})
 			.finally(() => {
 				if (request === current) {
 					request = null;
+					dom.body.classList.remove('is-loading', 'is-loading-fadein');
 				}
 			});
 	}
 
-	function message(text) {
-		dom.body.replaceChildren(el('div', 'bp-message', text));
+	// Refresh interval of the user profile (seconds, 0 = off), as for the native list; at least MIN_REFRESH.
+	function scheduleRefresh(seconds) {
+		if (seconds && active) {
+			window.clearTimeout(load_timer);
+			load_timer = window.setTimeout(autoRefresh, Math.max(MIN_REFRESH, seconds) * 1000);
+		}
+	}
+
+	function autoRefresh() {
+		// Not while a value is being read or the browser tab is hidden: again in a moment.
+		if (document.hidden || !dom.tip.hidden) {
+			load_timer = window.setTimeout(autoRefresh, 2000);
+		}
+		else {
+			load();
+		}
+	}
+
+	function message(text, class_name = '') {
+		hideTip();
+		dom.subtitle.textContent = '';
+		dom.body.replaceChildren(el('div', 'bp-message ' + class_name, text));
 	}
 
 	function render(data) {
 		if (!data.supported) {
-			message('Big picture is available with "Show: History" only, for now. Select History in the filter.');
+			message('Big picture is available with "Show: History" only, for now. Select History in the filter and apply.');
 
 			return;
 		}
@@ -334,14 +407,16 @@
 
 		const total = data.events.new;
 
-		dom.subtitle.textContent = [plural(total, 'problem'), plural(data.hosts, 'host'), data.period.label]
-			.join(' \u00b7 ');
-
 		if (!total) {
 			message('No problems in this period with the current filter.');
+			dom.subtitle.textContent = data.period.label;
 
 			return;
 		}
+
+		hideTip();
+		dom.subtitle.textContent = [plural(total, 'problem'), plural(data.hosts, 'host'), data.period.label]
+			.join(' \u00b7 ');
 
 		const grid = el('div', 'bp-grid',
 			panel('Events', 'bp-w3', eventsTable(data)),
@@ -361,8 +436,11 @@
 				+ 'Narrow the filter or the period for complete figures.')
 			: null;
 
+		// Same scroll position in the lists after a refresh.
+		const scrolls = [...dom.body.querySelectorAll('.bp-scroll')].map((node) => node.scrollTop);
+
 		dom.body.replaceChildren(...[warning, grid].filter(Boolean));
-		dom.body.scrollTop = 0;
+		dom.body.querySelectorAll('.bp-scroll').forEach((node, i) => node.scrollTop = scrolls[i] || 0);
 	}
 
 	function panel(title, class_name, ...content) {
