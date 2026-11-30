@@ -20,12 +20,9 @@ class Statistics {
 
 	private const SEVERITY_COUNT = 6;
 
-	// Time distribution: hours up to 2 days, days up to 92 days, then months.
-	private const HOURS_MAX_SPAN = 172800;
-	private const DAYS_MAX_SPAN = 7948800;
-
-	// Timeline: the first step that gives at most this number of bars.
+	// Timeline: the first step that gives at most this number of bars; then days, weeks, months.
 	private const TIMELINE_BARS = 60;
+	private const DAYS_MAX_SPAN = 7948800;
 	private const TIMELINE_STEPS = [60, 300, 600, 900, 1800, 3600, 10800, 21600, 43200];
 
 	public static function events(array $problems): array {
@@ -58,14 +55,42 @@ class Statistics {
 		return $counts;
 	}
 
-	public static function hosts(array $problems): int {
-		$hostids = [];
+	/**
+	 * @return array  [['hostid', 'count'], ...], most problems first.
+	 */
+	public static function topHosts(array $problems, int $limit): array {
+		$hosts = [];
 
 		foreach ($problems as $problem) {
-			$hostids += array_flip($problem['hostids']);
+			foreach ($problem['hostids'] as $hostid) {
+				$hosts[$hostid] ??= ['hostid' => (string) $hostid, 'count' => 0];
+				$hosts[$hostid]['count']++;
+			}
 		}
 
-		return count($hostids);
+		return self::top($hosts, 'hostid', $limit);
+	}
+
+	/**
+	 * Results of the actions (messages and commands) by name.
+	 *
+	 * @param array $alerts  [['name' => media type or script, 'status' => ALERT_STATUS_*], ...]
+	 *
+	 * @return array  [['name', 'sent', 'failed', 'in_progress', 'count'], ...], most used first.
+	 */
+	public static function actions(array $alerts): array {
+		$actions = [];
+		// ALERT_STATUS_NOT_SENT, _SENT, _FAILED, _NEW.
+		$keys = [0 => 'in_progress', 1 => 'sent', 2 => 'failed', 3 => 'in_progress'];
+
+		foreach ($alerts as $alert) {
+			$name = $alert['name'];
+			$actions[$name] ??= ['name' => (string) $name, 'sent' => 0, 'failed' => 0, 'in_progress' => 0, 'count' => 0];
+			$actions[$name][$keys[$alert['status']] ?? 'in_progress']++;
+			$actions[$name]['count']++;
+		}
+
+		return self::top($actions, 'name', PHP_INT_MAX);
 	}
 
 	/**
@@ -192,23 +217,6 @@ class Statistics {
 	}
 
 	/**
-	 * Number of problems per hour, day or month, chosen from the length of the period.
-	 *
-	 * @return array  ['step' => 'hour'|'day'|'month', 'items' => [['from', 'to', 'count'], ...]]
-	 */
-	public static function timeDistribution(array $problems, int $from, int $to): array {
-		$span = $to - $from;
-		$step = $span <= self::HOURS_MAX_SPAN ? 'hour' : ($span <= self::DAYS_MAX_SPAN ? 'day' : 'month');
-		$items = [];
-
-		foreach (self::fillBuckets($problems, $from, $to, $step) as $bucket) {
-			$items[] = ['from' => $bucket['from'], 'to' => $bucket['to'], 'count' => array_sum($bucket['severities'])];
-		}
-
-		return ['step' => $step, 'items' => $items];
-	}
-
-	/**
 	 * Number of problems per severity along the period.
 	 *
 	 * @return array  ['step' => seconds|'day'|'week'|'month', 'items' => [['from', 'to', 'severities'], ...]]
@@ -273,10 +281,6 @@ class Statistics {
 	 * Bucket starts in the time zone of the user: multiples of the step (seconds), or calendar days, weeks, months.
 	 */
 	private static function bucketStarts(int $from, int $to, $step): array {
-		if ($step === 'hour') {
-			$step = 3600;
-		}
-
 		if (is_int($step)) {
 			$offset = (int) date('Z', $from);
 			$start = intdiv($from + $offset, $step) * $step - $offset;

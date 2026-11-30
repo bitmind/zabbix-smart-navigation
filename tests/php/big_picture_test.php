@@ -38,8 +38,16 @@ namespace {
 	check('severities', [Statistics::severities($problems)[3], Statistics::severities($problems)[4]],
 		[['new' => 2, 'unresolved' => 0], ['new' => 1, 'unresolved' => 1]]
 	);
-	check('distinct hosts', Statistics::hosts($problems), 3);
-	check('no hosts', Statistics::hosts([]), 0);
+	check('top hosts', Statistics::topHosts($problems, 2), [['hostid' => '1', 'count' => 2], ['hostid' => '2', 'count' => 1]]);
+	check('no hosts', Statistics::topHosts([], 2), []);
+
+	check('actions: status, order', Statistics::actions([
+		['name' => 'Restart', 'status' => 2], ['name' => 'Email', 'status' => 1], ['name' => 'Email', 'status' => 3],
+		['name' => 'Email', 'status' => 0]
+	]), [
+		['name' => 'Email', 'sent' => 1, 'failed' => 0, 'in_progress' => 2, 'count' => 3],
+		['name' => 'Restart', 'sent' => 0, 'failed' => 1, 'in_progress' => 0, 'count' => 1]
+	]);
 
 	$bands = static fn(array $seconds): array => array_keys(array_filter(Statistics::durations(
 		array_map(static fn(int $s): array => problem(['clock' => $now - $s]), $seconds), $now
@@ -76,26 +84,28 @@ namespace {
 	);
 	check('values of a missing tag', Statistics::tagValues($problems, 'Component'), []);
 
-	$step = static fn(string $from, string $to): array => array_map(static fn(array $data): array =>
-		[$data['step'], count($data['items'])],
-		[Statistics::timeDistribution([], strtotime($from), strtotime($to)),
-			Statistics::timeline([], strtotime($from), strtotime($to))]
-	);
+	$step = static function (string $from, string $to): array {
+		$data = Statistics::timeline([], strtotime($from), strtotime($to));
 
-	check('1 hour', $step('2026-11-30 10:30:00', '2026-11-30 11:30:00'), [['hour', 2], [60, 61]]);
-	check('1 day', $step('2026-11-29 00:00:00', '2026-11-29 23:59:59'), [['hour', 24], [1800, 48]]);
-	check('4 days', $step('2026-11-27 00:00:00', '2026-11-30 23:59:59'), [['day', 4], [10800, 32]]);
-	check('30 days', $step('2026-11-01 00:00:00', '2026-11-30 23:59:59'), [['day', 30], [43200, 60]]);
-	check('60 days', $step('2026-10-01 00:00:00', '2026-11-29 23:59:59'), [['day', 60], ['day', 60]]);
-	check('1 year', $step('2026-01-01 00:00:00', '2026-12-31 23:59:59'), [['month', 12], ['week', 53]]);
-	check('empty period', $step('2026-11-30 10:00:00', '2026-11-30 10:00:00'), [['hour', 1], [60, 1]]);
+		return [$data['step'], count($data['items'])];
+	};
+
+	check('1 hour', $step('2026-11-30 10:30:00', '2026-11-30 11:30:00'), [60, 61]);
+	check('1 day', $step('2026-11-29 00:00:00', '2026-11-29 23:59:59'), [1800, 48]);
+	check('4 days', $step('2026-11-27 00:00:00', '2026-11-30 23:59:59'), [10800, 32]);
+	check('30 days', $step('2026-11-01 00:00:00', '2026-11-30 23:59:59'), [43200, 60]);
+	check('60 days', $step('2026-10-01 00:00:00', '2026-11-29 23:59:59'), ['day', 60]);
+	check('1 year', $step('2026-01-01 00:00:00', '2026-12-31 23:59:59'), ['week', 53]);
+	check('3 years', $step('2024-01-01 00:00:00', '2026-12-31 23:59:59'), ['month', 36]);
+	check('empty period', $step('2026-11-30 10:00:00', '2026-11-30 10:00:00'), [60, 1]);
 
 	// Clocks go back on 2026-10-25 in Rome.
-	$days = Statistics::timeDistribution([problem(['clock' => strtotime('2026-10-26 00:00:00')])],
-		strtotime('2026-10-24 06:00:00'), strtotime('2026-10-27 12:00:00')
-	)['items'];
+	$days = (new ReflectionMethod(Statistics::class, 'fillBuckets'))->invoke(null,
+		[problem(['clock' => strtotime('2026-10-26 00:00:00')])], strtotime('2026-10-24 06:00:00'),
+		strtotime('2026-10-27 12:00:00'), 'day'
+	);
 	check('days across the daylight saving change', array_map(static fn(array $item): array =>
-		[date('m-d H:i:s', $item['from']), date('m-d H:i:s', $item['to']), $item['count']], $days
+		[date('m-d H:i:s', $item['from']), date('m-d H:i:s', $item['to']), array_sum($item['severities'])], $days
 	), [
 		['10-24 06:00:00', '10-24 23:59:59', 0], ['10-25 00:00:00', '10-25 23:59:59', 0],
 		['10-26 00:00:00', '10-26 23:59:59', 1], ['10-27 00:00:00', '10-27 12:00:00', 0]

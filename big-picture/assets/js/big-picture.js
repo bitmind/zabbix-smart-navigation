@@ -27,7 +27,6 @@
 	const SHOW_HISTORY = '2';
 	const TAG_EVAL_OR = '2';
 	const TAG_EQUAL = '1';
-	const TAG_EXISTS = '4';
 	const ACK_ALL = '0';
 	const ACK_ACKNOWLEDGED = '2';
 
@@ -44,6 +43,11 @@
 	let severity_names = [];
 	let severity_colors = [];
 	let request = null;
+	let last_data = null;
+	let last_width = 0;
+
+	// Open sections of "Top event tags".
+	const open_tags = new Set();
 
 	if (new URLSearchParams(window.location.search).get('action') !== 'problem.view') {
 		return;
@@ -211,23 +215,22 @@
 	/* ---------------------------------------------------------------------------------------------------------- */
 
 	function build() {
-		const refresh = el('button', 'btn-icon bp-refresh', '\u21bb');
-		const subtitle = el('span', 'bp-subtitle');
 		const body = el('div', 'bp-body');
 		const tip = el('div', 'bp-tip');
 		// The tooltip is outside of the size container, which would be the reference of its fixed position.
-		const view = el('div', 'bp-view', el('div', 'bp-container', el('div', 'bp-head', subtitle, refresh), body), tip);
+		const view = el('div', 'bp-view', el('div', 'bp-container', body), tip);
 
-		refresh.type = 'button';
-		refresh.title = 'Refresh';
-		refresh.setAttribute('aria-label', 'Refresh');
-		refresh.addEventListener('click', load);
-		subtitle.setAttribute('role', 'status');
 		tip.hidden = true;
-
 		document.getElementById(FILTER_ID).after(view);
 
-		return {view, subtitle, body, tip};
+		// The timeline is drawn for the width of the view.
+		new ResizeObserver(() => {
+			if (active && last_data && Math.abs(body.clientWidth - last_width) > 20) {
+				render(last_data);
+			}
+		}).observe(body);
+
+		return {view, body, tip};
 	}
 
 	// Shows the statistics instead of the list, or the list again. The native list is only hidden (CSS).
@@ -392,7 +395,7 @@
 
 	function message(text, class_name = '') {
 		hideTip();
-		dom.subtitle.textContent = '';
+		last_data = null;
 		dom.body.replaceChildren(el('div', 'bp-message ' + class_name, text));
 	}
 
@@ -405,41 +408,33 @@
 
 		severity_names = data.severity_names;
 
-		const total = data.events.new;
-
-		if (!total) {
+		if (!data.events.new) {
 			message('No problems in this period with the current filter.');
-			dom.subtitle.textContent = data.period.label;
 
 			return;
 		}
 
 		hideTip();
-		dom.subtitle.textContent = [plural(total, 'problem'), plural(data.hosts, 'host'), data.period.label]
-			.join(' \u00b7 ');
+		last_data = data;
+		last_width = dom.body.clientWidth;
 
 		const grid = el('div', 'bp-grid',
-			panel('Events', 'bp-w3', eventsTable(data)),
-			panel('Severities', 'bp-w3', severitiesTable(data)),
-			panel('Durations', 'bp-w4', ...durationsChart(data.durations)),
-			panel('Hosts', 'bp-w2', hostsTile(data.hosts)),
-			panel('Problems timeline', 'bp-w8', timelineChart(data.timeline), severityLegend(data.severities)),
-			panel('Time distribution', 'bp-w4', timeDistribution(data.time_distribution)),
+			panel('Statistics', 'bp-w3', statisticsTable(data), limitNote(data)),
+			panel('Severities', 'bp-w4', severitiesChart(data)),
+			panel('Durations', 'bp-w5', ...durationsChart(data.durations)),
+			panel('Problems timeline', 'bp-w12', timelineChart(data.timeline), severityLegend(data.severities)),
 			panel('Top host groups', 'bp-w6', ...hostGroupsChart(data.host_groups, data.severities)),
 			panel('Component tag distribution', 'bp-w6', ...componentChart(data.component, data.component_tag)),
 			panel('Top triggers', 'bp-w7', triggersTable(data.triggers)),
-			panel('Top event tags', 'bp-w5', tagsList(data.tags))
+			panel('Top hosts', 'bp-w5', hostsTable(data.top_hosts)),
+			panel('Top event tags', 'bp-w7', tagsList(data.tags)),
+			panel('Actions', 'bp-w5', actionsTable(data.actions))
 		);
-
-		const warning = data.truncated
-			? el('div', 'bp-warning', 'Search limit reached: only the newest ' + data.limit + ' problems are counted. '
-				+ 'Narrow the filter or the period for complete figures.')
-			: null;
 
 		// Same scroll position in the lists after a refresh.
 		const scrolls = [...dom.body.querySelectorAll('.bp-scroll')].map((node) => node.scrollTop);
 
-		dom.body.replaceChildren(...[warning, grid].filter(Boolean));
+		dom.body.replaceChildren(grid);
 		dom.body.querySelectorAll('.bp-scroll').forEach((node, i) => node.scrollTop = scrolls[i] || 0);
 	}
 
@@ -463,14 +458,16 @@
 	/* Panels: counters                                                                                           */
 	/* ---------------------------------------------------------------------------------------------------------- */
 
-	function eventsTable(data) {
+	function statisticsTable(data) {
 		const events = data.events;
 		const rows = [
 			['New problems', events.new, 'bp-strong'],
 			['Resolved', events.resolved, 'bp-strong'],
-			['of which closed manually', events.closed, 'bp-sub'],
 			['Unresolved', events.unresolved, 'bp-strong'],
-			['Acknowledged', events.acknowledged, '', events.acknowledged ? ackAction() : null],
+			['Acknowledged', data.show_acknowledged ? events.acknowledged : null, '',
+				events.acknowledged ? ackAction() : null
+			],
+			['Closed', events.closed, ''],
 			['Suppressed', data.show_suppressed ? events.suppressed : null, ''],
 			['Symptoms', data.show_symptoms ? events.symptoms : null, '']
 		];
@@ -491,8 +488,52 @@
 		})));
 	}
 
-	function severitiesTable(data) {
-		const head = el('tr', '', el('th'), el('th', 'bp-num', 'New problems'), el('th', 'bp-num', 'Unresolved'));
+	function limitNote(data) {
+		return data.truncated
+			? interactive(el('div', 'bp-note bp-limit', '\u26a0 Search limit: newest ' + data.limit + ' problems only'),
+				['Search limit reached', 'Only the newest ' + data.limit + ' problems are counted.',
+					'Narrow the filter or the period for complete figures.'
+				]
+			)
+			: null;
+	}
+
+	function severitiesChart(data) {
+		const total = data.events.new;
+		const size = 160;
+		const center = size / 2;
+		const chart = svg('svg', {viewBox: '0 0 ' + size + ' ' + size, class: 'bp-chart bp-donut', role: 'group'});
+		const tip = (severity) => [severity_names[severity],
+			plural(data.severities[severity].new, 'new problem') + ' (' + percent(data.severities[severity].new, total) + ')',
+			data.severities[severity].unresolved + ' unresolved'
+		];
+		let angle = 0;
+
+		for (const severity of SEVERITIES_DESC) {
+			const count = data.severities[severity].new;
+
+			if (count) {
+				const next = angle + 2 * Math.PI * count / total;
+				// A full circle cannot be drawn with one arc.
+				const path = svg('path', {
+					d: sector(center, center, 48, 76, angle, Math.min(next, angle + 2 * Math.PI - 0.001)),
+					fill: severity_colors[severity],
+					class: 'bp-sector'
+				});
+
+				chart.append(interactive(svg('g', {}, path), tip(severity), severityAction(severity)));
+				angle = next;
+			}
+		}
+
+		chart.append(
+			svg('text', {x: center, y: center + 4, class: 'bp-donut-value', 'text-anchor': 'middle'}, String(total)),
+			svg('text', {x: center, y: center + 20, class: 'bp-tick', 'text-anchor': 'middle'},
+				total === 1 ? 'problem' : 'problems'
+			)
+		);
+
+		const head = el('tr', '', el('th'), el('th', 'bp-num', 'New'), el('th', 'bp-num', 'Unresolved'));
 		const rows = SEVERITIES_DESC.map((severity) => {
 			const {new: count, unresolved} = data.severities[severity];
 			const row = el('tr', count ? '' : 'bp-dim',
@@ -501,22 +542,11 @@
 				el('td', 'bp-num', String(unresolved))
 			);
 
-			if (count) {
-				interactive(row, [severity_names[severity], plural(count, 'new problem'), unresolved + ' unresolved'],
-					severityAction(severity)
-				);
-			}
-
-			return row;
+			return count ? interactive(row, tip(severity), severityAction(severity)) : row;
 		});
 
-		return el('table', 'bp-table', el('thead', '', head), el('tbody', '', ...rows));
-	}
-
-	function hostsTile(hosts) {
-		return el('div', 'bp-tile',
-			el('div', 'bp-tile-value', String(hosts)),
-			el('div', 'bp-tile-label', (hosts === 1 ? 'host' : 'hosts') + ' affected by new problems')
+		return el('div', 'bp-split', chart,
+			el('table', 'bp-table', el('thead', '', head), el('tbody', '', ...rows))
 		);
 	}
 
@@ -563,7 +593,8 @@
 
 	function timelineChart(timeline) {
 		const items = timeline.items;
-		const width = 1000;
+		// The panel has 30px of padding and border.
+		const width = Math.max(500, dom.body.clientWidth - 30);
 		const height = 260;
 		const left = 44;
 		const bottom = 40;
@@ -637,16 +668,6 @@
 			.filter((severity) => severities[severity].new)
 			.map((severity) => el('span', '', swatch(severity_colors[severity]), severity_names[severity]))
 		);
-	}
-
-	function timeDistribution(distribution) {
-		const max = Math.max(1, ...distribution.items.map((item) => item.count));
-
-		return el('div', 'bp-bars bp-scroll', ...distribution.items.map((item) => interactive(
-			barRow(item.label, item.count, max, 'var(--bp-accent)'),
-			[item.label, plural(item.count, 'problem')],
-			item.count ? periodAction(item) : null
-		)));
 	}
 
 	function barRow(label, count, max, color) {
@@ -848,25 +869,98 @@
 		return el('table', 'bp-table', el('thead', '', head), el('tbody', '', ...rows));
 	}
 
+	// The name opens the native host menu, the number filters the list.
+	function hostsTable(hosts) {
+		const max = Math.max(1, ...hosts.map((host) => host.count));
+		const head = el('tr', '', el('th', '', 'Host'), el('th', 'bp-num', 'Problems'), el('th', 'bp-bar-cell'));
+		const rows = hosts.map((host) => {
+			const link = el('a', 'link-action', host.name);
+			const bar = el('span', 'bp-bar');
+			const count = el('td', 'bp-num', String(host.count));
+
+			link.href = 'javascript:void(0)';
+			link.setAttribute('data-menu-popup', JSON.stringify(host.menu));
+			link.setAttribute('aria-expanded', 'false');
+			link.setAttribute('aria-haspopup', 'true');
+
+			bar.style.width = host.count / max * 100 + '%';
+			bar.style.background = 'var(--bp-accent)';
+
+			return el('tr', '', el('td', 'bp-wrap', link),
+				interactive(count, [host.name, plural(host.count, 'problem')],
+					multiselectAction('hostids_', {id: host.hostid, name: host.name})
+				),
+				el('td', 'bp-bar-cell', bar)
+			);
+		});
+
+		return el('table', 'bp-table', el('thead', '', head), el('tbody', '', ...rows));
+	}
+
+	function actionsTable(actions) {
+		if (!actions.length) {
+			return empty('No actions for these problems');
+		}
+
+		const columns = [['sent', 'Ok/Sent', 'green'], ['failed', 'Failed', 'red'], ['in_progress', 'In progress', 'orange']];
+		const head = el('tr', '', el('th'), ...columns.map(([, label, color]) => el('th', 'bp-num ' + color, label)));
+		const rows = actions.map((action) => el('tr', '', el('td', 'bp-wrap', action.name),
+			...columns.map(([key, , color]) => el('td', 'bp-num ' + (action[key] ? color : 'bp-dim'), String(action[key])))
+		));
+
+		return el('div', 'bp-scroll',
+			el('table', 'bp-table bp-actions', el('thead', '', head), el('tbody', '', ...rows))
+		);
+	}
+
+	// Accordion: a click on the tag name shows / hides its values.
 	function tagsList(tags) {
 		if (!tags.length) {
 			return empty('No tags');
 		}
 
 		const max = Math.max(...tags.map((tag) => Math.max(...tag.values.map((item) => item.count))));
-		const list = el('div', 'bp-bars bp-tags bp-scroll');
+		const list = el('div', 'bp-bars bp-tags bp-scroll',
+			el('div', 'bp-row bp-tags-head', el('span', 'bp-row-label', 'Tag'), el('span', 'bp-row-count', 'Problems'))
+		);
 
 		for (const tag of tags) {
-			list.append(interactive(
-				el('div', 'bp-row bp-tag', el('span', 'bp-row-label', tag.tag), el('span', 'bp-row-count', String(tag.count))),
-				[tag.tag, plural(tag.count, 'problem'), plural(tag.total, 'value')],
-				tagAction(tag.tag, null)
-			));
+			const values = el('div', 'bp-tag-values');
+			const header = el('div', 'bp-row bp-tag bp-link', el('span', 'bp-arrow'),
+				el('span', 'bp-row-label', tag.tag, el('span', 'bp-tag-total', plural(tag.total, 'value'))),
+				el('span', 'bp-row-count', String(tag.count))
+			);
+
+			const update = () => {
+				const open = open_tags.has(tag.tag);
+
+				values.hidden = !open;
+				header.classList.toggle('bp-open', open);
+				header.setAttribute('aria-expanded', String(open));
+			};
+
+			const toggleTag = () => {
+				if (!open_tags.delete(tag.tag)) {
+					open_tags.add(tag.tag);
+				}
+
+				update();
+			};
+
+			header.setAttribute('role', 'button');
+			header.setAttribute('tabindex', '0');
+			header.addEventListener('click', toggleTag);
+			header.addEventListener('keydown', (e) => {
+				if (e.key === 'Enter' || e.key === ' ') {
+					e.preventDefault();
+					toggleTag();
+				}
+			});
 
 			for (const item of tag.values) {
 				const name = item.value === '' ? '(empty)' : item.value;
 
-				list.append(interactive(
+				values.append(interactive(
 					barRow(name, item.count, max, severity_colors[item.severity]),
 					[tag.tag + ': ' + name, plural(item.count, 'problem'),
 						'Highest severity: ' + severity_names[item.severity]
@@ -876,8 +970,11 @@
 			}
 
 			if (tag.total > tag.values.length) {
-				list.append(el('div', 'bp-note', '+ ' + plural(tag.total - tag.values.length, 'more value')));
+				values.append(el('div', 'bp-note', '+ ' + plural(tag.total - tag.values.length, 'more value')));
 			}
+
+			update();
+			list.append(header, values);
 		}
 
 		return list;
@@ -981,7 +1078,7 @@
 		});
 	}
 
-	// Adds a tag condition. value null = the tag exists.
+	// Adds the condition "tag equals value".
 	function tagAction(tag, value) {
 		return filterAction(
 			(form) => {
@@ -1010,8 +1107,8 @@
 				}
 
 				row.tag.value = tag;
-				row.operator.value = value === null ? TAG_EXISTS : TAG_EQUAL;
-				row.value.value = value === null ? '' : value;
+				row.operator.value = TAG_EQUAL;
+				row.value.value = value;
 			}
 		);
 	}

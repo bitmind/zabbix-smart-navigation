@@ -230,6 +230,11 @@ disabled pages build nothing and only call the endpoint with `config_only=1`; if
   closed by a user).
 - *Show: History* only: its list contains the events **started** in the period, so "new" is the whole list. Recent
   problems and Problems have no period (`supported: false`): definitions to agree with the maintainer.
+- *Actions*: alert.get on the problem and recovery events (like the native *Actions* column). A command alert has no
+  script id: its message is `<host>:<command>` (`<host>:<script name>` for webhooks, `escalator.c`), matched with
+  script.get; otherwise *Remote command*.
+- *Top hosts*: `a.link-action[data-menu-popup]` with `CMenuPopupHelper::getHost()` (native delegated handler).
+- The timeline is drawn for the width of the view and redrawn when it changes (ResizeObserver).
 - Buckets in the user time zone; days, weeks, months by calendar (daylight saving); the period is cut at "now".
 - Click = native filter of the active tab + Apply (`filterAction(check, set)`: no action when the native filter cannot
   narrow the list to that value); time = `$.publish('timeselector.rangechange')`.

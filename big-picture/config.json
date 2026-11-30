@@ -5,6 +5,7 @@
 	// Number of entries of the lists.
 	"top_host_groups": 14,
 	"top_triggers": 10,
+	"top_hosts": 10,
 	"top_tags": 8,
 	"top_tag_values": 5
 }

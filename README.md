@@ -98,17 +98,18 @@ The same release works on [Zabbix 7.0](#zabbix-70) and 8.0.
   now only with *Show: History*.
 - The filter and the time selector stay in view: the statistics are updated when the filter is applied, the filter tab
   or the time changes, and with the refresh interval of the user (at least one minute).
-- Events, severities, durations, hosts, problems timeline, time distribution (by hour, day or month, depending on the
-  period), top host groups, component tag distribution, top triggers, top event tags.
-- Click a severity, host group, trigger, tag, time interval or *Acknowledged*: the value is set in the
+- Statistics, severities, durations, problems timeline, top host groups, component tag distribution, top triggers, top
+  hosts (click the name for the host menu, the number to filter), top event tags (click a tag to show its values),
+  actions (messages by media type and scripts, problem and recovery).
+- Click a severity, host group, trigger, host, tag value, time interval or *Acknowledged*: the value is set in the
   filter. A value is not clickable when the native filter cannot narrow the list to it: e.g. a tag already in the
   filter, tags combined with *Or*, the time with a custom time period in the saved filter, durations.
-- At most *Limit for search and filter results* problems (the newest ones): beyond it, a warning is shown.
-- *New problems* = all the problems of the list; *Unresolved* = still open now (so is their duration); *closed manually*
-  = resolved by a user. *Suppressed* / *Symptoms*: "not selected" when the filter does not include them.
+- At most *Limit for search and filter results* problems (the newest ones): beyond it, a note is shown in *Statistics*.
+- *New problems* = all the problems of the list; *Unresolved* = still open now (so is their duration); *Closed*
+  = resolved by a user. *Acknowledged* / *Suppressed* / *Symptoms*: "not selected" when the filter does not include them.
 - A problem counts in every group of its hosts; subgroups are not added to the parent group (a click on a group uses
   the native filter, which includes them).
-- `big-picture/config.json`: `component_tag` (default `component`), `top_host_groups`, `top_triggers`, `top_tags`,
+- `big-picture/config.json`: `component_tag` (default `component`), `top_host_groups`, `top_triggers`, `top_hosts`, `top_tags`,
   `top_tag_values`.
 
 ## What's new

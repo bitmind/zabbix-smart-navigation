@@ -5,6 +5,7 @@ namespace Modules\BigPicture\Actions;
 use API;
 use CController;
 use CControllerResponseData;
+use CMenuPopupHelper;
 use CParser;
 use CRangeTimeParser;
 use CRoleHelper;
@@ -32,6 +33,7 @@ class BigPictureData extends CController {
 		'component_tag' => 'component',
 		'top_host_groups' => 14,
 		'top_triggers' => 10,
+		'top_hosts' => 10,
 		'top_tags' => 8,
 		'top_tag_values' => 5
 	];
@@ -103,24 +105,21 @@ class BigPictureData extends CController {
 			'refresh' => (int) CWebUser::getRefresh(),
 			'truncated' => $truncated,
 			'limit' => $limit,
-			'period' => [
-				'label' => zbx_date2str(DATE_TIME_FORMAT, $filter['from'])." \u{2013} "
-					.zbx_date2str(DATE_TIME_FORMAT, $filter['to'])
-			],
 			'severity_names' => array_map([CSeverityHelper::class, 'getName'], range(0, TRIGGER_SEVERITY_COUNT - 1)),
 			'events' => Statistics::events($problems),
+			'show_acknowledged' => $filter['acknowledgement_status'] != ZBX_ACK_STATUS_UNACK,
 			'show_suppressed' => (bool) $filter['show_suppressed'],
 			'show_symptoms' => (bool) $filter['show_symptoms'],
 			'severities' => Statistics::severities($problems),
-			'hosts' => Statistics::hosts($problems),
+			'top_hosts' => self::addHosts(Statistics::topHosts($problems, $config['top_hosts']), $hosts),
 			'durations' => Statistics::durations($problems, $now),
-			'time_distribution' => self::addTimes(Statistics::timeDistribution($problems, $filter['from'], $till)),
 			'timeline' => self::addTimes(Statistics::timeline($problems, $filter['from'], $till)),
 			'host_groups' => Statistics::hostGroups($problems, array_column($hosts, 'groups', 'hostid'),
 				$config['top_host_groups']
 			),
 			'component_tag' => $config['component_tag'],
 			'component' => $component,
+			'actions' => Statistics::actions(self::getAlerts($problems)),
 			'triggers' => self::addTriggers(Statistics::triggers($problems, $config['top_triggers'])),
 			'tags' => Statistics::tags($problems, $config['top_tags'], $config['top_tag_values'])
 		];
@@ -172,6 +171,7 @@ class BigPictureData extends CController {
 
 			$problems[] = [
 				'eventid' => (string) $eventid,
+				'r_eventid' => (string) $event['r_eventid'],
 				'triggerid' => (string) $problem['objectid'],
 				'clock' => (int) $problem['clock'],
 				'severity' => (int) $problem['severity'],
@@ -212,7 +212,7 @@ class BigPictureData extends CController {
 	}
 
 	/**
-	 * @return array  [['hostid' => ..., 'groups' => [groupid => name]], ...]
+	 * @return array  [['hostid' => ..., 'name' => ..., 'groups' => [groupid => name]], ...]
 	 */
 	private static function getHosts(array $problems): array {
 		$hostids = [];
@@ -223,7 +223,7 @@ class BigPictureData extends CController {
 
 		$hosts = $hostids
 			? self::checked(API::Host()->get([
-				'output' => ['hostid'],
+				'output' => ['hostid', 'name'],
 				'selectHostGroups' => ['groupid', 'name'],
 				'hostids' => array_keys($hostids)
 			]))
@@ -231,8 +231,123 @@ class BigPictureData extends CController {
 
 		return array_map(static fn(array $host): array => [
 			'hostid' => $host['hostid'],
+			'name' => $host['name'],
 			'groups' => array_column($host['hostgroups'], 'name', 'groupid')
 		], $hosts);
+	}
+
+	// Name and native context menu of the hosts.
+	private static function addHosts(array $items, array $hosts): array {
+		$names = array_column($hosts, 'name', 'hostid');
+		$result = [];
+
+		foreach ($items as $item) {
+			if (array_key_exists($item['hostid'], $names)) {
+				$result[] = $item + [
+					'name' => $names[$item['hostid']],
+					'menu' => CMenuPopupHelper::getHost($item['hostid'])
+				];
+			}
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Messages and commands of the problems and of their recovery (as in the "Actions" column of the list).
+	 *
+	 * @return array  [['name' => media type or script, 'status' => ALERT_STATUS_*], ...]
+	 */
+	private static function getAlerts(array $problems): array {
+		$eventids = array_merge(array_column($problems, 'eventid'),
+			array_filter(array_column($problems, 'r_eventid'))
+		);
+		$alerts = [];
+
+		foreach (array_chunk(array_values(array_unique($eventids)), self::EVENTS_PER_REQUEST) as $chunk) {
+			$alerts += self::checked(API::Alert()->get([
+				'output' => ['alertid', 'alerttype', 'mediatypeid', 'status'],
+				'eventids' => $chunk,
+				'preservekeys' => true
+			]));
+		}
+
+		$media_types = [];
+		$commands = [];
+
+		foreach ($alerts as $alertid => $alert) {
+			if ($alert['alerttype'] == ALERT_TYPE_COMMAND) {
+				$commands[$alertid] = true;
+			}
+			elseif ($alert['mediatypeid'] != 0) {
+				$media_types[$alert['mediatypeid']] = true;
+			}
+		}
+
+		if ($media_types) {
+			$media_types = array_column(self::checked(API::MediaType()->get([
+				'output' => ['mediatypeid', 'name'],
+				'mediatypeids' => array_keys($media_types)
+			])), 'name', 'mediatypeid');
+		}
+
+		$scripts = self::getScriptNames(array_keys($commands));
+		$result = [];
+
+		foreach ($alerts as $alertid => $alert) {
+			if ($alert['alerttype'] == ALERT_TYPE_COMMAND) {
+				$name = $scripts[$alertid] ?? _('Remote command');
+			}
+			else {
+				// Failed messages of users without a media have no media type.
+				$name = $alert['mediatypeid'] != 0
+					? $media_types[$alert['mediatypeid']] ?? _('Message')
+					: _('No media');
+			}
+
+			$result[] = ['name' => $name, 'status' => (int) $alert['status']];
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Names of the scripts run by command alerts. An alert has no script id: its message is "<host>:<command>", or
+	 * "<host>:<script name>" for webhooks.
+	 *
+	 * @return array  alertid => name (missing: script changed, deleted or not readable)
+	 */
+	private static function getScriptNames(array $alertids): array {
+		if (!$alertids) {
+			return [];
+		}
+
+		$scripts = API::Script()->get(['output' => ['scriptid', 'name', 'type', 'command']]);
+		$names = [];
+
+		foreach (is_array($scripts) ? $scripts : [] as $script) {
+			$key = $script['type'] == ZBX_SCRIPT_TYPE_WEBHOOK ? $script['name'] : $script['command'];
+			$names[self::commandKey($key)] ??= $script['name'];
+		}
+
+		$result = [];
+
+		foreach (array_chunk($alertids, self::EVENTS_PER_REQUEST) as $chunk) {
+			foreach (self::checked(API::Alert()->get(['output' => ['alertid', 'message'], 'alertids' => $chunk])) as $alert) {
+				// Host names cannot contain a colon.
+				$key = self::commandKey(substr(strstr($alert['message'], ':') ?: ':'.$alert['message'], 1));
+
+				if (array_key_exists($key, $names)) {
+					$result[$alert['alertid']] = $names[$key];
+				}
+			}
+		}
+
+		return $result;
+	}
+
+	private static function commandKey(string $command): string {
+		return trim(str_replace("\r\n", "\n", $command));
 	}
 
 	private static function addTriggers(array $items): array {
@@ -269,12 +384,7 @@ class BigPictureData extends CController {
 	private static function addTimes(array $data): array {
 		$formats = ['day' => [DATE_FORMAT, 'm-d'], 'week' => [DATE_FORMAT, 'm-d'], 'month' => ['M Y', 'M Y']];
 
-		if ($data['step'] === 'hour') {
-			$format = ['Y-m-d H:00', 'H:00'];
-		}
-		else {
-			$format = $formats[$data['step']] ?? [DATE_TIME_FORMAT, 'H:i'];
-		}
+		$format = $formats[$data['step']] ?? [DATE_TIME_FORMAT, 'H:i'];
 
 		$day = null;
 
