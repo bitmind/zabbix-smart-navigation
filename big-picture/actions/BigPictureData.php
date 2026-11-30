@@ -405,10 +405,10 @@ class BigPictureData extends CController {
 
 			$item['label_to'] = zbx_date2str($format[0], $end);
 
-			// The end without the date, when it is the one of the start.
+			// Dates and time of the end on their own: the same date is not repeated.
 			if (is_int($data['step'])) {
-				$item['date'] = date('Y-m-d', $item['from']);
-				$item['date_to'] = date('Y-m-d', $end);
+				$item['date'] = zbx_date2str(DATE_FORMAT, $item['from']);
+				$item['date_to'] = zbx_date2str(DATE_FORMAT, $end);
 				$item['time_to'] = zbx_date2str(TIME_FORMAT, $end);
 			}
 

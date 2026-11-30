@@ -1142,7 +1142,7 @@
 		const total = sum(item.severities);
 
 		dom.pop.replaceChildren(el('div', 'bp-pop-head',
-			el('b', '', interval(item, item)), el('span', '', [problems(total), ...(total ? unresolvedTip(item) : [])].join(', ')),
+			el('span', '', ...boldDates(item)), el('span', '', [problems(total), ...(total ? unresolvedTip(item) : [])].join(', ')),
 			...SEVERITIES_DESC.filter((severity) => item.severities[severity]).map((severity) => el('span', '',
 				swatch(severity_colors[severity]), severity_names[severity] + ': ' + item.severities[severity]
 			))
@@ -1230,6 +1230,18 @@
 
 		dom.pop.style.left = Math.max(view.left, Math.min(area.left + area.width / 2 - width / 2, right - width)) + 'px';
 		dom.pop.style.top = (is_below ? area.bottom : area.top - height) + 'px';
+	}
+
+	// Interval of a bar, with the dates in bold.
+	function boldDates(item) {
+		return interval(item, item).split(' \u2013 ').flatMap((text, i) => {
+			const date = i ? item.date_to : item.date;
+			const parts = !item.date
+				? [el('b', '', text)]
+				: (text.startsWith(date) ? [el('b', '', date), text.slice(date.length)] : [text]);
+
+			return i ? [' \u2013 ', ...parts] : parts;
+		});
 	}
 
 	// Days: only one label when the interval starts and ends on the same day. Hours: only one date.
