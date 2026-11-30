@@ -1,5 +1,6 @@
 /*
- * improved_readability: icons in the list headers, last values in bold, no empty tag row in the filter.
+ * improved_readability: icons in the list headers, main columns tinted, last values in a monospaced font, no empty tag row
+ * in the filter.
  */
 (function () {
 	'use strict';
@@ -10,13 +11,14 @@
 	const ICON_HOST = ['zi-server', 'zi-inventory'];
 	const ICON_ITEM = ['zi-reports'];
 
-	// Page: list of the page, icons of the headers, columns in bold (native labels). A header can be renamed by
-	// improved_field_names.
+	// Page: list of the page, icons of the headers, tinted columns, monospaced columns (native labels). A header can
+	// be renamed by improved_field_names.
 	const PAGES = {
 		'latest.view': {
 			list: '#datatable-latest, form[name="items"] .list-table',
-			icons: {'Host': ICON_HOST, 'Name': ICON_ITEM, 'Item name': ICON_ITEM},
-			bold: ['Last value']
+			icons: {'Host': ICON_HOST, 'Name': ICON_ITEM, 'Item': ICON_ITEM},
+			tint: ['Name', 'Item', 'Last value'],
+			mono: ['Last value']
 		}
 	};
 
@@ -31,6 +33,7 @@
 
 	const style = document.createElement('style');
 	let style_text = '';
+	let hover_color = null;
 
 	document.head.append(style);
 	document.addEventListener('click', onClick, true);
@@ -51,7 +54,7 @@
 		const headers = up.headers(page.list);
 
 		headers.forEach(({label}) => addIcon(label));
-		setBold(headers);
+		setColumns(headers);
 		updateTags();
 	});
 
@@ -75,21 +78,49 @@
 		}
 	}
 
-	// By position of the header: nothing to do when the rows are drawn again.
-	function setBold(headers) {
-		const positions = headers
-			.filter(({label}) => page.bold.some((text) => up.ownText(label) === up.text(text)))
-			.map(({cell}) => [...cell.parentNode.children].indexOf(cell) + 1);
+	// Rules by position of the header: nothing to do when the rows are drawn again.
+	function setColumns(headers) {
 		const lists = page.list.split(',').map((list) => list.trim());
-		const text = positions.flatMap((position) => lists.flatMap((list) => [
-			list + ' .datatable-body > .datatable-row > .datatable-cell:nth-child(' + position + ')',
-			list + ' > tbody > tr > td:nth-child(' + position + ')'
-		])).join(',\n');
+		const cells = (labels, rows) => headers
+			.filter(({label}) => labels.some((text) => up.ownText(label) === up.text(text)))
+			.map(({cell}) => [...cell.parentNode.children].indexOf(cell) + 1)
+			.flatMap((position) => lists.flatMap((list) => [
+				list + ' .datatable-body > .datatable-row' + rows + ' > .datatable-cell:nth-child(' + position + ')',
+				list + ' > tbody > tr' + rows + ' > td:nth-child(' + position + ')'
+			])).join(',\n');
+		const tint = cells(page.tint, ':not(.row-selected):not(:hover)');
+		const mono = cells(page.mono, '');
+		const text = (tint ? tint + ' {\n\tbackground-color: ' + hoverColor() + ';\n}\n' : '')
+			+ (mono ? mono + ' {\n\tfont-family: var(--font-stack-mono, ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", '
+				+ 'monospace);\n}\n' : '');
 
 		if (text !== style_text) {
 			style_text = text;
-			style.textContent = text ? text + ' {\n\tfont-weight: bold;\n}' : '';
+			style.textContent = text;
 		}
+	}
+
+	// Color of the sortable headers under the mouse, from the theme.
+	function hoverColor() {
+		if (hover_color === null) {
+			hover_color = 'transparent';
+
+			for (const sheet of document.styleSheets) {
+				try {
+					for (const rule of sheet.cssRules) {
+						if (rule.selectorText && rule.selectorText.includes('.list-table thead th a:hover')
+								&& rule.style.backgroundColor) {
+							hover_color = rule.style.backgroundColor;
+						}
+					}
+				}
+				catch (e) {
+					// Style sheet of another site.
+				}
+			}
+		}
+
+		return hover_color;
 	}
 
 	function tagTables() {

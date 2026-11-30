@@ -135,8 +135,9 @@ Independent tweaks of the frontend. Each one has an id, which is also its option
 
 For now on *Monitoring › Latest data* only.
 
-1. `improved_field_names`: *Name* becomes *Item name* in the filter and in the list header.
-2. `improved_readability`: an icon before *Host* and *Item name* in the list header; *Last value* in bold; in the filter, when
+1. `improved_field_names`: *Name* becomes *Item name* in the filter and *Item* in the list header.
+2. `improved_readability`: an icon before *Host* and *Item* in the list header; *Item* and *Last value* with a light
+   background (the one of the headers under the mouse); *Last value* in a monospaced font; in the filter, when
    there are no tags, only *Add* is shown.
 3. `menu_icons`: in the host and item context menus, an icon before *View*, *Configuration*, *Links*, *Scripts*
    and *Actions*.

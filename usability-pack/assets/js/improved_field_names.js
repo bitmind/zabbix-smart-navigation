@@ -1,5 +1,5 @@
 /*
- * improved_field_names: labels that say what they are ("Name" of Latest data is the name of the item).
+ * improved_field_names: labels that say what they are ("Name" of Latest data is the item).
  */
 (function () {
 	'use strict';
@@ -11,7 +11,7 @@
 		'latest.view': {
 			list: '#datatable-latest, form[name="items"] .list-table',
 			filter: {'label[for="name"]': ['Name', 'Item name']},
-			headers: {'Name': 'Item name'}
+			headers: {'Name': 'Item'}
 		}
 	};
 

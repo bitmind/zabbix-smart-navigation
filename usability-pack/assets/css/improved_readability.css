@@ -1,17 +1,19 @@
-/* Headers: icon before the label. */
+/* Headers: icon before the label, centered on the text. */
 .up-header-icon {
 	display: inline-block;
+	position: relative;
+	top: -1px;
 	height: 15px;
 	margin-right: 5px;
 	line-height: 15px;
-	vertical-align: -3px;
+	vertical-align: middle;
 	text-decoration: none;
 }
 
 .up-header-icon::before {
+	display: block;
 	font-size: 15px;
 	line-height: 15px;
-	vertical-align: top;
 }
 
 /* Filter without tags: only Add. */

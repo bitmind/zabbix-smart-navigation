@@ -31,7 +31,7 @@ class Module extends CModule {
 	private const COMMON_JS = 'usability-pack.js';
 
 	// Native labels used by the tweaks (UsabilityPack.text()), translated by the catalog of the frontend if they are there.
-	private const STRINGS = ['Actions', 'Configuration', 'Host', 'Item name', 'Last value', 'Links', 'Name',
+	private const STRINGS = ['Actions', 'Configuration', 'Host', 'Item', 'Item name', 'Last value', 'Links', 'Name',
 		'Scripts', 'View'
 	];
 
