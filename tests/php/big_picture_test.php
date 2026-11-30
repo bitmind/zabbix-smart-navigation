@@ -39,7 +39,8 @@ namespace {
 		[['new' => 2, 'unresolved' => 0], ['new' => 1, 'unresolved' => 1]]
 	);
 	check('top hosts', Statistics::topHosts($problems, 2), [
-		['hostid' => '1', 'count' => 2, 'severity' => 4], ['hostid' => '2', 'count' => 1, 'severity' => 3]
+		['hostid' => '1', 'count' => 2, 'unresolved' => 1, 'severity' => 4],
+		['hostid' => '2', 'count' => 1, 'unresolved' => 0, 'severity' => 3]
 	]);
 	check('no hosts', Statistics::topHosts([], 2), []);
 
@@ -71,15 +72,16 @@ namespace {
 	check('host groups: severities', $groups['items'][0]['severities'], [0, 0, 0, 1, 1, 0]);
 	check('host without readable groups', Statistics::hostGroups($problems, [], 5), ['total' => 0, 'items' => []]);
 
-	check('triggers', Statistics::triggers($problems, 5), [['triggerid' => '11', 'count' => 2],
-		['triggerid' => '10', 'count' => 1]
+	check('triggers', Statistics::triggers($problems, 5), [['triggerid' => '11', 'count' => 2, 'unresolved' => 0],
+		['triggerid' => '10', 'count' => 1, 'unresolved' => 1]
 	]);
 
 	$tags = Statistics::tags($problems, 5, 1);
 	check('tags: distinct problems', array_column($tags, 'count', 'tag'), ['component' => 2, 1 => 1]);
+	check('tags: unresolved', array_column($tags, 'unresolved'), [1, 1]);
 	check('tags: numeric names are strings', [$tags[1]['tag'], $tags[1]['values'][0]['value']], ['1', '2']);
 	check('tags: values limited, highest severity', [$tags[0]['total'], $tags[0]['values']],
-		[2, [['value' => 'cpu', 'count' => 2, 'severity' => 4]]]
+		[2, [['value' => 'cpu', 'count' => 2, 'unresolved' => 1, 'severity' => 4]]]
 	);
 	check('values of one tag', array_column(Statistics::tagValues($problems, 'component'), 'count', 'value'),
 		['cpu' => 2, 'memory' => 1]

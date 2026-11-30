@@ -352,7 +352,7 @@ tr.bp-link:focus-visible,
 }
 
 .bp-triggers th.bp-num {
-	width: 60px;
+	width: 76px;
 }
 
 /* Durations. */
@@ -499,6 +499,10 @@ tr.bp-link:focus-visible,
 	min-width: 36px;
 	text-align: right;
 	font-variant-numeric: tabular-nums;
+}
+
+.bp-tags .bp-row-count {
+	flex: 0 0 70px;
 }
 
 .bp-tags .bp-tags-head {

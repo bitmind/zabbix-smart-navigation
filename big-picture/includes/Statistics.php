@@ -58,15 +58,16 @@ class Statistics {
 	}
 
 	/**
-	 * @return array  [['hostid', 'count', 'severity' => highest one], ...], most problems first.
+	 * @return array  [['hostid', 'count', 'unresolved', 'severity' => highest one], ...], most problems first.
 	 */
 	public static function topHosts(array $problems, int $limit): array {
 		$hosts = [];
 
 		foreach ($problems as $problem) {
 			foreach ($problem['hostids'] as $hostid) {
-				$hosts[$hostid] ??= ['hostid' => (string) $hostid, 'count' => 0, 'severity' => 0];
+				$hosts[$hostid] ??= ['hostid' => (string) $hostid, 'count' => 0, 'unresolved' => 0, 'severity' => 0];
 				$hosts[$hostid]['count']++;
+				$hosts[$hostid]['unresolved'] += (int) ($problem['r_clock'] == 0);
 				$hosts[$hostid]['severity'] = max($hosts[$hostid]['severity'], $problem['severity']);
 			}
 		}
@@ -148,15 +149,16 @@ class Statistics {
 	}
 
 	/**
-	 * @return array  [['triggerid', 'count'], ...], most frequent first.
+	 * @return array  [['triggerid', 'count', 'unresolved'], ...], most frequent first.
 	 */
 	public static function triggers(array $problems, int $limit): array {
 		$triggers = [];
 
 		foreach ($problems as $problem) {
 			$triggerid = $problem['triggerid'];
-			$triggers[$triggerid] ??= ['triggerid' => (string) $triggerid, 'count' => 0];
+			$triggers[$triggerid] ??= ['triggerid' => (string) $triggerid, 'count' => 0, 'unresolved' => 0];
 			$triggers[$triggerid]['count']++;
+			$triggers[$triggerid]['unresolved'] += (int) ($problem['r_clock'] == 0);
 		}
 
 		return self::top($triggers, 'triggerid', $limit);
@@ -165,8 +167,8 @@ class Statistics {
 	/**
 	 * Problems per tag and per tag value (distinct problems: a tag repeated with several values counts once).
 	 *
-	 * @return array  [['tag', 'count', 'total' => number of values, 'values' => [['value', 'count', 'severity'], ...]]]
-	 *                'severity' is the highest one of the problems with that value.
+	 * @return array  [['tag', 'count', 'unresolved', 'total' => number of values,
+	 *                'values' => [['value', 'count', 'unresolved', 'severity'], ...]]], 'severity' is the highest one of the problems with that value.
 	 */
 	public static function tags(array $problems, int $limit, int $value_limit): array {
 		$tags = [];
@@ -179,13 +181,17 @@ class Statistics {
 			}
 
 			foreach ($own as $name => $values) {
-				$tags[$name] ??= ['tag' => (string) $name, 'count' => 0, 'values' => []];
+				$tags[$name] ??= ['tag' => (string) $name, 'count' => 0, 'unresolved' => 0, 'values' => []];
 				$tags[$name]['count']++;
+				$tags[$name]['unresolved'] += (int) ($problem['r_clock'] == 0);
 
 				foreach (array_keys($values) as $value) {
-					$tags[$name]['values'][$value] ??= ['value' => (string) $value, 'count' => 0, 'severity' => 0];
+					$tags[$name]['values'][$value] ??= ['value' => (string) $value, 'count' => 0, 'unresolved' => 0,
+						'severity' => 0
+					];
 					$item = &$tags[$name]['values'][$value];
 					$item['count']++;
+					$item['unresolved'] += (int) ($problem['r_clock'] == 0);
 					$item['severity'] = max($item['severity'], $problem['severity']);
 					unset($item);
 				}
@@ -206,7 +212,7 @@ class Statistics {
 	/**
 	 * Values of one tag.
 	 *
-	 * @return array  [['value', 'count', 'severity'], ...]
+	 * @return array  [['value', 'count', 'unresolved', 'severity'], ...]
 	 */
 	public static function tagValues(array $problems, string $tag): array {
 		foreach ($problems as &$problem) {

@@ -176,6 +176,24 @@
 		return text.length > length ? '\u2026' + text.slice(1 - length).trimStart() : text;
 	}
 
+	// History: the problems are the ones started in the period.
+	function problems(count) {
+		return plural(count, last_data.history ? 'new problem' : 'problem');
+	}
+
+	// Last column of some tables and line of their tooltips, with History only.
+	function unresolvedHead() {
+		return last_data.history ? el('th', 'bp-num', 'Unresolved') : null;
+	}
+
+	function unresolvedCell(item) {
+		return last_data.history ? el('td', 'bp-num', String(item.unresolved)) : null;
+	}
+
+	function unresolvedTip(item) {
+		return last_data.history ? [item.unresolved + ' unresolved'] : [];
+	}
+
 	function percent(count, total) {
 		return total ? Math.round(count / total * 1000) / 10 + '%' : '0%';
 	}
@@ -814,21 +832,20 @@
 	function severitiesTable(data) {
 		const total = data.events.new;
 		const max = Math.max(1, ...data.severities.map((item) => item.new));
-		const head = el('tr', '', el('th'), el('th', 'bp-num', data.history ? 'New' : 'Problems'),
-			data.history ? el('th', 'bp-num', 'Unresolved') : null, el('th', 'bp-bar-cell')
+		const head = el('tr', '', el('th'), el('th', 'bp-num', 'Problems'), el('th', 'bp-bar-cell'),
+			unresolvedHead()
 		);
 		const rows = SEVERITIES_DESC.map((severity) => {
 			const {new: count, unresolved} = data.severities[severity];
 			const row = el('tr', count ? '' : 'bp-dim',
 				el('td', '', swatch(severity_colors[severity]), severity_names[severity]),
 				el('td', 'bp-num', String(count)),
-				data.history ? el('td', 'bp-num', String(unresolved)) : null,
-				barCell(count, max, severity)
+				barCell(count, max, severity), unresolvedCell({unresolved})
 			);
 
 			return count
 				? interactive(row, [severity_names[severity],
-					plural(count, data.history ? 'new problem' : 'problem') + ' (' + percent(count, total) + ')',
+					problems(count) + ' (' + percent(count, total) + ')',
 					...(data.history ? [unresolved + ' unresolved'] : [])
 				], severityAction(severity))
 				: row;
@@ -938,7 +955,7 @@
 				}
 			});
 
-			interactive(bar, [interval(item, item), plural(total, 'problem'), ...SEVERITIES_DESC
+			interactive(bar, [interval(item, item), problems(total), ...SEVERITIES_DESC
 				.filter((severity) => item.severities[severity])
 				.map((severity) => severity_names[severity] + ': ' + item.severities[severity])
 			], total ? periodAction(item, item) : null, false);
@@ -1011,7 +1028,7 @@
 				area.setAttribute('width', step * (last - first + 1));
 				chart.append(area);
 				showTip([interval(...range),
-					plural(sum(items.slice(first, last + 1).map((item) => sum(item.severities))), 'problem'),
+					problems(sum(items.slice(first, last + 1).map((item) => sum(item.severities)))),
 					'Esc to cancel'
 				], e.clientX, e.clientY);
 			}, (canceled) => {
@@ -1125,7 +1142,7 @@
 		const total = sum(item.severities);
 
 		dom.pop.replaceChildren(el('div', 'bp-pop-head',
-			el('b', '', interval(item, item)), el('span', '', plural(total, 'problem')),
+			el('b', '', interval(item, item)), el('span', '', problems(total)),
 			...SEVERITIES_DESC.filter((severity) => item.severities[severity]).map((severity) => el('span', '',
 				swatch(severity_colors[severity]), severity_names[severity] + ': ' + item.severities[severity]
 			))
@@ -1195,7 +1212,12 @@
 		const above = area.top - 8;
 
 		dom.pop.hidden = false;
+		// Not under the main menu or the side panel.
+		const view = dom.body.getBoundingClientRect();
+		const right = Math.min(view.right, document.documentElement.clientWidth - 8);
+
 		dom.pop.style.left = dom.pop.style.top = '0';
+		dom.pop.style.maxWidth = Math.min(1300, right - view.left) + 'px';
 
 		// Not the height of the content: the side must not change when the list arrives.
 		const is_below = below >= 300 || below >= above;
@@ -1204,9 +1226,7 @@
 
 		const {offsetWidth: width, offsetHeight: height} = dom.pop;
 
-		dom.pop.style.left = Math.max(8, Math.min(area.left + area.width / 2 - width / 2,
-			document.documentElement.clientWidth - width - 8
-		)) + 'px';
+		dom.pop.style.left = Math.max(view.left, Math.min(area.left + area.width / 2 - width / 2, right - width)) + 'px';
 		dom.pop.style.top = (is_below ? area.bottom : area.top - height) + 'px';
 	}
 
@@ -1222,14 +1242,15 @@
 		);
 	}
 
-	function barRow(label, count, max, color) {
+	function barRow(label, count, max, color, last = null) {
 		const bar = el('span', 'bp-bar');
 
 		bar.style.width = count ? 'max(2px, ' + count / max * 100 + '%)' : '0';
 		bar.style.background = color;
 
 		return el('div', 'bp-row' + (count ? '' : ' bp-dim'),
-			el('span', 'bp-row-label', label), el('span', 'bp-track', bar), el('span', 'bp-row-count', String(count))
+			el('span', 'bp-row-label', label), el('span', 'bp-track', bar), el('span', 'bp-row-count', String(count)),
+			...(last ? [last] : [])
 		);
 	}
 
@@ -1314,7 +1335,7 @@
 				)
 			);
 
-			interactive(mark, [item.name, plural(item.count, 'problem'), ...SEVERITIES_DESC
+			interactive(mark, [item.name, problems(item.count), ...SEVERITIES_DESC
 				.filter((severity) => item.severities[severity])
 				.map((severity) => severity_names[severity] + ': ' + item.severities[severity])
 			], multiselectAction('groupids_', {id: item.groupid, name: item.name}));
@@ -1410,16 +1431,17 @@
 	function triggersTable(triggers) {
 		const max = Math.max(1, ...triggers.map((trigger) => trigger.count));
 		const head = el('tr', '', el('th', 'bp-host', 'Host'), el('th', '', 'Trigger'), el('th', 'bp-num', 'Problems'),
-			el('th', 'bp-bar-cell')
+			el('th', 'bp-bar-cell'), unresolvedHead()
 		);
 		const rows = triggers.map((trigger) => {
 			const hosts = trigger.hosts.join(', ');
 			const row = el('tr', '', el('td', 'bp-cut', hosts), el('td', 'bp-cut', trigger.name),
-				el('td', 'bp-num', String(trigger.count)), barCell(trigger.count, max, trigger.severity)
+				el('td', 'bp-num', String(trigger.count)), barCell(trigger.count, max, trigger.severity),
+				unresolvedCell(trigger)
 			);
 
 			return interactive(row,
-				[hosts + ': ' + trigger.name, plural(trigger.count, 'problem'), severity_names[trigger.severity]],
+				[hosts + ': ' + trigger.name, problems(trigger.count), ...unresolvedTip(trigger), severity_names[trigger.severity]],
 				multiselectAction('triggerids_', {
 					id: trigger.triggerid,
 					name: trigger.name,
@@ -1434,10 +1456,12 @@
 	// The name opens the native host menu, the number and the bar filter the list.
 	function hostsTable(hosts) {
 		const max = Math.max(1, ...hosts.map((host) => host.count));
-		const head = el('tr', '', el('th', '', 'Host'), el('th', 'bp-num', 'Problems'), el('th', 'bp-bar-cell'));
+		const head = el('tr', '', el('th', '', 'Host'), el('th', 'bp-num', 'Problems'), el('th', 'bp-bar-cell'),
+			unresolvedHead()
+		);
 		const rows = hosts.map((host) => {
 			const link = el('a', 'link-action', host.name);
-			const tip = [host.name, plural(host.count, 'problem'), 'Highest severity: ' + severity_names[host.severity]];
+			const tip = [host.name, problems(host.count), ...unresolvedTip(host), 'Highest severity: ' + severity_names[host.severity]];
 			const action = multiselectAction('hostids_', {id: host.hostid, name: host.name});
 			const bar = interactive(barCell(host.count, max, host.severity), tip, action);
 
@@ -1450,7 +1474,8 @@
 			bar.removeAttribute('tabindex');
 
 			return el('tr', '', el('td', 'bp-cut', link),
-				interactive(el('td', 'bp-num', String(host.count)), tip, action), bar
+				interactive(el('td', 'bp-num', String(host.count)), tip, action), bar,
+				unresolvedCell(host)
 			);
 		});
 
@@ -1480,14 +1505,17 @@
 		}
 
 		const max = Math.max(...tags.map((tag) => Math.max(...tag.values.map((item) => item.count))));
+		const unresolved = (text) => last_data.history ? el('span', 'bp-row-count', String(text)) : null;
 		const list = el('div', 'bp-bars bp-tags bp-scroll',
-			el('div', 'bp-row bp-tags-head', el('span', 'bp-row-label', 'Tag'), el('span', 'bp-row-count', 'Problems'))
+			el('div', 'bp-row bp-tags-head', el('span', 'bp-row-label', 'Tag'), el('span', 'bp-row-count', 'Problems'),
+				unresolved('Unresolved')
+			)
 		);
 
 		tags.forEach((tag, i) => {
 			const values = el('div', 'bp-tag-values');
 			const header = el('div', 'bp-row bp-tag bp-link', el('span', 'bp-row-label', tag.tag),
-				el('span', 'bp-row-count', String(tag.count))
+				el('span', 'bp-row-count', String(tag.count)), unresolved(tag.unresolved)
 			);
 
 			const isOpen = () => tag_states.has(tag.tag) ? tag_states.get(tag.tag) : i === 0;
@@ -1518,8 +1546,8 @@
 				const name = item.value === '' ? '(empty)' : item.value;
 
 				values.append(interactive(
-					barRow(name, item.count, max, severity_colors[item.severity]),
-					[tag.tag + ': ' + name, plural(item.count, 'problem'),
+					barRow(name, item.count, max, severity_colors[item.severity], unresolved(item.unresolved)),
+					[tag.tag + ': ' + name, problems(item.count), ...unresolvedTip(item),
 						'Highest severity: ' + severity_names[item.severity]
 					],
 					tagAction(tag.tag, item.value)
