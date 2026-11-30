@@ -190,7 +190,7 @@
 				name: 'Subfilter',
 				values: [(tag ? key + ': ' : '') + (subfilter_names.get(key + '\n' + value) || value)],
 				remove: () => view.unsetSubfilter([name, value]),
-				clear: () => {}
+				clear: () => input.remove()
 			};
 		});
 	}
@@ -204,7 +204,7 @@
 		}
 	}
 
-	// Native Apply (it also empties the subfilter).
+	// Native Apply.
 	function apply() {
 		const button = document.querySelector('.tabfilter-container button[name="filter_apply"]');
 
@@ -254,6 +254,8 @@
 
 		box.className = 'up-active-filters';
 		box.dataset.key = key;
+		// Not the grey of the native message.
+		box.style.color = window.getComputedStyle(document.body).color;
 		title.textContent = items.length === 1 ? '1 filter is active:' : items.length + ' filters are active:';
 		list.className = 'up-active-list';
 
@@ -292,6 +294,7 @@
 				if (form) {
 					page.fields.map((field) => readField(form, field)).filter((field) => field !== null)
 						.forEach((field) => field.clear());
+					subfilters(form).forEach((field) => field.clear());
 					apply();
 				}
 			});
