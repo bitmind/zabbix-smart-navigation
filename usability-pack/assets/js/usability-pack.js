@@ -6,7 +6,7 @@
 window.UsabilityPack = (function () {
 	'use strict';
 
-	const action = new URLSearchParams(window.location.search).get('action');
+	const action = new URLSearchParams(window.location.search).get('action') || window.location.pathname.split('/').pop();
 	const page = Object.hasOwn(window.UsabilityPackPages, action) ? window.UsabilityPackPages[action] : null;
 	const callbacks = [];
 	let observer = null;
@@ -157,7 +157,8 @@ window.UsabilityPack = (function () {
 		// Label of the row that holds an element of the filter (the two native layouts).
 		fieldLabel(node) {
 			const box = node.closest('.form-field, .table-forms-td-right');
-			const label = box ? box.previousElementSibling : null;
+			// 7.0, Actions: the field is not in a box.
+			const label = box ? box.previousElementSibling : node.previousElementSibling;
 
 			return label && !label.matches('label') ? label.querySelector('label') : label;
 		}

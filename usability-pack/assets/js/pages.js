@@ -1,7 +1,7 @@
 /*
  * Usability pack: the pages and what the tweaks need to know about each one.
  *
- * Page (action) -> {
+ * Page (action, or PHP file of the pages without one) -> {
  *     list: selectors of the list, 8.0 (datatable) and 7.0 (table),
  *     columns: {native label: {label: new label, icon: 'host' | 'item' | 'info' | 'proxy' | 'template' | 'group',
  *         tint: light background, mono: monospaced, update: link "Update", duration: times such as "1h 2m 3s",
@@ -25,6 +25,20 @@ window.UsabilityPackPages = (function () {
 	const HOSTS = {type: 'multiselect', prefix: 'hostids_'};
 	const TAGS = {type: 'tags'};
 	const SEVERITIES = {type: 'checkboxes', prefix: 'severities['};
+
+	function radio(name, off) {
+		return {type: 'radio', name, off};
+	}
+
+	// Page with a table (in one of the forms) and the classic filter, "Name" in both.
+	function nameList(forms, label, {icon = null, fields = []} = {}) {
+		return {
+			list: forms.split(', ').map((form) => 'form[name="' + form + '"] .list-table'),
+			columns: {'Name': {label, icon}},
+			fields: [{type: 'text', name: 'filter_name', label}, ...fields],
+			reset_all: true
+		};
+	}
 
 	return {
 		// Monitoring > Latest data
@@ -111,25 +125,33 @@ window.UsabilityPackPages = (function () {
 			reset_all: true
 		},
 
-		// Data collection > Template groups
-		'templategroup.list': {
-			list: ['form[name="templategroup_list"] .list-table'],
-			columns: {
-				'Name': {label: 'Template group name', icon: 'group'}
-			},
-			fields: [{type: 'text', name: 'filter_name', label: 'Template group name'}],
-			reset_all: true
-		},
+		// Dashboards > All dashboards
+		'dashboard.list': nameList('dashboardForm', 'Dashboard name', {fields: [radio('filter_show', '0')]}),
 
-		// Data collection > Host groups
-		'hostgroup.list': {
-			list: ['form[name="hostgroup_list"] .list-table'],
-			columns: {
-				'Name': {label: 'Host group name', icon: 'group'}
-			},
-			fields: [{type: 'text', name: 'filter_name', label: 'Host group name'}],
-			reset_all: true
-		},
+		// Monitoring > Maps
+		'sysmaps.php': nameList('frm_maps', 'Map name'),
+
+		// Services > Services (view, edit)
+		'service.list': nameList('service_list', 'Service name', {fields: [radio('filter_status', '-1'), TAGS]}),
+		'service.list.edit': nameList('service_list', 'Service name', {
+			fields: [radio('filter_status', '-1'),
+				{type: 'checkbox', name: 'filter_without_children', off: false},
+				{type: 'checkbox', name: 'filter_without_problem_tags', off: false},
+				TAGS
+			]
+		}),
+
+		// Services > SLA
+		'sla.list': nameList('sla_list', 'SLA name', {fields: [radio('filter_status', '-1'), TAGS]}),
+
+		// Reports > Scheduled reports (form of 7.0, of 8.0)
+		'scheduledreport.list': nameList('scheduledreport-form, scheduledreport-list-form', 'Report name', {
+			fields: [radio('filter_show', '0'), radio('filter_status', '-1')]
+		}),
+
+		// Data collection > Template groups, Host groups
+		'templategroup.list': nameList('templategroup_list', 'Template group name', {icon: 'group'}),
+		'hostgroup.list': nameList('hostgroup_list', 'Host group name', {icon: 'group'}),
 
 		// Data collection > Templates
 		'template.list': {
@@ -149,30 +171,22 @@ window.UsabilityPackPages = (function () {
 		},
 
 		// Data collection > Maintenance
-		'maintenance.list': {
-			list: ['form[name="maintenance_list"] .list-table'],
-			columns: {
-				'Name': {label: 'Maintenance period name'}
-			},
-			fields: [
-				{type: 'multiselect', prefix: 'filter_groups_'},
-				{type: 'text', name: 'filter_name', label: 'Maintenance period name'},
-				{type: 'radio', name: 'filter_status', off: '-1'}
-			],
-			reset_all: true
-		},
+		'maintenance.list': nameList('maintenance_list', 'Maintenance period name', {
+			fields: [{type: 'multiselect', prefix: 'filter_groups_'}, radio('filter_status', '-1')]
+		}),
 
 		// Data collection > Discovery
-		'discovery.list': {
-			list: ['form[name="druleForm"] .list-table'],
-			columns: {
-				'Name': {label: 'Discovery rule name'}
-			},
-			fields: [
-				{type: 'text', name: 'filter_name', label: 'Discovery rule name'},
-				{type: 'radio', name: 'filter_status', off: '-1'}
-			],
-			reset_all: true
-		}
+		'discovery.list': nameList('druleForm', 'Discovery rule name', {fields: [radio('filter_status', '-1')]}),
+
+		// Alerts > Actions (all the event sources), Media types, Scripts
+		'action.list': nameList('action_list', 'Action name', {fields: [radio('filter_status', '-1')]}),
+		'mediatype.list': nameList('media-types-form', 'Media type name', {fields: [radio('filter_status', '-1')]}),
+		'script.list': nameList('scriptsForm', 'Script name', {fields: [radio('filter_scope', '-1')]}),
+
+		// Administration > Proxy groups, Proxies
+		'proxygroup.list': nameList('proxy_group_list', 'Proxy group name', {fields: [radio('filter_state', '-1')]}),
+		'proxy.list': nameList('proxy_list', 'Proxy name', {
+			fields: [radio('filter_operating_mode', '-1'), radio('filter_version', '-1')]
+		})
 	};
 })();
