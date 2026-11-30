@@ -1,11 +1,14 @@
 /* In the left padding of the menu (25px). */
 .menu-popup h3.up-menu-title {
 	position: relative;
+	/* The text does not move; the native title hides what is outside of it. */
+	margin-left: -22px;
+	padding-left: 22px;
 }
 
 .menu-popup h3.up-menu-title::before {
 	position: absolute;
 	top: 4px;
-	left: -20px;
+	left: 2px;
 	font-size: 16px;
 }

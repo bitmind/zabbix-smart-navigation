@@ -42,14 +42,17 @@ window.UsabilityPack = (function () {
 			}
 		},
 
-		// Labels of the columns of the main list: a[sort] or plain header, 8.0 (datatable) and 7.0 (table).
+		// Columns of the main list, 8.0 (datatable) and 7.0 (table; sortable columns are links): [{cell, label}, ...].
 		headers(list) {
 			return [...document.querySelectorAll(list.split(',').map((selector) => selector.trim())
 				.flatMap((selector) => [
 					selector + ' .datatable-header .datatable-cell-header',
 					selector + ' > thead > tr > th'
 				]).join(', ')
-			)].map((cell) => ({cell, label: cell.querySelector('.name, .header-name, a') || cell}));
+			)].map((cell) => ({
+				cell,
+				label: cell.querySelector('.name, .header-name') || cell.querySelector('a') || cell
+			}));
 		},
 
 		// Text of a label: only its own text, without the icons and the sort arrow.

@@ -1,13 +1,17 @@
 /* Headers: icon before the label. */
 .up-header-icon {
 	display: inline-block;
-	margin-right: 4px;
-	vertical-align: -2px;
+	height: 15px;
+	margin-right: 5px;
+	line-height: 15px;
+	vertical-align: -3px;
 	text-decoration: none;
 }
 
 .up-header-icon::before {
 	font-size: 15px;
+	line-height: 15px;
+	vertical-align: top;
 }
 
 /* Filter without tags: only Add. */

@@ -26,17 +26,24 @@
 		return;
 	}
 
-	// Rows opened with Add: kept even if empty.
-	const opened_rows = new WeakSet();
+	// Tables in use (Add, or a value being typed): shown even if empty, until Apply or the last Remove.
+	const opened_tables = new WeakSet();
 
 	const style = document.createElement('style');
 	let style_text = '';
 
 	document.head.append(style);
-	document.addEventListener('click', onAdd, true);
+	document.addEventListener('click', onClick, true);
+	document.addEventListener('input', (e) => {
+		const table = e.target instanceof Element ? e.target.closest('table[id^="tags_"]') : null;
+
+		if (table) {
+			opened_tables.add(table);
+		}
+	}, true);
 
 	// Values set by a click on a tag, by a script or by a filter tab.
-	for (const event of ['input', 'change', 'click', 'urlset.tabfilter']) {
+	for (const event of ['change', 'click', 'urlset.tabfilter']) {
 		document.addEventListener(event, () => window.setTimeout(updateTags, 0), true);
 	}
 
@@ -85,42 +92,54 @@
 		}
 	}
 
-	// Tags of the filter forms: [{table, rows: [{row, empty}]}, ...].
 	function tagTables() {
-		return [...document.querySelectorAll('.tabfilter-container form table[id^="tags_"]')].map((table) => ({
-			table,
-			rows: [...table.querySelectorAll('tr.form_row')].map((row) => {
-				const fields = [...row.querySelectorAll('input[name$="[tag]"], input[name$="[value]"]')];
+		return document.querySelectorAll('.tabfilter-container form table[id^="tags_"]');
+	}
 
-				return {row, empty: fields.length > 0 && fields.every((field) => field.value === '')};
-			})
-		}));
+	function isEmpty(table) {
+		return [...table.querySelectorAll('tr.form_row input[name$="[tag]"], tr.form_row input[name$="[value]"]')]
+			.every((field) => field.value === '');
 	}
 
 	// No tags: only Add. The fields stay in the form, the filter does not change.
 	function updateTags() {
-		for (const {table, rows} of tagTables()) {
-			const hidden = rows.every(({row, empty}) => empty && !opened_rows.has(row));
-
-			table.classList.toggle('up-no-tags', hidden && rows.length > 0);
+		for (const table of tagTables()) {
+			table.classList.toggle('up-no-tags', !opened_tables.has(table) && isEmpty(table)
+				&& table.querySelector('tr.form_row') !== null
+			);
 		}
 	}
 
-	// The first Add shows the empty row that is already there.
-	function onAdd(e) {
-		const button = e.target instanceof Element ? e.target.closest('button[name="tags_add"]') : null;
-		const table = button ? button.closest('table.up-no-tags') : null;
+	function onClick(e) {
+		const button = e.target instanceof Element ? e.target.closest('button') : null;
 
-		if (!table) {
+		if (!button) {
 			return;
 		}
 
-		const row = table.querySelector('tr.form_row');
+		const table = button.closest('table[id^="tags_"]');
 
-		e.preventDefault();
-		e.stopImmediatePropagation();
-		opened_rows.add(row);
-		updateTags();
-		row.querySelector('input[name$="[tag]"]').focus();
+		if (button.name === 'filter_apply') {
+			tagTables().forEach((other) => opened_tables.delete(other));
+		}
+		else if (table && button.name === 'tags_add') {
+			opened_tables.add(table);
+
+			// The first Add shows the empty row that is already there.
+			if (table.classList.contains('up-no-tags')) {
+				e.preventDefault();
+				e.stopImmediatePropagation();
+				updateTags();
+				table.querySelector('tr.form_row input[name$="[tag]"]').focus();
+			}
+		}
+		else if (table && button.classList.contains('element-table-remove')) {
+			window.setTimeout(() => {
+				if (table.querySelectorAll('tr.form_row').length < 2 && isEmpty(table)) {
+					opened_tables.delete(table);
+					updateTags();
+				}
+			}, 0);
+		}
 	}
 })();
