@@ -54,7 +54,8 @@
 		};
 
 		for (const event of ['mouseover', 'focusin']) {
-			document.addEventListener(event, addTooltip);
+			// Capture: the native menu stops the events.
+			document.addEventListener(event, addTooltip, true);
 		}
 	}
 
