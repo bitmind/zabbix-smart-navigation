@@ -25,8 +25,8 @@ class Module extends CModule {
 		],
 		'menu_icons' => ['default' => true, 'js' => ['menu_icons.js'], 'css' => ['menu_icons.css']],
 		'active_filters' => ['default' => true, 'js' => ['active_filters.js'], 'css' => ['active_filters.css']],
-		'severity_checkboxes' => ['default' => true, 'js' => ['severity_checkboxes.js'],
-			'css' => ['severity_checkboxes.css']
+		'severity_colors' => ['default' => true, 'js' => ['severity_colors.js'],
+			'css' => ['severity_colors.css']
 		]
 	];
 

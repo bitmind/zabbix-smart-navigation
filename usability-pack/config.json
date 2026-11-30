@@ -15,6 +15,6 @@
 	// 4. Filter fields that are set in bold; an empty list shows the active filters.
 	"active_filters": true,
 
-	// 5. Severities of the filter: colored checkboxes.
-	"severity_checkboxes": true
+	// 5. Severities of the filter: colored mark before the name.
+	"severity_colors": true
 }

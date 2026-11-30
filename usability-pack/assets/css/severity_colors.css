@@ -1,0 +1,15 @@
+/* Mark between the checkbox and the name. */
+.up-severities li .checkbox-radio + label span {
+	margin-right: 13px;
+}
+
+.up-severities li .checkbox-radio + label span::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	right: -9px;
+	width: 3px;
+	height: 14px;
+	border-radius: 1px;
+	background-color: var(--up-severity);
+}

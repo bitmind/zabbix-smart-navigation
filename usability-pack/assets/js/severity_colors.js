@@ -1,5 +1,5 @@
 /*
- * severity_checkboxes: the severities of the filter as colored checkboxes.
+ * severity_colors: a colored mark before the severities of the filter.
  */
 (function () {
 	'use strict';

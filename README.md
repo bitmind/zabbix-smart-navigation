@@ -146,7 +146,7 @@ For now on *Monitoring › Latest data* and *Monitoring › Hosts*.
    (subfilter included) are listed there, each one with a button to remove it,
    and *Reset all* (not on Latest data, which shows nothing without a filter). Removing a filter is the same
    as changing the field and pressing *Apply*.
-5. `severity_checkboxes`: the checkboxes of the severities in the filter (Hosts) have the color of the severity.
+5. `severity_colors`: in the filter (Hosts), a mark with the color of the severity before its name.
 
 ## What's new
 
