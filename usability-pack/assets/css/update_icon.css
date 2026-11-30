@@ -2,7 +2,7 @@
 a.up-update {
 	display: inline-block;
 	height: 16px;
-	border: 0;
+	border: 0 !important;
 	font-size: 0;
 	line-height: 16px;
 	text-decoration: none;
