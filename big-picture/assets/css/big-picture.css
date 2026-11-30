@@ -91,6 +91,11 @@ html.bp-active #flickerfreescreen_problem {
 	color: var(--bp-muted);
 }
 
+/* Themes add a bottom margin to sections (selector stronger than one class). */
+.bp-view .bp-grid > .bp-panel {
+	margin: 0;
+}
+
 .bp-w3 { grid-column: span 3; }
 .bp-w4 { grid-column: span 4; }
 .bp-w5 { grid-column: span 5; }

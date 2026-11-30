@@ -280,8 +280,12 @@
 	function alignView() {
 		const filter = document.getElementById(FILTER_ID);
 
-		dom.view.style.marginTop = '0';
-		dom.view.style.marginTop = GAP - (dom.view.getBoundingClientRect().top - filter.getBoundingClientRect().bottom) + 'px';
+		dom.view.style.marginTop = dom.view.style.paddingTop = '0';
+
+		const missing = GAP - (dom.view.getBoundingClientRect().top - filter.getBoundingClientRect().bottom);
+
+		// A positive margin could collapse with the one of the filter.
+		dom.view.style[missing > 0 ? 'paddingTop' : 'marginTop'] = missing + 'px';
 	}
 
 	// The view is kept on page reload, in the same browser tab.
