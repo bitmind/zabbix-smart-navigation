@@ -330,6 +330,10 @@ tr.bp-link:focus-visible,
 	text-decoration: underline;
 }
 
+.bp-severity td {
+	white-space: nowrap;
+}
+
 /* Severity, top hosts, top triggers. */
 .bp-bar-cell {
 	width: 40%;
@@ -526,6 +530,7 @@ tr.bp-link:focus-visible,
 /* In the title of Statistics. */
 .bp-note.bp-limit {
 	display: inline-block;
+	white-space: nowrap;
 	margin: -2px 0 -2px 10px;
 	padding: 1px 6px;
 	font-weight: normal;

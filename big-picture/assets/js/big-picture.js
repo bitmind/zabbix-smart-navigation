@@ -803,7 +803,7 @@
 
 	function limitNote(data) {
 		return data.truncated
-			? interactive(el('div', 'bp-note bp-limit', '\u26a0 Search limit: newest ' + data.limit + ' problems only'),
+			? interactive(el('div', 'bp-note bp-limit', '\u26a0 Search limit: newest ' + data.limit),
 				['Search limit reached', 'Only the newest ' + data.limit + ' problems are counted.',
 					'Narrow the filter' + (data.history ? ' or the period' : '') + ' for complete figures.'
 				]
@@ -834,7 +834,7 @@
 				: row;
 		});
 
-		return el('table', 'bp-table', el('thead', '', head), el('tbody', '', ...rows));
+		return el('table', 'bp-table bp-severity', el('thead', '', head), el('tbody', '', ...rows));
 	}
 
 	/* ---------------------------------------------------------------------------------------------------------- */
@@ -938,7 +938,7 @@
 				}
 			});
 
-			interactive(bar, [item.label + ' \u2013 ' + item.label_to, plural(total, 'problem'), ...SEVERITIES_DESC
+			interactive(bar, [interval(item, item), plural(total, 'problem'), ...SEVERITIES_DESC
 				.filter((severity) => item.severities[severity])
 				.map((severity) => severity_names[severity] + ': ' + item.severities[severity])
 			], total ? periodAction(item, item) : null, 'Click to select the interval, drag to zoom');
@@ -1004,7 +1004,7 @@
 				area.setAttribute('x', left + step * first);
 				area.setAttribute('width', step * (last - first + 1));
 				chart.append(area);
-				showTip([range[0].label + ' \u2013 ' + range[1].label_to,
+				showTip([interval(...range),
 					plural(sum(items.slice(first, last + 1).map((item) => sum(item.severities))), 'problem'),
 					'Esc to cancel'
 				], e.clientX, e.clientY);
@@ -1125,7 +1125,7 @@
 		});
 
 		dom.pop.replaceChildren(
-			el('div', 'bp-pop-head', el('b', '', item.label + ' \u2013 ' + item.label_to), ' \u00b7 ' + plural(total, 'problem')),
+			el('div', 'bp-pop-head', el('b', '', interval(item, item)), ' \u00b7 ' + plural(total, 'problem')),
 			list
 		);
 
@@ -1152,6 +1152,11 @@
 			document.documentElement.clientWidth - width - 8
 		)) + 'px';
 		dom.pop.style.top = (is_below ? area.bottom : area.top - height) + 'px';
+	}
+
+	// Days: only one label when the interval starts and ends on the same day.
+	function interval(first, last) {
+		return first.label === last.label_to ? first.label : first.label + ' \u2013 ' + last.label_to;
 	}
 
 	function severityLegend(severities) {
