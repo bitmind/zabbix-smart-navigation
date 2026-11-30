@@ -47,7 +47,7 @@
 		}
 
 		title.dataset.upContext = key;
-		title.title = names.join(' › ');
+		title.title = names.join(' \u2023 ');
 		title.replaceChildren(...names.flatMap((name, i) => i ? [separator(), name] : [name]));
 		up.addIcon(title, /[?&]action=template\.list(&|$)/.test(list_link.getAttribute('href')) ? 'template' : 'host')
 			.classList.add('up-title-icon');
@@ -63,7 +63,7 @@
 		const node = document.createElement('span');
 
 		node.className = 'up-title-separator';
-		node.textContent = '›';
+		node.textContent = '\u2023';
 
 		return node;
 	}
