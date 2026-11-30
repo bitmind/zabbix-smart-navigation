@@ -9,12 +9,13 @@
 	const PAGES = ['latest.view'];
 	const MENUS = ['host', 'item'];
 
-	// Native title -> native icon. "Actions" is the Scripts section of the items (Execute now).
+	// Native title -> native icon.
 	const ICONS = {
 		'View': 'zi-eye',
 		'Configuration': 'zi-wrench-alt',
+		'Links': 'zi-link-external',
 		'Scripts': 'zi-command',
-		'Actions': 'zi-command'
+		'Actions': 'zi-play'
 	};
 
 	if (!PAGES.includes(up.action)) {

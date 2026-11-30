@@ -1,5 +1,5 @@
 /*
- * active_filters: the fields of the filter that are set are highlighted; an empty list shows which filters are active, with
+ * active_filters: the labels of the fields of the filter that are set are in bold; an empty list shows which filters are active, with
  * the buttons to remove them.
  *
  * The values are user data: textContent only.
@@ -213,15 +213,11 @@
 		}
 	}
 
-	function highlight({node, label, values}) {
+	function highlight({label, values}) {
 		const set = values.length > 0;
 
 		if (label.classList.contains('up-filter-set') !== set) {
 			label.classList.toggle('up-filter-set', set);
-		}
-
-		if (node.classList.contains('up-filter-field') !== set) {
-			node.classList.toggle('up-filter-field', set);
 		}
 	}
 
@@ -285,7 +281,7 @@
 
 			clear.type = 'button';
 			clear.className = 'btn-link up-active-clear';
-			clear.textContent = 'Clear all';
+			clear.textContent = 'Reset all';
 			clear.addEventListener('click', () => {
 				const form = filterForm();
 

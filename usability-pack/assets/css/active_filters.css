@@ -3,29 +3,6 @@
 	font-weight: bold;
 }
 
-.form-grid > label.up-filter-set::before {
-	content: "";
-	display: inline-block;
-	width: 7px;
-	height: 7px;
-	margin-right: 6px;
-	border-radius: 50%;
-	background: #fab219;
-	vertical-align: 1px;
-}
-
-input.up-filter-field,
-.multiselect.up-filter-field {
-	border-color: #fab219;
-}
-
-table.up-filter-field,
-.radio-list-control.up-filter-field {
-	outline: 1px solid #fab219;
-	outline-offset: 2px;
-	border-radius: 2px;
-}
-
 /* Empty list. */
 .up-active-filters {
 	margin-top: 14px;
@@ -46,9 +23,8 @@ table.up-filter-field,
 	align-items: center;
 	max-width: 420px;
 	padding: 2px 4px 2px 8px;
-	border: 1px solid #fab219;
+	border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
 	border-radius: 3px;
-	background: color-mix(in srgb, #fab219 18%, transparent);
 }
 
 .up-active-filter > span {
@@ -72,7 +48,7 @@ table.up-filter-field,
 
 .up-active-remove:hover,
 .up-active-remove:focus {
-	background: color-mix(in srgb, #fab219 40%, transparent);
+	background: color-mix(in srgb, currentColor 18%, transparent);
 }
 
 .up-active-clear {

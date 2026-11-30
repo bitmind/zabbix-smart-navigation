@@ -31,7 +31,9 @@ class Module extends CModule {
 	private const COMMON_JS = 'usability-pack.js';
 
 	// Native labels used by the tweaks (UsabilityPack.text()), translated by the catalog of the frontend if they are there.
-	private const STRINGS = ['Actions', 'Configuration', 'Host', 'Item name', 'Last value', 'Name', 'Scripts', 'View'];
+	private const STRINGS = ['Actions', 'Configuration', 'Host', 'Item name', 'Last value', 'Links', 'Name',
+		'Scripts', 'View'
+	];
 
 	// Called by the page layouts of 7.0 and 8.0. The manifest has no assets.
 	public function getAssets(): array {

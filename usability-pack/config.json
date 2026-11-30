@@ -12,6 +12,6 @@
 	// 3. Icons before the titles of the host and item context menus.
 	"menu_icons": true,
 
-	// 4. Highlighted filter fields; an empty list shows the active filters.
+	// 4. Filter fields that are set in bold; an empty list shows the active filters.
 	"active_filters": true
 }
