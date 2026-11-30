@@ -20,14 +20,25 @@ html.bp-active #flickerfreescreen_problem {
 	animation: bp-pulse 1.2s ease-out 3;
 }
 
-html[theme^="hc-"] #big-picture-toggle.bp-pulse {
-	animation: none;
+/* Reduced motion: a ring that only fades. */
+@keyframes bp-ring {
+	from, 60% {
+		box-shadow: 0 0 0 4px color-mix(in srgb, var(--bp-pulse) 60%, transparent);
+	}
+
+	to {
+		box-shadow: 0 0 0 4px transparent;
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {
 	#big-picture-toggle.bp-pulse {
-		animation: none;
+		animation: bp-ring 3.6s ease-out 1;
 	}
+}
+
+html[theme^="hc-"] #big-picture-toggle.bp-pulse {
+	animation: none;
 }
 
 .bp-probe {
