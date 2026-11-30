@@ -107,6 +107,10 @@ html.bp-active #flickerfreescreen_problem {
 	padding: 3px 6px;
 	font-weight: normal;
 	text-align: left;
+}
+
+/* Low specificity: the theme colors of the Actions columns win. */
+:where(.bp-table th) {
 	color: var(--bp-muted);
 }
 

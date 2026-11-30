@@ -905,7 +905,7 @@
 		const columns = [['sent', 'Ok/Sent', 'green'], ['failed', 'Failed', 'red'], ['in_progress', 'In progress', 'orange']];
 		const head = el('tr', '', el('th'), ...columns.map(([, label, color]) => el('th', 'bp-num ' + color, label)));
 		const rows = actions.map((action) => el('tr', '', el('td', 'bp-wrap', action.name),
-			...columns.map(([key, , color]) => el('td', 'bp-num ' + (action[key] ? color : 'bp-dim'), String(action[key])))
+			...columns.map(([key, , color]) => el('td', 'bp-num ' + color, String(action[key])))
 		));
 
 		return el('div', 'bp-scroll',
