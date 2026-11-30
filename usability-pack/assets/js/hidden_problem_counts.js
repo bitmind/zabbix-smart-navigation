@@ -120,7 +120,7 @@
 				label.after(node);
 			}
 
-			const text = counts ? counts[key] + (counts.limit ? '+' : '') : '';
+			const text = counts && counts[key] ? counts[key] + (counts.limit ? '+' : '') : '';
 			const title = 'Problems that match the rest of the filter and are shown only with this option'
 				+ (counts && counts.limit ? ' (among the newest ' + counts.limit + ' problems)' : '');
 
