@@ -139,6 +139,9 @@ For now on *Monitoring › Latest data* only.
 2. `improved_readability`: an icon before *Host* and *Item name* in the list header; *Last value* in bold; in the filter, when
    there are no tags, only *Add* is shown.
 3. `menu_icons`: in the host and item context menus, an icon before *View*, *Configuration*, *Scripts* and *Actions*.
+4. `active_filters`: the fields of the filter that are set are highlighted; when the list is empty, the active filters
+   (subfilter included) are listed there, each one with a button to remove it, and *Clear all*. Removing a filter is the same
+   as changing the field and pressing *Apply*.
 
 ## What's new
 

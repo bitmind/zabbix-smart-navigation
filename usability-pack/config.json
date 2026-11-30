@@ -10,5 +10,8 @@
 	"improved_readability": true,
 
 	// 3. Icons before the titles of the host and item context menus.
-	"menu_icons": true
+	"menu_icons": true,
+
+	// 4. Highlighted filter fields; an empty list shows the active filters.
+	"active_filters": true
 }

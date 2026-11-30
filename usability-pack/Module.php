@@ -23,7 +23,8 @@ class Module extends CModule {
 		'improved_readability' => ['default' => true, 'js' => ['improved_readability.js'],
 			'css' => ['improved_readability.css']
 		],
-		'menu_icons' => ['default' => true, 'js' => ['menu_icons.js'], 'css' => ['menu_icons.css']]
+		'menu_icons' => ['default' => true, 'js' => ['menu_icons.js'], 'css' => ['menu_icons.css']],
+		'active_filters' => ['default' => true, 'js' => ['active_filters.js'], 'css' => ['active_filters.css']]
 	];
 
 	// Helpers of the tweaks, loaded before them.

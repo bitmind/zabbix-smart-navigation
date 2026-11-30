@@ -1,0 +1,80 @@
+/* Fields of the filter that are set. */
+.form-grid > label.up-filter-set {
+	font-weight: bold;
+}
+
+.form-grid > label.up-filter-set::before {
+	content: "";
+	display: inline-block;
+	width: 7px;
+	height: 7px;
+	margin-right: 6px;
+	border-radius: 50%;
+	background: #fab219;
+	vertical-align: 1px;
+}
+
+input.up-filter-field,
+.multiselect.up-filter-field {
+	border-color: #fab219;
+}
+
+table.up-filter-field,
+.radio-list-control.up-filter-field {
+	outline: 1px solid #fab219;
+	outline-offset: 2px;
+	border-radius: 2px;
+}
+
+/* Empty list. */
+.up-active-filters {
+	margin-top: 14px;
+	font-size: 13px;
+}
+
+.up-active-list {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: center;
+	gap: 6px;
+	margin-top: 8px;
+}
+
+.up-active-filter {
+	display: inline-flex;
+	align-items: center;
+	max-width: 420px;
+	padding: 2px 4px 2px 8px;
+	border: 1px solid #fab219;
+	border-radius: 3px;
+	background: color-mix(in srgb, #fab219 18%, transparent);
+}
+
+.up-active-filter > span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.up-active-remove,
+.up-active-remove:hover,
+.up-active-remove:focus {
+	min-height: 0;
+	margin: 0 0 0 4px;
+	padding: 0 5px;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font-size: 16px;
+	line-height: 18px;
+}
+
+.up-active-remove:hover,
+.up-active-remove:focus {
+	background: color-mix(in srgb, #fab219 40%, transparent);
+}
+
+.up-active-clear {
+	margin-left: 6px;
+}
