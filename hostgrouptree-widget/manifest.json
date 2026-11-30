@@ -2,11 +2,11 @@
 	"manifest_version": 2.0,
 	"id": "hostgrouptree_widget",
 	"type": "widget",
-	"name": "Smart navigation widget",
+	"name": "Smart UI: Host group tree widget",
 	"namespace": "HostGroupTreeWidget",
 	"version": "1.28.0",
 	"author": "bitmind",
-	"description": "Smart navigation panels for Zabbix: the host group tree as a dashboard navigation widget: broadcasts the selected host groups to the other widgets and keeps the selection across dashboard pages.",
+	"description": "The host group tree as a dashboard navigation widget: broadcasts the selected host groups to the other widgets and keeps the selection across dashboard pages.",
 	"widget": {
 		"js_class": "CWidgetHostGroupTree",
 		"size": {

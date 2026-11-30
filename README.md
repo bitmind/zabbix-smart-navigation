@@ -1,12 +1,12 @@
-# Smart navigation for Zabbix
+# Smart UI modules for Zabbix
 
-*Formerly *"Host group tree"* module.*
+*Formerly "Smart navigation" and "Host group tree".*
 
-- **Smart navigation panels**: adds navigation tree to the Hosts, Problems and Templates native pages. Adds a vertical subfilter to the Latest data, Items and Users native pages. The native page is **neither replaced nor copied**: the module wraps it in a two-column layout and drives the native filter.
-- **Smart navigation widget**: the *Host group tree* dashboard navigation widget (see [Dashboard widget](#dashboard-widget)).
-- **Smart navigation dashboard menu**: transform the *Dashboards* menu link into a structured menu, with the dashboards
+- **Smart UI: Navigation panels**: adds navigation tree to the Hosts, Problems and Templates native pages. Adds a vertical subfilter to the Latest data, Items and Users native pages. The native page is **neither replaced nor copied**: the module wraps it in a two-column layout and drives the native filter.
+- **Smart UI: Host group tree widget**: the *Host group tree* dashboard navigation widget (see [Dashboard widget](#dashboard-widget)).
+- **Smart UI: Dashboard menu**: transform the *Dashboards* menu link into a structured menu, with the dashboards
   grouped by the prefix of their name (see [Dashboard menu](#dashboard-menu)).
-- **Smart navigation: Big picture**: *what's going on?* Statistics on the problems of *Monitoring › Problems*, in place of the list (see
+- **Smart UI: Big picture for problems**: *what's going on?* Statistics on the problems of *Monitoring › Problems*, in place of the list (see
   [Big picture](#big-picture)).
 
 The same release works on [Zabbix 7.0](#zabbix-70) and 8.0.
@@ -120,7 +120,7 @@ The same release works on [Zabbix 7.0](#zabbix-70) and 8.0.
 
 | Version | Changes |
 |---|---|
-| 1.28.0 | New module **Smart navigation: Big picture** (`big-picture/`): statistics on the filtered problems, in place of the list of *Monitoring › Problems* (see [Big picture](#big-picture)). Panel on *Monitoring › Problems*: with *History* the counters follow the period of the time selector; on 8.0 all the filter fields are applied again (they fell back to the main ones). |
+| 1.28.0 | Modules renamed **Smart UI** (*Smart UI: Navigation panels*, *Smart UI: Host group tree widget*, *Smart UI: Dashboard menu*): only the display names change, nothing to do after the upgrade. New module **Smart UI: Big picture for problems** (`big-picture/`): statistics on the filtered problems, in place of the list of *Monitoring › Problems* (see [Big picture](#big-picture)). Panel on *Monitoring › Problems*: with *History* the counters follow the period of the time selector; on 8.0 all the filter fields are applied again (they fell back to the main ones). |
 | 1.27.0 | **Data collection › Hosts › Items**: the item subfilter in the panel, as on Latest data (see [Items subfilter](#items-subfilter)); `config.json`: `pages.data_collection_items`. **Dashboard menu**: `Menu/Submenu/Dashboard` (third level), `//` as a literal slash, the first five dashboards on top when no dashboard has a menu, long names cut (first level: 15 characters); on a dashboard, previous / next buttons in the navigation line (disabled while editing); *All dashboards*: action menu, owner, sharing, inline rename. |
 | 1.26.0 | New module **Smart navigation dashboard menu** (`dashboard-menu/`): *Dashboards* in the main menu becomes a submenu, dashboards named `Menu/Dashboard` grouped by menu, plus *All dashboards* and *Other* (see [Dashboard menu](#dashboard-menu)). |
 | 1.25.0 | Renamed **Smart navigation panels for Zabbix**: modules *Smart navigation panels* and *Smart navigation widget* (the widget type is still *Host group tree*). Only the display names change: module ids, folders and settings are the same, nothing to do after the upgrade. |
@@ -174,9 +174,9 @@ The same release works on [Zabbix 7.0](#zabbix-70) and 8.0.
    `git -C zabbix-smart-navigation update-index --skip-worktree hostgrouptree/config.json`, so that `git pull`
    keeps it. Zabbix registers modules by folder: switching an existing installation between the copied folders and
    the links means scanning the directory and enabling the modules again (dashboard widgets are kept).
-2. *Administration › General › Modules* → **Scan directory** → enable **Smart navigation panels**,
-   **Smart navigation widget**, **Smart navigation dashboard menu** and/or
-   **Smart navigation: Big picture**.
+2. *Administration › General › Modules* → **Scan directory** → enable **Smart UI: Navigation panels**,
+   **Smart UI: Host group tree widget**, **Smart UI: Dashboard menu** and/or
+   **Smart UI: Big picture for problems**.
 3. Reload the page (Ctrl+F5 the first time, so that no cached assets are used).
 
 Separate modules because Zabbix loads widgets only from modules of type `widget`, and loads the assets of those
@@ -408,7 +408,7 @@ Host group fields are not available on template dashboards (as in the native wid
 
 ## Dashboard menu
 
-**Smart navigation dashboard menu** (`dashboard-menu/`, module id `dashboard_menu`) replaces the *Dashboards* link
+**Smart UI: Dashboard menu** (`dashboard-menu/`, module id `dashboard_menu`) replaces the *Dashboards* link
 of the main menu with a submenu:
 
 | Item | Content |

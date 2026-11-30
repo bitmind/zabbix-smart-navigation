@@ -1,9 +1,9 @@
-# CLAUDE.md — Smart navigation panels for Zabbix
+# CLAUDE.md — Smart UI modules for Zabbix
 
-Four Zabbix frontend modules (the fourth, since 1.28, is **Smart navigation: Big picture**, `big-picture/`, id `big_picture`: see its section): **Smart navigation panels** (`hostgrouptree/`: host/template group trees and
-subfilter panels next to the native lists) and **Smart navigation widget** (`hostgrouptree-widget/`, the *Host group
-tree* dashboard navigation widget) and, since 1.26, **Smart navigation dashboard menu** (`dashboard-menu/`, id
-`dashboard_menu`: the main menu *Dashboards* item as a submenu). Since 1.25 only the display names changed: module ids (`hostgrouptree`,
+Four Zabbix frontend modules (the fourth, since 1.28, is **Smart UI: Big picture for problems**, `big-picture/`, id `big_picture`: see its section): **Smart UI: Navigation panels** (`hostgrouptree/`: host/template group trees and
+subfilter panels next to the native lists) and **Smart UI: Host group tree widget** (`hostgrouptree-widget/`, the *Host group
+tree* dashboard navigation widget) and, since 1.26, **Smart UI: Dashboard menu** (`dashboard-menu/`, id
+`dashboard_menu`: the main menu *Dashboards* item as a submenu). Only the display names changed, in 1.25 (*Smart navigation*) and 1.28 (*Smart UI*): module ids (`hostgrouptree`,
 `hostgrouptree_widget`), folders, namespaces and storage keys are unchanged, on purpose (renaming them would make
 Zabbix see new modules and drop the widgets already on dashboards). User-facing documentation: `README.md`. This file is the
 developer handoff.
@@ -17,8 +17,8 @@ Only `main`, for **both Zabbix 7.0 and 8.0**: version differences are handled at
 frozen.)
 
 For every release: bump `version` in **all four** manifests (same `X.Y.Z`, checked by `tools/package.sh`), add a row to the README "What's new" table,
-then `tools/package.sh` (zips in `dist/`, not committed). Names: *Smart navigation panels* / *Smart navigation
-widget* (widget type: *Host group tree*), author `bitmind`.
+then `tools/package.sh` (zips in `dist/`, not committed). Names: *Smart UI: …* (widget type:
+*Host group tree*), author `bitmind`.
 
 ## Layout
 
