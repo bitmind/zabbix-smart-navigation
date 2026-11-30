@@ -1,6 +1,6 @@
 # CLAUDE.md — Smart navigation panels for Zabbix
 
-Four Zabbix frontend modules (the fourth, since 1.28, is **Big picture**, `big-picture/`, id `big_picture`: see its section): **Smart navigation panels** (`hostgrouptree/`: host/template group trees and
+Four Zabbix frontend modules (the fourth, since 1.28, is **Smart navigation: Big picture**, `big-picture/`, id `big_picture`: see its section): **Smart navigation panels** (`hostgrouptree/`: host/template group trees and
 subfilter panels next to the native lists) and **Smart navigation widget** (`hostgrouptree-widget/`, the *Host group
 tree* dashboard navigation widget) and, since 1.26, **Smart navigation dashboard menu** (`dashboard-menu/`, id
 `dashboard_menu`: the main menu *Dashboards* item as a submenu). Since 1.25 only the display names changed: module ids (`hostgrouptree`,

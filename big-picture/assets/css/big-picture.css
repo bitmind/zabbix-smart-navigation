@@ -439,8 +439,10 @@ tr.bp-link:focus-visible,
 }
 
 .bp-note.bp-limit {
-	margin-top: auto;
-	padding-top: 6px;
+	margin-top: 8px;
+	padding: 4px 8px;
+	border-radius: 2px;
+	background: color-mix(in srgb, #fab219 22%, var(--bp-panel));
 	color: var(--bp-text);
 	cursor: help;
 }
