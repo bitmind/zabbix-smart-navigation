@@ -104,7 +104,8 @@ The same release works on [Zabbix 7.0](#zabbix-70) and 8.0.
 - Click a severity, host group, trigger, host, tag value, time interval or *Acknowledged*: the value is set in the
   filter. A value is not clickable when the native filter cannot narrow the list to it: e.g. a tag already in the
   filter, tags combined with *Or*, the time with a custom time period in the saved filter, durations.
-- At most *Limit for search and filter results* problems (the newest ones): beyond it, a note is shown in *Statistics*.
+- At most *Limit for search and filter results* problems (the newest ones): beyond it, a note is shown in *Statistics* and the
+  timeline starts at the oldest counted one.
 - *New problems* = all the problems of the list; *Unresolved* = still open now (so is their duration); *Closed*
   = resolved by a user. *Acknowledged* / *Suppressed* / *Symptoms*: "not selected" when the filter does not include them.
 - A problem counts in every group of its hosts; subgroups are not added to the parent group (a click on a group uses

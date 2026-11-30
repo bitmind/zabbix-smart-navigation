@@ -180,7 +180,7 @@ tr.bp-link:focus-visible,
 }
 
 /* Severities. */
-.bp-split > .bp-donut {
+.bp-split > .bp-chart.bp-donut {
 	flex: 0 1 170px;
 	min-width: 100px;
 }

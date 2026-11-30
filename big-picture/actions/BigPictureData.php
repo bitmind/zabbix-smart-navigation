@@ -96,6 +96,9 @@ class BigPictureData extends CController {
 		// The future part of the period (for example "this month") is always empty.
 		$till = max($filter['from'], min($filter['to'], $now));
 
+		// Search limit: what comes before the oldest counted problem is unknown, not empty.
+		$from = $truncated && $problems ? max($filter['from'], min(array_column($problems, 'clock'))) : $filter['from'];
+
 		$hosts = self::getHosts($problems);
 		$component = Statistics::tagValues($problems, $config['component_tag']);
 
@@ -113,7 +116,7 @@ class BigPictureData extends CController {
 			'severities' => Statistics::severities($problems),
 			'top_hosts' => self::addHosts(Statistics::topHosts($problems, $config['top_hosts']), $hosts),
 			'durations' => Statistics::durations($problems, $now),
-			'timeline' => self::addTimes(Statistics::timeline($problems, $filter['from'], $till)),
+			'timeline' => self::addTimes(Statistics::timeline($problems, $from, $till)),
 			'host_groups' => Statistics::hostGroups($problems, array_column($hosts, 'groups', 'hostid'),
 				$config['top_host_groups']
 			),
