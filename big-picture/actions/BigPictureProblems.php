@@ -9,6 +9,7 @@ use CController;
 use CControllerResponseData;
 use CMacrosResolverHelper;
 use CRoleHelper;
+use CSpan;
 use CWebUser;
 use RuntimeException;
 use Throwable;
@@ -61,8 +62,9 @@ class BigPictureProblems extends CController {
 	}
 
 	/**
-	 * @return array  ['html' => table, 'recovery_label' => header, 'recoveries' => one per row: null, or ['time',
-	 *                'duration'] of a resolved problem (the duration of the native table is the time passed until now)]
+	 * @return array  ['html' => table, 'labels' => headers of 'time' and 'status', 'rows' => one per row: recovery
+	 *                'time' and 'duration' (empty = not resolved; the duration of the native table is the time passed
+	 *                until now), 'status' (HTML)]
 	 */
 	private function getProblems(): array {
 		$problems = self::checked(API::Event()->get([
@@ -132,8 +134,8 @@ class BigPictureProblems extends CController {
 
 		return [
 			'html' => $table->toString(),
-			'recovery_label' => _('Recovery time'),
-			'recoveries' => self::getRecoveries($problems)
+			'labels' => ['time' => _('Recovery time'), 'status' => _('Status')],
+			'rows' => self::getRows($problems)
 		];
 	}
 
@@ -160,7 +162,7 @@ class BigPictureProblems extends CController {
 		return CMacrosResolverHelper::sortItemsByExpressionOrder($triggers);
 	}
 
-	private static function getRecoveries(array $problems): array {
+	private static function getRows(array $problems): array {
 		$r_eventids = array_filter(array_column($problems, 'r_eventid'));
 		$r_events = $r_eventids
 			? self::checked(API::Event()->get([
@@ -172,21 +174,32 @@ class BigPictureProblems extends CController {
 			]))
 			: [];
 		$today = strtotime('today');
-		$recoveries = [];
+		$rows = [];
 
 		foreach ($problems as $problem) {
 			$r_clock = $r_events[$problem['r_eventid']]['clock'] ?? null;
 
+			$in_closing = $problem['r_eventid'] == 0 && hasEventCloseAction($problem['acknowledges']);
+			$resolved = $problem['r_eventid'] != 0 || $in_closing;
+
+			// As in the native list.
+			$status = new CSpan(getEventStatusString($in_closing, $problem));
+			addTriggerValueStyle($status, $resolved ? TRIGGER_VALUE_FALSE : TRIGGER_VALUE_TRUE,
+				$r_clock ?? ($in_closing ? time() : $problem['clock']),
+				$problem['acknowledged'] == EVENT_ACKNOWLEDGED
+			);
+
 			// Format of the native Time column.
-			$recoveries[] = $r_clock !== null
-				? [
-					'time' => zbx_date2str($r_clock >= $today ? TIME_FORMAT_SECONDS : DATE_TIME_FORMAT_SECONDS, $r_clock),
-					'duration' => zbx_date2age($problem['clock'], $r_clock)
-				]
-				: null;
+			$rows[] = [
+				'time' => $r_clock !== null
+					? zbx_date2str($r_clock >= $today ? TIME_FORMAT_SECONDS : DATE_TIME_FORMAT_SECONDS, $r_clock)
+					: '',
+				'duration' => $r_clock !== null ? zbx_date2age($problem['clock'], $r_clock) : '',
+				'status' => $status->toString()
+			];
 		}
 
-		return $recoveries;
+		return $rows;
 	}
 
 	// API calls return false on error.

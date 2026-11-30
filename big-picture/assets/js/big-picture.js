@@ -943,21 +943,19 @@
 				.map((severity) => severity_names[severity] + ': ' + item.severities[severity])
 			], total ? periodAction(item, item) : null, false);
 
-			if (total) {
-				const leave = () => {
-					window.clearTimeout(pop_open_timer);
-					hidePopSoon();
-				};
+			const leave = () => {
+				window.clearTimeout(pop_open_timer);
+				hidePopSoon();
+			};
 
-				bar.addEventListener('mouseenter', () => showPopSoon(bar, item));
-				bar.addEventListener('mouseleave', leave);
-				bar.addEventListener('focus', () => {
-					if (bar.matches(':focus-visible')) {
-						showPopSoon(bar, item);
-					}
-				});
-				bar.addEventListener('blur', leave);
-			}
+			bar.addEventListener('mouseenter', () => showPopSoon(bar, item));
+			bar.addEventListener('mouseleave', leave);
+			bar.addEventListener('focus', () => {
+				if (bar.matches(':focus-visible')) {
+					showPopSoon(bar, item);
+				}
+			});
+			bar.addEventListener('blur', leave);
 
 			chart.append(bar);
 
@@ -1088,6 +1086,10 @@
 		pop_bar = bar;
 		drawPop(bar, item, null);
 
+		if (!item.eventids.length) {
+			return;
+		}
+
 		// Kept until the next statistics.
 		item.list = item.list || fetch('zabbix.php?action=bigpicture.problems', {
 			method: 'POST',
@@ -1126,13 +1128,13 @@
 			el('b', '', interval(item, item)), el('span', '', plural(total, 'problem')),
 			...SEVERITIES_DESC.filter((severity) => item.severities[severity]).map((severity) => el('span', '',
 				swatch(severity_colors[severity]), severity_names[severity] + ': ' + item.severities[severity]
-			)),
-			bar.classList.contains('bp-link')
-				? el('span', 'bp-dim', 'Click the bar to select the interval, drag to zoom')
-				: null
+			))
 		));
 
-		if (!data) {
+		if (!total) {
+			// Only the interval.
+		}
+		else if (!data) {
 			dom.pop.append(el('div', 'bp-dim', 'Loading\u2026'));
 		}
 		else if (data.error) {
@@ -1151,7 +1153,7 @@
 
 	/*
 	 * HTML of the native table: Time, Info, Host, Problem, Operational data, Duration, Update, Actions, Tags. The recovery
-	 * time is added after the time, the tags are dropped.
+	 * time and the status are added after the time, the tags are dropped.
 	 */
 	function problemsTable(data) {
 		const list = el('div');
@@ -1164,15 +1166,23 @@
 			}
 
 			const is_head = row.parentNode.tagName === 'THEAD';
-			const recovery = is_head ? {time: data.recovery_label} : data.recoveries[row.sectionRowIndex];
-			const cell = el(is_head ? 'th' : 'td', is_head ? '' : 'nowrap', recovery ? recovery.time : '');
+			const extra = is_head ? data.labels : data.rows[row.sectionRowIndex];
 
-			if (recovery && recovery.duration) {
-				row.cells[5].textContent = recovery.duration;
+			if (!extra) {
+				return;
+			}
+
+			const status = el(row.cells[0].localName);
+
+			// HTML of a native span.
+			status.innerHTML = extra.status;
+
+			if (extra.duration) {
+				row.cells[5].textContent = extra.duration;
 			}
 
 			row.cells[8].remove();
-			row.cells[0].after(cell);
+			row.cells[0].after(el(row.cells[0].localName, is_head ? '' : 'nowrap', extra.time), status);
 		});
 
 		return list;
@@ -1185,10 +1195,10 @@
 		const above = area.top - 8;
 
 		dom.pop.hidden = false;
-		dom.pop.style.maxHeight = 'none';
 		dom.pop.style.left = dom.pop.style.top = '0';
 
-		const is_below = below >= Math.min(dom.pop.offsetHeight, 300) || below >= above;
+		// Not the height of the content: the side must not change when the list arrives.
+		const is_below = below >= 300 || below >= above;
 
 		dom.pop.style.maxHeight = Math.min(480, is_below ? below : above) + 'px';
 

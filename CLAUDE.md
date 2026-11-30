@@ -246,7 +246,7 @@ disabled pages build nothing and only call the endpoint with `config_only=1`; if
 - The timeline is drawn for the width of the view and redrawn when it changes (ResizeObserver).
 - Hover list of a bar: the statistics hold the newest 20 event ids of each bucket (`Statistics::timeline()`);
   `bigpicture.problems` renders them with the native `makeProblemsPopup()` (same signature in 7.0 and 8.0); the JS drops
-  the *Tags* column, adds *Recovery time* and sets the duration of the resolved problems (the native one always runs until now).
+  the *Tags* column, adds *Recovery time* and *Status* and sets the duration of the resolved problems (the native one always runs until now).
   Totals in its header: no tooltip on the bars.
 - Panels in a 24 column grid, rows in `LAYOUT`; sizes of the user (columns per row, height per row) in localStorage
   `bigpicture.layout`. One drag helper (`trackPointer()`): panel handles and timeline zoom.
