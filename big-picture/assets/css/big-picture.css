@@ -72,8 +72,6 @@ html.bp-active #flickerfreescreen_problem {
 }
 
 .bp-panel {
-	/* Themes add a bottom margin to sections. */
-	margin: 0;
 	display: flex;
 	flex-direction: column;
 	min-width: 0;
