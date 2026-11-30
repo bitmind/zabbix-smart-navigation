@@ -44,6 +44,11 @@
 	let severity_colors = [];
 	let request = null;
 	let last_data = null;
+
+	// Filters set from the view: [{label, form, undo, apply}, ...]; history_index = entries of the browser history.
+	let undo_stack = [];
+	let undo_button = null;
+	let history_index = 0;
 	let last_width = 0;
 
 	// Sections of "Top tags" opened / closed by the user: tag => open. The first one is open by default.
@@ -76,10 +81,22 @@
 		toggle.title = 'What\'s going on? Statistics on the filtered problems';
 		toggle.addEventListener('click', () => setActive(!active));
 
-		item.before(el('li', '', toggle));
+		undo_button = el('button', 'btn-alt', '\u21b6 Undo filter');
+		undo_button.type = 'button';
+		undo_button.id = 'big-picture-undo';
+		undo_button.addEventListener('click', undoLast);
+
+		item.before(el('li', 'bp-undo-item', undo_button), el('li', '', toggle));
+		updateUndoButton();
+
+		history_index = historyIndex(window.history.state);
+		window.addEventListener('popstate', (e) => onPopState(historyIndex(e.state)));
 
 		// Filter applied or filter tab changed (TABFILTER_EVENT_URLSET: the URL is already the new one).
-		filter.addEventListener('urlset.tabfilter', () => scheduleLoad());
+		filter.addEventListener('urlset.tabfilter', () => {
+			updateUndoButton();
+			scheduleLoad();
+		});
 
 		if (window.jQuery && typeof window.jQuery.subscribe === 'function') {
 			// The period is already saved in the profile, where the data action reads it.
@@ -238,6 +255,7 @@
 		active = value;
 		saveActive();
 
+		updateUndoButton();
 		toggle.textContent = active ? 'Problem list' : 'Big picture';
 		toggle.title = active ? 'Back to the list' : 'What\'s going on? Statistics on the filtered problems';
 
@@ -400,16 +418,10 @@
 	}
 
 	function render(data) {
-		if (!data.supported) {
-			message('Big picture is available with "Show: History" only, for now. Select History in the filter and apply.');
-
-			return;
-		}
-
 		severity_names = data.severity_names;
 
 		if (!data.events.new) {
-			message('No problems in this period with the current filter.');
+			message(data.history ? 'No problems in this period with the current filter.' : 'No problems with the current filter.');
 
 			return;
 		}
@@ -428,7 +440,7 @@
 			panel('Component tag', 'bp-w6', ...componentChart(data.component, data.component_tag)),
 			panel('Top triggers', 'bp-w6', triggersTable(data.triggers)),
 			panel('Actions', 'bp-w6', actionsTable(data.actions)),
-			panel('Durations', 'bp-w6', ...durationsChart(data.durations))
+			panel('Durations', 'bp-w6', ...durationsChart(data.durations, data.history))
 		);
 
 		// Same scroll position in the lists after a refresh.
@@ -461,13 +473,15 @@
 	function statisticsTable(data) {
 		const events = data.events;
 		const rows = [
-			['New problems', events.new, 'bp-strong'],
-			['Resolved', events.resolved, 'bp-strong'],
-			['Unresolved', events.unresolved, 'bp-strong'],
+			[data.history ? 'New problems' : 'Problems', events.new, 'bp-strong'],
+			...(data.history
+				? [['Resolved', events.resolved, 'bp-strong'], ['Unresolved', events.unresolved, 'bp-strong']]
+				: []
+			),
 			['Acknowledged', data.show_acknowledged ? events.acknowledged : null, '',
 				events.acknowledged ? ackAction() : null
 			],
-			['Closed', events.closed, ''],
+			...(data.history ? [['Closed', events.closed, '']] : []),
 			['Suppressed', data.show_suppressed ? events.suppressed : null, ''],
 			['Symptoms', data.show_symptoms ? events.symptoms : null, '']
 		];
@@ -492,7 +506,7 @@
 		return data.truncated
 			? interactive(el('div', 'bp-note bp-limit', '\u26a0 Search limit: newest ' + data.limit + ' problems only'),
 				['Search limit reached', 'Only the newest ' + data.limit + ' problems are counted.',
-					'Narrow the filter or the period for complete figures.'
+					'Narrow the filter' + (data.history ? ' or the period' : '') + ' for complete figures.'
 				]
 			)
 			: null;
@@ -504,8 +518,8 @@
 		const center = size / 2;
 		const chart = svg('svg', {viewBox: '0 0 ' + size + ' ' + size, class: 'bp-chart bp-donut', role: 'group'});
 		const tip = (severity) => [severity_names[severity],
-			plural(data.severities[severity].new, 'new problem') + ' (' + percent(data.severities[severity].new, total) + ')',
-			data.severities[severity].unresolved + ' unresolved'
+			plural(data.severities[severity].new, data.history ? 'new problem' : 'problem') + ' (' + percent(data.severities[severity].new, total) + ')',
+			...(data.history ? [data.severities[severity].unresolved + ' unresolved'] : [])
 		];
 		let angle = 0;
 
@@ -533,13 +547,15 @@
 			)
 		);
 
-		const head = el('tr', '', el('th'), el('th', 'bp-num', 'New'), el('th', 'bp-num', 'Unresolved'));
+		const head = el('tr', '', el('th'), el('th', 'bp-num', data.history ? 'New' : 'Problems'),
+			data.history ? el('th', 'bp-num', 'Unresolved') : null
+		);
 		const rows = SEVERITIES_DESC.map((severity) => {
 			const {new: count, unresolved} = data.severities[severity];
 			const row = el('tr', count ? '' : 'bp-dim',
 				el('td', '', swatch(severity_colors[severity]), severity_names[severity]),
 				el('td', 'bp-num', String(count)),
-				el('td', 'bp-num', String(unresolved))
+				data.history ? el('td', 'bp-num', String(unresolved)) : null
 			);
 
 			return count ? interactive(row, tip(severity), severityAction(severity)) : row;
@@ -554,7 +570,8 @@
 	/* Panels: time                                                                                               */
 	/* ---------------------------------------------------------------------------------------------------------- */
 
-	function durationsChart(bands) {
+	// History: resolved and unresolved problems; otherwise all together.
+	function durationsChart(bands, history) {
 		const max = Math.max(1, ...bands.map((band) => band.resolved + band.unresolved));
 		const columns = bands.map((band, i) => {
 			const total = band.resolved + band.unresolved;
@@ -562,7 +579,7 @@
 
 			for (const key of ['unresolved', 'resolved']) {
 				if (band[key]) {
-					const part = el('div', 'bp-dur-' + key);
+					const part = el('div', 'bp-dur-' + (history ? key : 'resolved'));
 
 					part.style.flexGrow = band[key];
 					bar.append(part);
@@ -576,18 +593,21 @@
 				el('div', 'bp-dur', el('div', 'bp-dur-plot', el('span', 'bp-dur-count', total ? String(total) : ''), bar),
 					el('div', 'bp-dur-label', el('b', '', DURATION_LABELS[i][0]), DURATION_LABELS[i][1])
 				),
-				[DURATION_LABELS[i].join(' '), plural(total, 'problem'), band.resolved + ' resolved',
-					band.unresolved + ' unresolved (time passed until now)'
-				]
+				[DURATION_LABELS[i].join(' '), plural(total, 'problem'), ...(history
+					? [band.resolved + ' resolved', band.unresolved + ' unresolved (time passed until now)']
+					: []
+				)]
 			);
 		});
 
 		return [
 			el('div', 'bp-durations', ...columns),
-			el('div', 'bp-legend',
-				el('span', '', el('span', 'bp-swatch bp-dur-resolved'), 'Resolved'),
-				el('span', '', el('span', 'bp-swatch bp-dur-unresolved'), 'Unresolved')
-			)
+			history
+				? el('div', 'bp-legend',
+					el('span', '', el('span', 'bp-swatch bp-dur-resolved'), 'Resolved'),
+					el('span', '', el('span', 'bp-swatch bp-dur-unresolved'), 'Unresolved')
+				)
+				: null
 		];
 	}
 
@@ -1008,8 +1028,11 @@
 		return null;
 	}
 
-	// The action is available if check(form) is true; set(form) changes the fields before Apply.
-	function filterAction(check, set) {
+	/*
+	 * The action is available if check(form) is true. set(form) changes the fields before Apply and returns the function
+	 * that restores them (same fields only: the rest of the filter can change in the meantime).
+	 */
+	function filterAction(label, check, set) {
 		const parts = filterParts();
 
 		if (!parts || !check(parts.form)) {
@@ -1018,7 +1041,9 @@
 
 		return () => {
 			try {
-				set(parts.form);
+				const undo = set(parts.form);
+
+				pushUndo({label, form: parts.form, undo, apply: true});
 				parts.apply.click();
 			}
 			catch (error) {
@@ -1027,10 +1052,91 @@
 		};
 	}
 
+	/*
+	 * Undo: the button, or Back in the browser (one history entry per click; the native filter only replaces the URL of
+	 * the current entry).
+	 */
+	function historyIndex(state) {
+		return state && typeof state === 'object' && Number.isInteger(state.bigpicture) ? state.bigpicture : 0;
+	}
+
+	function pushUndo(entry) {
+		history_index++;
+		window.history.pushState({...window.history.state, bigpicture: history_index}, '', window.location.href);
+		undo_stack.push({...entry, index: history_index});
+		updateUndoButton();
+	}
+
+	// Only the filters of the selected filter tab.
+	function updateUndoButton() {
+		const parts = filterParts();
+
+		// Not known yet while the page loads.
+		if (parts && undo_stack.some((entry) => entry.form !== parts.form)) {
+			undo_stack = [];
+		}
+
+		const last = undo_stack[undo_stack.length - 1];
+
+		undo_button.parentElement.hidden = !last || !active;
+		undo_button.title = last ? 'Undo: ' + last.label : '';
+	}
+
+	function undoLast() {
+		const last = undo_stack[undo_stack.length - 1];
+
+		if (!last) {
+			return;
+		}
+
+		if (historyIndex(window.history.state) === last.index) {
+			window.history.back();
+		}
+		else {
+			runUndo([undo_stack.pop()]);
+		}
+	}
+
+	function onPopState(index) {
+		const back = index < history_index;
+
+		history_index = index;
+
+		const entries = [];
+
+		while (back && undo_stack.length && undo_stack[undo_stack.length - 1].index > index) {
+			entries.push(undo_stack.pop());
+		}
+
+		runUndo(entries);
+	}
+
+	// Last change first. Without entries (Forward, or Back after a page reload) the URL gets the current filter again.
+	function runUndo(entries) {
+		const parts = filterParts();
+
+		if (!parts) {
+			return;
+		}
+
+		try {
+			entries.forEach((entry) => entry.form === parts.form && entry.undo());
+		}
+		catch (error) {
+			console.warn(LOG, 'undo failed', error);
+		}
+
+		if (!entries.length || entries.some((entry) => entry.apply)) {
+			parts.apply.click();
+		}
+
+		updateUndoButton();
+	}
+
 	function severityAction(severity) {
 		const boxes = (form) => [...form.querySelectorAll('input[type="checkbox"][name^="severities["]')];
 
-		return filterAction(
+		return filterAction(severity_names[severity],
 			(form) => {
 				const own = boxes(form);
 				const checked = own.filter((box) => box.checked);
@@ -1039,7 +1145,13 @@
 				return own.some((box) => box.value === String(severity))
 					&& !(checked.length === 1 && checked[0].value === String(severity));
 			},
-			(form) => boxes(form).forEach((box) => box.checked = box.value === String(severity))
+			(form) => {
+				const before = boxes(form).map((box) => box.checked);
+
+				boxes(form).forEach((box) => box.checked = box.value === String(severity));
+
+				return () => boxes(form).forEach((box, i) => box.checked = before[i]);
+			}
 		);
 	}
 
@@ -1052,7 +1164,7 @@
 			return null;
 		}
 
-		return filterAction(
+		return filterAction(item.name,
 			(form) => {
 				const node = field(form);
 
@@ -1065,8 +1177,18 @@
 				return !(current.length === 1 && String(current[0].id) === item.id);
 			},
 			(form) => {
-				$(field(form)).multiSelect('clean');
-				$(field(form)).multiSelect('addData', [item]);
+				const set = (items) => {
+					$(field(form)).multiSelect('clean');
+
+					if (items.length) {
+						$(field(form)).multiSelect('addData', items);
+					}
+				};
+				const before = ($(field(form)).multiSelect('getData') || []).map((row) => ({...row}));
+
+				set([item]);
+
+				return () => set(before);
 			}
 		);
 	}
@@ -1085,7 +1207,7 @@
 
 	// Adds the condition "tag equals value".
 	function tagAction(tag, value) {
-		return filterAction(
+		return filterAction(tag + ': ' + value,
 			(form) => {
 				const rows = tagRows(form).filter((row) => row.tag.value !== '');
 				const evaltype = form.querySelector('[name="evaltype"]:checked');
@@ -1112,24 +1234,54 @@
 				}
 
 				row.tag.value = tag;
+				const operator = row.operator.value;
+
 				row.operator.value = TAG_EQUAL;
 				row.value.value = value;
+
+				return () => {
+					const rows = tagRows(form);
+					const own = rows.find((other) => other.tag.value === tag && other.operator.value === TAG_EQUAL
+						&& other.value.value === value
+					);
+
+					if (!own) {
+						return;
+					}
+
+					const remove = own.tag.closest('.form_row').querySelector('.element-table-remove');
+
+					if (rows.length > 1 && remove) {
+						remove.click();
+					}
+					else {
+						own.tag.value = '';
+						own.operator.value = operator;
+						own.value.value = '';
+					}
+				};
 			}
 		);
 	}
 
 	function ackAction() {
-		return filterAction(
+		const set = (form, value) => {
+			const radio = form.querySelector('[name="acknowledgement_status"][value="' + value + '"]');
+
+			radio.checked = true;
+			radio.dispatchEvent(new Event('change', {bubbles: true}));
+		};
+
+		return filterAction('Acknowledged',
 			(form) => {
 				const current = form.querySelector('[name="acknowledgement_status"]:checked');
 
 				return current && current.value === ACK_ALL;
 			},
 			(form) => {
-				const radio = form.querySelector('[name="acknowledgement_status"][value="' + ACK_ACKNOWLEDGED + '"]');
+				set(form, ACK_ACKNOWLEDGED);
 
-				radio.checked = true;
-				radio.dispatchEvent(new Event('change', {bubbles: true}));
+				return () => set(form, ACK_ALL);
 			}
 		);
 	}
@@ -1146,6 +1298,21 @@
 			return null;
 		}
 
-		return () => $.publish('timeselector.rangechange', {from: item.select_from, to: item.select_to});
+		return () => {
+			const [from, to] = ['from', 'to'].map((id) => document.querySelector('.tabfilter-container [id="' + id + '"]'));
+
+			if (from && to) {
+				const before = {from: from.value, to: to.value};
+
+				pushUndo({
+					label: item.label,
+					form: parts.form,
+					undo: () => $.publish('timeselector.rangechange', before),
+					apply: false
+				});
+			}
+
+			$.publish('timeselector.rangechange', {from: item.select_from, to: item.select_to});
+		};
 	}
 })();

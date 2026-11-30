@@ -41,6 +41,7 @@ html.bp-active #flickerfreescreen_problem {
 	--bp-series-8: #e66767;
 }
 
+.bp-undo-item[hidden],
 .bp-view [hidden],
 .bp-view[hidden] {
 	display: none;

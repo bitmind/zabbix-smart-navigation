@@ -94,8 +94,7 @@ The same release works on [Zabbix 7.0](#zabbix-70) and 8.0.
 ### Big picture
 
 - *Monitoring › Problems*: the **Big picture** button, next to *Export to CSV*, shows the statistics of the problems
-  that match the filter (all the pages of the list) in place of the list; **Problem list** goes back to the list. For
-  now only with *Show: History*.
+  that match the filter (all the pages of the list) in place of the list; **Problem list** goes back to the list.
 - The filter and the time selector stay in view: the statistics are updated when the filter is applied, the filter tab
   or the time changes, and with the refresh interval of the user (at least one minute).
 - Statistics, severity, top hosts (click the name for the host menu, the number or the bar to filter), timeline, top host
@@ -104,6 +103,9 @@ The same release works on [Zabbix 7.0](#zabbix-70) and 8.0.
 - Click a severity, host group, trigger, host, tag value, time interval or *Acknowledged*: the value is set in the
   filter. A value is not clickable when the native filter cannot narrow the list to it: e.g. a tag already in the
   filter, tags combined with *Or*, the time with a custom time period in the saved filter, durations.
+- **Undo filter** (or Back in the browser) undoes the last click, one at a time.
+- *Show: History*: problems started in the period. *Recent problems* and *Problems* have no period: the timeline starts at
+  the oldest problem, and there are no figures on resolved, unresolved and closed problems.
 - At most *Limit for search and filter results* problems (the newest ones): beyond it, a note is shown in *Statistics* and the
   timeline starts at the oldest counted one.
 - *New problems* = all the problems of the list; *Unresolved* = still open now (so is their duration); *Closed*
@@ -117,7 +119,7 @@ The same release works on [Zabbix 7.0](#zabbix-70) and 8.0.
 
 | Version | Changes |
 |---|---|
-| 1.28.0 | New module **Big picture** (`big-picture/`): statistics on the filtered problems, in place of the list of *Monitoring › Problems* (*Show: History* only, see [Big picture](#big-picture)). Panel on *Monitoring › Problems*: with *History* the counters follow the period of the time selector; on 8.0 all the filter fields are applied again (they fell back to the main ones). |
+| 1.28.0 | New module **Big picture** (`big-picture/`): statistics on the filtered problems, in place of the list of *Monitoring › Problems* (see [Big picture](#big-picture)). Panel on *Monitoring › Problems*: with *History* the counters follow the period of the time selector; on 8.0 all the filter fields are applied again (they fell back to the main ones). |
 | 1.27.0 | **Data collection › Hosts › Items**: the item subfilter in the panel, as on Latest data (see [Items subfilter](#items-subfilter)); `config.json`: `pages.data_collection_items`. **Dashboard menu**: `Menu/Submenu/Dashboard` (third level), `//` as a literal slash, the first five dashboards on top when no dashboard has a menu, long names cut (first level: 15 characters); on a dashboard, previous / next buttons in the navigation line (disabled while editing); *All dashboards*: action menu, owner, sharing, inline rename. |
 | 1.26.0 | New module **Smart navigation dashboard menu** (`dashboard-menu/`): *Dashboards* in the main menu becomes a submenu, dashboards named `Menu/Dashboard` grouped by menu, plus *All dashboards* and *Other* (see [Dashboard menu](#dashboard-menu)). |
 | 1.25.0 | Renamed **Smart navigation panels for Zabbix**: modules *Smart navigation panels* and *Smart navigation widget* (the widget type is still *Host group tree*). Only the display names change: module ids, folders and settings are the same, nothing to do after the upgrade. |

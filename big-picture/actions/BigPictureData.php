@@ -67,10 +67,7 @@ class BigPictureData extends CController {
 
 			$filter = self::getFilter($params);
 
-			$this->respond($filter['show'] == TRIGGERS_OPTION_ALL
-				? $this->getStatistics($filter)
-				: ['supported' => false]
-			);
+			$this->respond($this->getStatistics($filter));
 		}
 		catch (Throwable $e) {
 			error_log('[big-picture] '.$e->getMessage().' ('.$e->getFile().':'.$e->getLine().')');
@@ -93,17 +90,27 @@ class BigPictureData extends CController {
 
 		[$problems, $truncated] = self::getProblems($filter, $limit);
 
-		// The future part of the period (for example "this month") is always empty.
-		$till = max($filter['from'], min($filter['to'], $now));
+		$history = $filter['show'] == TRIGGERS_OPTION_ALL;
+		$from = $filter['from'];
+		$till = $now;
 
-		// Search limit: what comes before the oldest counted problem is unknown, not empty.
-		$from = $truncated && $problems ? max($filter['from'], min(array_column($problems, 'clock'))) : $filter['from'];
+		if ($history) {
+			// The future part of the period (for example "this month") is always empty.
+			$till = max($from, min($filter['to'], $now));
+		}
+
+		// Problems and recent problems have no period. Search limit: what comes before the oldest counted problem is
+		// unknown, not empty.
+		if (($truncated || !$history) && $problems) {
+			$oldest = min(array_column($problems, 'clock'));
+			$from = $history ? max($from, $oldest) : min($oldest, $now);
+		}
 
 		$hosts = self::getHosts($problems);
 		$component = Statistics::tagValues($problems, $config['component_tag']);
 
 		return [
-			'supported' => true,
+			'history' => $history,
 			// Seconds, 0 = no automatic refresh.
 			'refresh' => (int) CWebUser::getRefresh(),
 			'truncated' => $truncated,
