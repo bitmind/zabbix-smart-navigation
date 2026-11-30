@@ -609,11 +609,17 @@ tr.bp-link:focus-visible,
 }
 
 /* Problems of a bar of the timeline. */
+.bp-pop .opdata,
+.bp-pop .latest-values {
+	max-width: 260px;
+	overflow-wrap: anywhere;
+}
+
 .bp-pop {
 	position: fixed;
 	z-index: 900;
 	box-sizing: border-box;
-	max-width: min(1100px, calc(100vw - 16px));
+	max-width: min(1300px, calc(100vw - 16px));
 	overflow: auto;
 	padding: 8px 10px;
 	border: 1px solid var(--bp-axis);
@@ -624,6 +630,10 @@ tr.bp-link:focus-visible,
 }
 
 .bp-pop-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 2px 14px;
 	margin-bottom: 4px;
 }
 

@@ -7,6 +7,7 @@ use APP;
 use CArrayHelper;
 use CController;
 use CControllerResponseData;
+use CMacrosResolverHelper;
 use CRoleHelper;
 use CWebUser;
 use RuntimeException;
@@ -60,8 +61,8 @@ class BigPictureProblems extends CController {
 	}
 
 	/**
-	 * @return array  ['html' => table, 'durations' => one per row: null, or the duration of a resolved problem (the
-	 *                native table shows the time passed until now)]
+	 * @return array  ['html' => table, 'recovery_label' => header, 'recoveries' => one per row: null, or ['time',
+	 *                'duration'] of a resolved problem (the duration of the native table is the time passed until now)]
 	 */
 	private function getProblems(): array {
 		$problems = self::checked(API::Event()->get([
@@ -77,8 +78,9 @@ class BigPictureProblems extends CController {
 			'preservekeys' => true
 		]));
 		$triggers = self::checked(API::Trigger()->get([
-			'output' => ['priority', 'manual_close'],
+			'output' => ['priority', 'manual_close', 'expression', 'recovery_mode', 'recovery_expression', 'opdata'],
 			'selectHosts' => ['hostid', 'name'],
+			'selectFunctions' => ['itemid'],
 			'triggerids' => array_values(array_unique(array_column($problems, 'objectid'))),
 			'preservekeys' => true
 		]));
@@ -92,6 +94,8 @@ class BigPictureProblems extends CController {
 			CArrayHelper::sort($trigger['hosts'], ['name']);
 		}
 		unset($trigger);
+
+		$triggers = self::addItems($triggers);
 
 		CArrayHelper::sort($problems, [
 			['field' => 'clock', 'order' => ZBX_SORT_DOWN],
@@ -116,7 +120,7 @@ class BigPictureProblems extends CController {
 		require_once APP::getRootDir().'/include/blocks.inc.php';
 
 		$table = makeProblemsPopup($problems, $triggers, ['all_actions' => $actions['data'], 'users' => $users],
-			['show_suppressed' => 1], [
+			['show_suppressed' => 1, 'show_opdata' => OPERATIONAL_DATA_SHOW_SEPARATELY], [
 				'ui_problems' => true,
 				'add_comments' => CWebUser::checkAccess(CRoleHelper::ACTIONS_ADD_PROBLEM_COMMENTS),
 				'change_severity' => CWebUser::checkAccess(CRoleHelper::ACTIONS_CHANGE_SEVERITY),
@@ -126,10 +130,37 @@ class BigPictureProblems extends CController {
 			]
 		);
 
-		return ['html' => $table->toString(), 'durations' => self::getDurations($problems)];
+		return [
+			'html' => $table->toString(),
+			'recovery_label' => _('Recovery time'),
+			'recoveries' => self::getRecoveries($problems)
+		];
 	}
 
-	private static function getDurations(array $problems): array {
+	// Items of the triggers, in the order of the expression: operational data not set in the trigger = latest values.
+	private static function addItems(array $triggers): array {
+		$items = $triggers
+			? CArrayHelper::renameObjectsKeys(self::checked(API::Item()->get([
+				'output' => ['itemid', 'hostid', 'name_resolved', 'key_', 'value_type', 'units'],
+				'selectValueMap' => ['mappings'],
+				'triggerids' => array_keys($triggers),
+				'webitems' => true,
+				'preservekeys' => true
+			])), ['name_resolved' => 'name'])
+			: [];
+
+		foreach ($triggers as &$trigger) {
+			$trigger['items'] = array_values(array_intersect_key($items,
+				array_flip(array_column($trigger['functions'], 'itemid'))
+			));
+			unset($trigger['functions']);
+		}
+		unset($trigger);
+
+		return CMacrosResolverHelper::sortItemsByExpressionOrder($triggers);
+	}
+
+	private static function getRecoveries(array $problems): array {
 		$r_eventids = array_filter(array_column($problems, 'r_eventid'));
 		$r_events = $r_eventids
 			? self::checked(API::Event()->get([
@@ -140,15 +171,22 @@ class BigPictureProblems extends CController {
 				'preservekeys' => true
 			]))
 			: [];
-		$durations = [];
+		$today = strtotime('today');
+		$recoveries = [];
 
 		foreach ($problems as $problem) {
-			$durations[] = array_key_exists($problem['r_eventid'], $r_events)
-				? zbx_date2age($problem['clock'], $r_events[$problem['r_eventid']]['clock'])
+			$r_clock = $r_events[$problem['r_eventid']]['clock'] ?? null;
+
+			// Format of the native Time column.
+			$recoveries[] = $r_clock !== null
+				? [
+					'time' => zbx_date2str($r_clock >= $today ? TIME_FORMAT_SECONDS : DATE_TIME_FORMAT_SECONDS, $r_clock),
+					'duration' => zbx_date2age($problem['clock'], $r_clock)
+				]
 				: null;
 		}
 
-		return $durations;
+		return $recoveries;
 	}
 
 	// API calls return false on error.
