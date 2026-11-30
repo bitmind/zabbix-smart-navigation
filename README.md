@@ -135,7 +135,7 @@ Independent tweaks of the frontend. Each one has an id, which is also its option
 
 On these pages: *Dashboards › All dashboards*; *Monitoring › Problems*, *Hosts*, *Latest data*, *Maps*; *Services › Services*,
 *SLA*; *Reports › Scheduled reports*; *Data collection › Template groups*, *Host groups*, *Templates*, *Hosts*, *Maintenance*,
-*Discovery*; *Alerts* (all the pages); *Administration › Proxy groups*, *Proxies*.
+*Discovery*; *Alerts* (all the pages); *Users › User groups*, *User roles*, *API tokens*, *Devices*; *Administration › Proxy groups*, *Proxies*.
 
 1. `improved_field_names`: *Name* says of what: *Host name*, *Item name*, *Map name*, ... in the filter, *Host*, *Item*, *Map*, ...
    in the list header. Filters: *Host tags* (Hosts), *Problem tags* (Problems). List of Problems: *Time/Details*.

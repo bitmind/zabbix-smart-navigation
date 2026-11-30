@@ -183,6 +183,26 @@ window.UsabilityPackPages = (function () {
 		'mediatype.list': nameList('media-types-form', 'Media type', {fields: [radio('filter_status', '-1')]}),
 		'script.list': nameList('scriptsForm', 'Script', {fields: [radio('filter_scope', '-1')]}),
 
+		// Users > User groups, User roles, API tokens, Devices (8.0, no name in the filter)
+		'usergroup.list': nameList('usergroups_form', 'User group', {fields: [radio('filter_user_status', '-1')]}),
+		'userrole.list': nameList('userroles_form', 'User role'),
+		'token.list': nameList('token_form', 'API token', {
+			fields: [
+				{type: 'multiselect', prefix: 'filter_userids_'},
+				{type: 'checkbox', name: 'filter_expires_state', off: false, text: ['filter_expires_days', 'days']},
+				{type: 'multiselect', prefix: 'filter_creator_userids_'},
+				radio('filter_status', '-1')
+			]
+		}),
+		'user.device.list': nameList('devices', 'Device', {
+			fields: [
+				{type: 'multiselect', prefix: 'filter_userids_'},
+				{type: 'multiselect', prefix: 'filter_roleids_'},
+				{type: 'multiselect', prefix: 'filter_usrgrpids_'},
+				radio('filter_status', '-1')
+			]
+		}),
+
 		// Administration > Proxy groups, Proxies
 		'proxygroup.list': nameList('proxy_group_list', 'Proxy group', {fields: [radio('filter_state', '-1')]}),
 		'proxy.list': nameList('proxy_list', 'Proxy', {
