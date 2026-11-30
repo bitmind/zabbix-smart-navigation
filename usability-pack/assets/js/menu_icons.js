@@ -1,12 +1,12 @@
 /*
- * menu_icons: icon before the titles of the host and item context menus.
+ * menu_icons: icon before the titles of the host, item and problem context menus.
  */
 (function () {
 	'use strict';
 
 	const up = window.UsabilityPack;
 
-	const MENUS = ['host', 'item'];
+	const MENUS = ['host', 'item', 'trigger'];
 
 	// Native title -> native icon.
 	const ICONS = {
@@ -14,7 +14,10 @@
 		'Configuration': 'zi-wrench-alt',
 		'Links': 'zi-link-external',
 		'Scripts': 'zi-command',
-		'Actions': 'zi-play'
+		'Actions': 'zi-play',
+		// Native icons of symptoms and of suppressed problems.
+		'Problem': 'zi-arrow-right-top',
+		'Maintenance': 'zi-eye-off'
 	};
 
 	if (!up.page) {

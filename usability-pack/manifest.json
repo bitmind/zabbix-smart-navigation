@@ -5,5 +5,11 @@
 	"namespace": "UsabilityPack",
 	"version": "1.29.0",
 	"author": "bitmind",
-	"description": "A collection of small changes and additions to the Zabbix frontend that make it easier to use. Each one can be enabled or disabled in config.json."
+	"description": "A collection of small changes and additions to the Zabbix frontend that make it easier to use. Each one can be enabled or disabled in config.json.",
+	"actions": {
+		"usabilitypack.menu": {
+			"class": "UsabilityPackMenu",
+			"layout": "layout.json"
+		}
+	}
 }

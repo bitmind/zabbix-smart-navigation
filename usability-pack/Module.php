@@ -28,17 +28,17 @@ class Module extends CModule {
 		'severity_colors' => ['default' => true, 'js' => ['severity_colors.js'],
 			'css' => ['severity_colors.css']
 		],
-		'update_icon' => ['default' => true, 'js' => ['update_icon.js'], 'css' => ['update_icon.css']],
-		'short_duration' => ['default' => true, 'js' => ['short_duration.js']]
+		'short_duration' => ['default' => true, 'js' => ['short_duration.js']],
+		'problem_menu' => ['default' => true, 'js' => ['problem_menu.js']]
 	];
 
 	// Pages and helpers, loaded before the tweaks.
 	private const COMMON_JS = ['pages.js', 'usability-pack.js'];
 
 	// Native labels used by the tweaks (UsabilityPack.text()), translated by the catalog of the frontend if they are there.
-	private const STRINGS = ['Actions', 'Configuration', 'Duration', 'Host', 'Host name', 'Host status', 'Host tags',
-		'Item', 'Item name', 'Last value', 'Links', 'Name', 'Problem', 'Problem tags',
-		'Scripts', 'Update', 'View'
+	private const STRINGS = ['Actions', 'Configuration', 'Duration', 'Execute now', 'History', 'History/Graphs', 'Host',
+		'Host name', 'Host status', 'Host tags', 'Item', 'Item name', 'Last value', 'Links', 'Maintenance', 'Name',
+		'Problem', 'Problem tags', 'Scripts', 'Time', 'Time/Details', 'Unexpected server error.', 'View'
 	];
 
 	// Called by the page layouts of 7.0 and 8.0. The manifest has no assets.

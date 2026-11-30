@@ -15,7 +15,8 @@
 	const ICONS = {
 		host: ['zi-server', 'zi-inventory'],
 		item: ['zi-reports'],
-		problem: ['zi-circle-warning']
+		info: ['zi-circle-info'],
+		actions: ['zi-bullet-right']
 	};
 
 	// The native one is Courier New: too thin.

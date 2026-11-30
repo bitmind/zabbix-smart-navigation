@@ -9,7 +9,7 @@
 	// 2. Icons in the list headers, tinted columns, monospaced last values, no empty tag row in the filter.
 	"improved_readability": true,
 
-	// 3. Icons before the titles of the host and item context menus.
+	// 3. Icons before the titles of the host, item and problem context menus.
 	"menu_icons": true,
 
 	// 4. Filter fields that are set in bold; an empty list shows the active filters.
@@ -18,9 +18,9 @@
 	// 5. Severities of the filter: colored mark before the name.
 	"severity_colors": true,
 
-	// 6. "Update" links as a pencil, on the row under the mouse or selected.
-	"update_icon": true,
+	// 6. At most two units in the durations ("10h 56m").
+	"short_duration": true,
 
-	// 7. At most two units in the durations ("10h 56m").
-	"short_duration": true
+	// 7. Context menu of the problems: History/Graphs, tooltips, Update problem, Execute now.
+	"problem_menu": true
 }

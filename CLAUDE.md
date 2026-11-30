@@ -56,7 +56,7 @@ big-picture/                         Big picture -> <frontend>/modules/big-pictu
   includes/Statistics.php            pure computations, tested
   assets/js/big-picture.js           button, view in place of the list, SVG charts, filter on click
 usability-pack/                      Usability pack -> <frontend>/modules/usability-pack
-  manifest.json                      id usability_pack, namespace UsabilityPack, no assets
+  manifest.json                      id usability_pack, namespace UsabilityPack, action usabilitypack.menu, no assets
   config.json                        "<tweak id>": true|false
   Module.php                         TWEAKS, getAssets()
   assets/js/<id>.js, assets/css/<id>.css
@@ -271,6 +271,9 @@ disabled pages build nothing and only call the endpoint with `config_only=1`; if
 - Shared helpers in `usability-pack.js` (`window.UsabilityPack`): translated native labels (`text()`, strings in
   `Module::STRINGS` through `getTranslationStrings()`), `onChange()` (one MutationObserver: callbacks run before painting
   and must be idempotent), `columns()` (8.0 datatable and 7.0 table), `fieldLabel()` (form grid and old form list).
+- `problem_menu`: `$.ajaxPrefilter` sends `menu.popup` of type trigger to `usabilitypack.menu` (extends
+  `CControllerMenuPopup`, adds the executable items and the CSRF token of `item.execute`) with `show_update_problem`; the global
+  `getMenuPopupTrigger()` is wrapped, so the sections are changed before the native menu is drawn.
 - Icons: native icon font classes `zi-*` (check they exist in 7.0).
 - One IIFE per tweak, independent of the others; it exits at once on the pages it does not handle.
 - Existing installations keep their `config.json`: an id missing there uses the default of `TWEAKS`.
