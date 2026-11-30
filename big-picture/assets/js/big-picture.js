@@ -1232,9 +1232,13 @@
 		dom.pop.style.top = (is_below ? area.bottom : area.top - height) + 'px';
 	}
 
-	// Days: only one label when the interval starts and ends on the same day.
+	// Days: only one label when the interval starts and ends on the same day. Hours: only one date.
 	function interval(first, last) {
-		return first.label === last.label_to ? first.label : first.label + ' \u2013 ' + last.label_to;
+		if (first.label === last.label_to) {
+			return first.label;
+		}
+
+		return first.label + ' \u2013 ' + (first.date && first.date === last.date_to ? last.time_to : last.label_to);
 	}
 
 	function severityLegend(severities) {

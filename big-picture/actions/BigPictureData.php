@@ -401,7 +401,17 @@ class BigPictureData extends CController {
 
 		foreach ($data['items'] as &$item) {
 			$item['label'] = zbx_date2str($format[0], $item['from']);
-			$item['label_to'] = zbx_date2str($format[0], is_int($data['step']) ? $item['to'] + 1 : $item['to']);
+			$end = is_int($data['step']) ? $item['to'] + 1 : $item['to'];
+
+			$item['label_to'] = zbx_date2str($format[0], $end);
+
+			// The end without the date, when it is the one of the start.
+			if (is_int($data['step'])) {
+				$item['date'] = date('Y-m-d', $item['from']);
+				$item['date_to'] = date('Y-m-d', $end);
+				$item['time_to'] = zbx_date2str(TIME_FORMAT, $end);
+			}
+
 			$item['short'] = zbx_date2str($format[1], $item['from']);
 
 			// Hours and minutes: the date at the first bar of each day.
