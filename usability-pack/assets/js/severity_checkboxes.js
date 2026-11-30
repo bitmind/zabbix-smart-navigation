@@ -1,5 +1,5 @@
 /*
- * severity_checkboxes: the severities of the filter as colored checkboxes on one row, with the name in the tooltip.
+ * severity_checkboxes: the severities of the filter as colored checkboxes.
  */
 (function () {
 	'use strict';
@@ -26,11 +26,7 @@
 	});
 
 	function decorate(box) {
-		const item = box.closest('li');
-
-		// On the whole item: the native checkbox is over its label.
-		item.title = item.textContent.trim();
-		item.style.setProperty('--up-severity', color(CLASSES[box.value]));
+		box.closest('li').style.setProperty('--up-severity', color(CLASSES[box.value]));
 	}
 
 	function color(class_name) {
