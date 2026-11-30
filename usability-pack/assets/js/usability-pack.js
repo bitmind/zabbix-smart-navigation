@@ -122,12 +122,14 @@ window.UsabilityPack = (function () {
 			}
 		},
 
-		// Forms of the filter tabs.
+		// Forms of the filter tabs, or of the filter of the pages without tabs.
 		filterForms() {
-			return [...document.querySelectorAll('.tabfilter-container .tabfilter-content-container form')];
+			return [...document.querySelectorAll('.tabfilter-container .tabfilter-content-container form, '
+				+ 'form[name="zbx_filter"]'
+			)];
 		},
 
-		// Form of the selected filter tab.
+		// Form of the selected filter tab, or of the filter.
 		filterForm() {
 			for (const label of document.querySelectorAll('.tabfilter-container .tabfilter-item-label.selected')) {
 				const content = label.dataset.target ? document.getElementById(label.dataset.target) : null;
@@ -138,7 +140,14 @@ window.UsabilityPack = (function () {
 				}
 			}
 
-			return null;
+			return document.querySelector('.tabfilter-container') ? null : document.querySelector('form[name="zbx_filter"]');
+		},
+
+		// Native button Apply of the filter.
+		applyButton() {
+			return document.querySelector('.tabfilter-container button[name="filter_apply"], '
+				+ 'form[name="zbx_filter"] button[name="filter_set"]'
+			);
 		},
 
 		fieldNode(form, field) {

@@ -29,5 +29,8 @@
 
 	// 9. Number of problems next to "Show symptoms" and "Show suppressed problems" (one more query per filter change and minute,
 	// while the filter is open).
-	"hidden_problem_counts": true
+	"hidden_problem_counts": true,
+
+	// 10. Agent encryption "None" in grey.
+	"encryption_none": true
 }

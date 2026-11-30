@@ -17,7 +17,8 @@
 
 	const TYPES = {
 		multiselect: {
-			values: (node) => [...node.querySelectorAll('.multiselect-list > li')]
+			// Disabled: a field that depends on another one.
+			values: (node) => [...node.querySelectorAll('.multiselect-list:not(.disabled) > li')]
 				.map((item) => item.dataset.label || item.textContent.trim()),
 			clear: (node) => window.jQuery(node).multiSelect('clean')
 		},
@@ -209,7 +210,7 @@
 
 	// Native Apply.
 	function apply() {
-		const button = document.querySelector('.tabfilter-container button[name="filter_apply"]');
+		const button = up.applyButton();
 
 		if (button) {
 			button.click();

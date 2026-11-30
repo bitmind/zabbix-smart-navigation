@@ -15,7 +15,9 @@
 	const ICONS = {
 		host: ['zi-server', 'zi-inventory'],
 		item: ['zi-reports'],
-		info: ['zi-circle-info']
+		info: ['zi-circle-info'],
+		proxy: ['zi-proxy', 'zi-arrows-left-right'],
+		template: ['zi-copy']
 	};
 
 	// The native one is Courier New: too thin.
@@ -141,7 +143,7 @@
 
 		const table = rowTables().find((other) => other.contains(button));
 
-		if (button.name === 'filter_apply') {
+		if (button === up.applyButton()) {
 			rowTables().forEach((other) => opened_tables.delete(other));
 		}
 		else if (table && ['tags_add', 'inventory_add'].includes(button.name)) {

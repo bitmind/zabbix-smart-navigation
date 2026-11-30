@@ -3,8 +3,9 @@
  *
  * Page (action) -> {
  *     list: selectors of the list, 8.0 (datatable) and 7.0 (table),
- *     columns: {native label: {label: new label, icon: 'host' | 'item' | 'info', tint: light background,
- *         mono: monospaced, update: link "Update", duration: times such as "1h 2m 3s"}},
+ *     columns: {native label: {label: new label, icon: 'host' | 'item' | 'info' | 'proxy' | 'template',
+ *         tint: light background, mono: monospaced, update: link "Update", duration: times such as "1h 2m 3s",
+ *         encryption: "None" is off}},
  *     fields: fields of the filter that select the rows (not the ones that change the look of the list):
  *         {type, name or prefix, off: value when not set, label: new label of the field,
  *         text: for a checkbox, field with its value and unit},
@@ -83,6 +84,31 @@ window.UsabilityPackPages = (function () {
 			reset_all: true,
 			problem_menu: true,
 			hidden_problem_counts: true
+		},
+
+		// Data collection > Hosts
+		'host.list': {
+			list: ['#datatable-hosts', 'form[name="hosts"] .list-table'],
+			columns: {
+				'Name': {label: 'Host name', icon: 'host'},
+				'Proxy': {icon: 'proxy'},
+				'Templates': {icon: 'template'},
+				'Agent encryption': {encryption: true}
+			},
+			fields: [
+				{type: 'multiselect', prefix: 'filter_groups_'},
+				{type: 'multiselect', prefix: 'filter_templates_'},
+				{type: 'text', name: 'filter_host', label: 'Host name'},
+				{type: 'text', name: 'filter_dns'},
+				{type: 'text', name: 'filter_ip'},
+				{type: 'text', name: 'filter_port'},
+				{type: 'radio', name: 'filter_status', off: '-1'},
+				{type: 'radio', name: 'filter_monitored_by', off: '-1'},
+				{type: 'multiselect', prefix: 'filter_proxyids_'},
+				{type: 'multiselect', prefix: 'filter_proxy_groupids_'},
+				{...TAGS, label: 'Host tags'}
+			],
+			reset_all: true
 		}
 	};
 })();

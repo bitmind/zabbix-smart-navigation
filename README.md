@@ -133,11 +133,12 @@ The same release works on [Zabbix 7.0](#zabbix-70) and 8.0.
 Independent tweaks of the frontend. Each one has an id, which is also its option in `usability-pack/config.json`:
 `"<id>": true` enables it, `"<id>": false` disables it (reload the page to apply). A disabled tweak loads nothing.
 
-For now on *Monitoring › Latest data*, *Hosts* and *Problems*.
+For now on *Monitoring › Latest data*, *Hosts* and *Problems*, *Data collection › Hosts*.
 
 1. `improved_field_names`: *Name* becomes *Item name* (Latest data) or *Host name* (Hosts) in the filter, *Item* or *Host*
-   in the list header; filters: *Host status*, *Host tags* (Hosts), *Problem tags* (Problems). List of Problems: *Time/Details*.
-2. `improved_readability`: an icon before *Host*, *Item* and *Time* in the list header; *Item* and *Last value* (Latest data)
+   in the list header; *Data collection › Hosts*: *Host name* in both. Filters: *Host status*, *Host tags* (Hosts), *Problem
+   tags* (Problems). List of Problems: *Time/Details*.
+2. `improved_readability`: an icon before *Host*, *Item*, *Time*, *Proxy* and *Templates* in the list header; *Item* and *Last value* (Latest data)
    with a light background (the one of the headers under the mouse); *Last value* in a monospaced font; in the filter, when
    there are no tags or no inventory fields, only *Add* is shown.
 3. `menu_icons`: in the host, item and problem context menus, an icon before *View*, *Configuration*, *Links*, *Scripts*,
@@ -157,6 +158,8 @@ For now on *Monitoring › Latest data*, *Hosts* and *Problems*.
 9. `hidden_problem_counts`: in the filter of Problems, next to *Show symptoms* and *Show suppressed problems*, the number of
    problems that match the rest of the filter and are shown only with that option; `+` = only the newest problems (at least
    10,000) are counted.
+10. `encryption_none`: in the list (*Data collection › Hosts*), *Agent encryption* *None* is grey instead of green, when it is the
+   only value.
 
 ## What's new
 

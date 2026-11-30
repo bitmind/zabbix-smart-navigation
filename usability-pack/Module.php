@@ -33,17 +33,18 @@ class Module extends CModule {
 		'update_on_hover' => ['default' => true, 'js' => ['update_on_hover.js'], 'css' => ['update_on_hover.css']],
 		'hidden_problem_counts' => ['default' => true, 'js' => ['hidden_problem_counts.js'],
 			'css' => ['hidden_problem_counts.css']
-		]
+		],
+		'encryption_none' => ['default' => true, 'js' => ['encryption_none.js']]
 	];
 
 	// Pages and helpers, loaded before the tweaks.
 	private const COMMON_JS = ['pages.js', 'usability-pack.js'];
 
 	// Native labels used by the tweaks (UsabilityPack.text()), translated by the catalog of the frontend if they are there.
-	private const STRINGS = ['Actions', 'Configuration', 'Duration', 'Execute items now', 'History', 'History/Graphs', 'Host',
-		'Host name', 'Host status', 'Host tags', 'Item', 'Item name', 'Last value', 'Links', 'Maintenance', 'Name',
-		'Problem', 'Problem tags', 'Scripts', 'Time', 'Time/Details', 'Unexpected server error.', 'Update',
-		'Update problem', 'View'
+	private const STRINGS = ['Actions', 'Agent encryption', 'Configuration', 'Duration', 'Execute items now', 'History',
+		'History/Graphs', 'Host', 'Host name', 'Host status', 'Host tags', 'Item', 'Item name', 'Last value', 'Links',
+		'Maintenance', 'Name', 'None', 'Problem', 'Problem tags', 'Proxy', 'Scripts', 'Templates', 'Time', 'Time/Details',
+		'Unexpected server error.', 'Update', 'Update problem', 'View'
 	];
 
 	// Called by the page layouts of 7.0 and 8.0. The manifest has no assets.
