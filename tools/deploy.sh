@@ -1,7 +1,7 @@
 #!/bin/sh
 # Copy the modules from a git ref (default HEAD) into a Zabbix "modules" folder (local or mounted):
 #   tools/deploy.sh <modules dir> [ref]
-# An existing config.json (hostgrouptree, big-picture) is kept (pass FORCE_CONFIG=1 to overwrite it).
+# An existing config.json (hostgrouptree, big-picture, usability-pack) is kept (pass FORCE_CONFIG=1 to overwrite it).
 # Committed files only: commit (or pass a ref) before deploying.
 set -eu
 
@@ -16,7 +16,7 @@ if [ ! -d "$dest" ] || { [ -z "$(ls -A "$dest")" ] && [ "${FORCE_EMPTY:-0}" != 1
 	exit 1
 fi
 
-for module in hostgrouptree hostgrouptree-widget dashboard-menu big-picture; do
+for module in hostgrouptree hostgrouptree-widget dashboard-menu big-picture usability-pack; do
 	mkdir -p "$dest/$module"
 
 	if [ -f "$dest/$module/config.json" ] && [ "${FORCE_CONFIG:-0}" != 1 ]; then

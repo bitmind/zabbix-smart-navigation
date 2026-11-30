@@ -1,6 +1,6 @@
 # CLAUDE.md — Smart UI modules for Zabbix
 
-Four Zabbix frontend modules (the fourth, since 1.28, is **Smart UI: Big picture for problems**, `big-picture/`, id `big_picture`: see its section): **Smart UI: Navigation panels** (`hostgrouptree/`: host/template group trees and
+Five Zabbix frontend modules (since 1.28 **Smart UI: Big picture for problems**, `big-picture/`, id `big_picture`, and since 1.29 **Smart UI: Usability pack**, `usability-pack/`, id `usability_pack`: see their sections): **Smart UI: Navigation panels** (`hostgrouptree/`: host/template group trees and
 subfilter panels next to the native lists) and **Smart UI: Host group tree widget** (`hostgrouptree-widget/`, the *Host group
 tree* dashboard navigation widget) and, since 1.26, **Smart UI: Dashboard menu** (`dashboard-menu/`, id
 `dashboard_menu`: the main menu *Dashboards* item as a submenu). Only the display names changed, in 1.25 (*Smart navigation*) and 1.28 (*Smart UI*): module ids (`hostgrouptree`,
@@ -16,7 +16,7 @@ Only `main`, for **both Zabbix 7.0 and 8.0**: version differences are handled at
 (Until 1.18.1 there was a `7.0` branch that differed only in manifest descriptions and README; it is merged and
 frozen.)
 
-For every release: bump `version` in **all four** manifests (same `X.Y.Z`, checked by `tools/package.sh`), add a row to the README "What's new" table,
+For every release: bump `version` in **all five** manifests (same `X.Y.Z`, checked by `tools/package.sh`), add a row to the README "What's new" table,
 then `tools/package.sh` (zips in `dist/`, not committed). Names: *Smart UI: …* (widget type:
 *Host group tree*), author `bitmind`.
 
@@ -55,6 +55,11 @@ big-picture/                         Big picture -> <frontend>/modules/big-pictu
   actions/BigPictureProblems.php     bigpicture.problems: list of the problems of a bar
   includes/Statistics.php            pure computations, tested
   assets/js/big-picture.js           button, view in place of the list, SVG charts, filter on click
+usability-pack/                      Usability pack -> <frontend>/modules/usability-pack
+  manifest.json                      id usability_pack, namespace UsabilityPack, no assets
+  config.json                        "<tweak id>": true|false
+  Module.php                         TWEAKS, getAssets()
+  assets/js/<id>.js, assets/css/<id>.css
 tests/php/*_test.php                 PHP tests with stub classes
 tests/mock/{panel,widget}_server.py  mock pages for the browser
 tools/package.sh [ref]               dist/hostgrouptree-<v>.zip, hostgrouptree-widget-<v>.zip, hostgrouptree-all-<v>.zip
@@ -254,6 +259,16 @@ disabled pages build nothing and only call the endpoint with `config_only=1`; if
 - Click = native filter of the active tab + Apply (`filterAction(check, set)`: no action when the native filter cannot
   narrow the list to that value); time = `$.publish('timeselector.rangechange')`.
 
+## Usability pack
+
+- `Module::TWEAKS` is the list of the tweaks; `getAssets()` (overridden, same caller in 7.0 and 8.0) returns only the files
+  of the enabled ones, so a disabled tweak costs nothing and needs no check in its JS.
+- To add a tweak: an entry in `TWEAKS` (id = lowercase with underscores, never renamed: it is the option in the users'
+  `config.json`), the same id with its default in `config.json`, `assets/js/<id>.js` / `assets/css/<id>.css`, and an
+  item in the numbered list of the README (id, page, what it does). Numbers are not reused.
+- One IIFE per tweak, independent of the others; it exits at once on the pages it does not handle.
+- Existing installations keep their `config.json`: an id missing there uses the default of `TWEAKS`.
+
 ## Dashboard widget
 
 - Code shared with the panel is **copied**, not imported: the widget must work without the page module. A change to
@@ -280,7 +295,7 @@ fields `timeperiod_type`, `period_days|hours|minutes`). Warnings are logged as `
 No real Zabbix is reachable from the development machine/cloud. Before every commit:
 
 - `php -l` on the changed PHP, `node --check` on the changed JS, ASCII check of the JS.
-- `php tests/php/panel_config_test.php`, `php tests/php/widget_filter_test.php`, `php tests/php/dashboard_menu_test.php` and `php tests/php/big_picture_test.php` (stub classes, private static
+- `php tests/php/panel_config_test.php`, `php tests/php/widget_filter_test.php`, `php tests/php/dashboard_menu_test.php`, `php tests/php/big_picture_test.php` and `php tests/php/usability_pack_test.php` (stub classes, private static
   methods through reflection; `readConfig()` takes a file path so tests never touch the real `config.json`).
 - `python3 tests/mock/panel_server.py` → `http://localhost:8765/zabbix.php?action=host.view`: Zabbix-like page and a
   fake `hostgrouptree.data` (`/set?page=<key>&v=0|1` toggles `pages`, `/calls` lists the requests).

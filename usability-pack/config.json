@@ -1,0 +1,6 @@
+// Usability pack - module configuration.
+// Read on every request: reloading the page is enough to apply a change. Comments on their own line are allowed.
+// One option per tweak: "<tweak id>": true = enabled, false = disabled. Missing options or options of the wrong type use
+// the default. The tweaks are described in the README.
+{
+}

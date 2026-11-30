@@ -1,0 +1,65 @@
+<?php declare(strict_types = 0);
+
+namespace Modules\UsabilityPack;
+
+use Zabbix\Core\CModule;
+
+/**
+ * Usability pack: independent tweaks of the frontend, each one enabled or disabled by its id in config.json.
+ *
+ * Only the assets of the enabled tweaks are loaded: a disabled tweak leaves no trace in the page.
+ */
+class Module extends CModule {
+
+	/**
+	 * Tweaks, in the order of the README:
+	 *   '<id>' => ['default' => bool (option missing in config.json), 'js' => [files], 'css' => [files]]
+	 *
+	 * The id (lowercase, digits, underscores) is the option of config.json and never changes. Files are in assets/js and
+	 * assets/css, named after the id.
+	 */
+	public const TWEAKS = [
+	];
+
+	// Called by the page layouts of 7.0 and 8.0. The manifest has no assets.
+	public function getAssets(): array {
+		return self::tweakAssets(self::TWEAKS, self::readConfig(self::TWEAKS, __DIR__.'/config.json'));
+	}
+
+	private static function tweakAssets(array $tweaks, array $config): array {
+		$assets = ['css' => [], 'js' => []];
+
+		foreach ($tweaks as $id => $tweak) {
+			if ($config[$id]) {
+				foreach (array_keys($assets) as $type) {
+					$assets[$type] = array_merge($assets[$type], $tweak[$type] ?? []);
+				}
+			}
+		}
+
+		return $assets;
+	}
+
+	/**
+	 * config.json (JSON with // comments on their own line) over the defaults: unknown ids and wrong types are ignored.
+	 *
+	 * @return array  id => enabled
+	 */
+	private static function readConfig(array $tweaks, string $file): array {
+		$config = array_map(static fn(array $tweak): bool => $tweak['default'], $tweaks);
+
+		if (!is_readable($file)) {
+			return $config;
+		}
+
+		$data = json_decode(preg_replace('#^\s*//.*$#m', '', (string) file_get_contents($file)), true);
+
+		if (!is_array($data)) {
+			error_log('[usability-pack] config.json is not valid, defaults used');
+
+			return $config;
+		}
+
+		return array_replace($config, array_intersect_key(array_filter($data, 'is_bool'), $config));
+	}
+}

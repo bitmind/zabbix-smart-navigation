@@ -4,7 +4,7 @@
 	"type": "widget",
 	"name": "Smart UI: Host group tree widget",
 	"namespace": "HostGroupTreeWidget",
-	"version": "1.28.0",
+	"version": "1.29.0",
 	"author": "bitmind",
 	"description": "The host group tree as a dashboard navigation widget: broadcasts the selected host groups to the other widgets and keeps the selection across dashboard pages.",
 	"widget": {
