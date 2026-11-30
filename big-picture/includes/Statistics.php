@@ -56,15 +56,16 @@ class Statistics {
 	}
 
 	/**
-	 * @return array  [['hostid', 'count'], ...], most problems first.
+	 * @return array  [['hostid', 'count', 'severity' => highest one], ...], most problems first.
 	 */
 	public static function topHosts(array $problems, int $limit): array {
 		$hosts = [];
 
 		foreach ($problems as $problem) {
 			foreach ($problem['hostids'] as $hostid) {
-				$hosts[$hostid] ??= ['hostid' => (string) $hostid, 'count' => 0];
+				$hosts[$hostid] ??= ['hostid' => (string) $hostid, 'count' => 0, 'severity' => 0];
 				$hosts[$hostid]['count']++;
+				$hosts[$hostid]['severity'] = max($hosts[$hostid]['severity'], $problem['severity']);
 			}
 		}
 

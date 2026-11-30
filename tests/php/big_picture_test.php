@@ -38,7 +38,9 @@ namespace {
 	check('severities', [Statistics::severities($problems)[3], Statistics::severities($problems)[4]],
 		[['new' => 2, 'unresolved' => 0], ['new' => 1, 'unresolved' => 1]]
 	);
-	check('top hosts', Statistics::topHosts($problems, 2), [['hostid' => '1', 'count' => 2], ['hostid' => '2', 'count' => 1]]);
+	check('top hosts', Statistics::topHosts($problems, 2), [
+		['hostid' => '1', 'count' => 2, 'severity' => 4], ['hostid' => '2', 'count' => 1, 'severity' => 3]
+	]);
 	check('no hosts', Statistics::topHosts([], 2), []);
 
 	check('actions: status, order', Statistics::actions([

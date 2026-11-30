@@ -94,7 +94,6 @@ html.bp-active #flickerfreescreen_problem {
 .bp-w4 { grid-column: span 4; }
 .bp-w5 { grid-column: span 5; }
 .bp-w6 { grid-column: span 6; }
-.bp-w7 { grid-column: span 7; }
 .bp-w12 { grid-column: span 12; }
 
 /* Tables. */
@@ -131,10 +130,6 @@ html.bp-active #flickerfreescreen_problem {
 
 .bp-table .bp-strong td {
 	font-weight: bold;
-}
-
-.bp-table .bp-sev {
-	white-space: nowrap;
 }
 
 .bp-wrap {
@@ -193,7 +188,7 @@ tr.bp-link:focus-visible,
 	font-size: 26px;
 }
 
-/* Top hosts, actions. */
+/* Top hosts, top triggers. */
 .bp-bar-cell {
 	width: 40%;
 }
@@ -362,28 +357,12 @@ tr.bp-link:focus-visible,
 	flex: 1;
 }
 
-.bp-tags .bp-tag-total {
-	margin-left: 8px;
+.bp-tags .bp-tag .bp-row-count {
 	font-weight: normal;
-	color: var(--bp-muted);
-}
-
-.bp-tags .bp-arrow {
-	flex: none;
-	width: 6px;
-	height: 6px;
-	margin: 0 2px 0 4px;
-	border: solid currentColor;
-	border-width: 0 1.5px 1.5px 0;
-	transform: rotate(-45deg);
-}
-
-.bp-tags .bp-open .bp-arrow {
-	transform: rotate(45deg);
 }
 
 .bp-tags .bp-tag-values {
-	padding: 0 0 6px 24px;
+	padding: 0 0 6px 12px;
 }
 
 .bp-note.bp-limit {
@@ -400,6 +379,10 @@ tr.bp-link:focus-visible,
 	height: auto;
 	max-height: 460px;
 	overflow: visible;
+}
+
+.bp-chart.bp-radial {
+	max-height: 310px;
 }
 
 .bp-chart text {
@@ -462,7 +445,7 @@ tr.bp-link:focus-visible,
 @container (max-width: 1100px) {
 	.bp-w3 { grid-column: span 4; }
 	.bp-w4 { grid-column: span 8; }
-	.bp-w5, .bp-w6, .bp-w7 { grid-column: span 12; }
+	.bp-w5, .bp-w6 { grid-column: span 12; }
 }
 
 @container (max-width: 640px) {

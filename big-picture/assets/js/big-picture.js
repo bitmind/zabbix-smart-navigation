@@ -46,8 +46,8 @@
 	let last_data = null;
 	let last_width = 0;
 
-	// Open sections of "Top event tags".
-	const open_tags = new Set();
+	// Sections of "Top tags" opened / closed by the user: tag => open. The first one is open by default.
+	const tag_states = new Map();
 
 	if (new URLSearchParams(window.location.search).get('action') !== 'problem.view') {
 		return;
@@ -420,15 +420,15 @@
 
 		const grid = el('div', 'bp-grid',
 			panel('Statistics', 'bp-w3', statisticsTable(data), limitNote(data)),
-			panel('Severities', 'bp-w4', severitiesChart(data)),
-			panel('Durations', 'bp-w5', ...durationsChart(data.durations)),
-			panel('Problems timeline', 'bp-w12', timelineChart(data.timeline), severityLegend(data.severities)),
-			panel('Top host groups', 'bp-w6', ...hostGroupsChart(data.host_groups, data.severities)),
-			panel('Component tag distribution', 'bp-w6', ...componentChart(data.component, data.component_tag)),
-			panel('Top triggers', 'bp-w7', triggersTable(data.triggers)),
+			panel('Severity', 'bp-w4', severitiesChart(data)),
 			panel('Top hosts', 'bp-w5', hostsTable(data.top_hosts)),
-			panel('Top event tags', 'bp-w7', tagsList(data.tags)),
-			panel('Actions', 'bp-w5', actionsTable(data.actions))
+			panel('Timeline', 'bp-w12', timelineChart(data.timeline), severityLegend(data.severities)),
+			panel('Top host groups', 'bp-w6', ...hostGroupsChart(data.host_groups, data.severities)),
+			panel('Top tags', 'bp-w6', tagsList(data.tags)),
+			panel('Component tag', 'bp-w6', ...componentChart(data.component, data.component_tag)),
+			panel('Top triggers', 'bp-w6', triggersTable(data.triggers)),
+			panel('Actions', 'bp-w6', actionsTable(data.actions)),
+			panel('Durations', 'bp-w6', ...durationsChart(data.durations))
 		);
 
 		// Same scroll position in the lists after a refresh.
@@ -722,12 +722,12 @@
 		}
 
 		const cx = 360;
-		const cy = 215;
-		const inner = 34;
-		const outer = 165;
-		const scale = niceScale(items[0].count, 5);
+		const cy = 155;
+		const inner = 26;
+		const outer = 118;
+		const scale = niceScale(items[0].count, 4);
 		const radius = (value) => inner + (outer - inner) * value / scale.top;
-		const chart = svg('svg', {viewBox: '0 0 720 430', class: 'bp-chart', role: 'group'});
+		const chart = svg('svg', {viewBox: '0 0 720 310', class: 'bp-chart bp-radial', role: 'group'});
 
 		for (const value of scale.values) {
 			chart.append(svg('circle', {cx, cy, r: radius(value), class: value ? 'bp-grid-line' : 'bp-axis'}));
@@ -798,9 +798,9 @@
 		const total = sum(values.map((item) => item.count));
 		const max = Math.max(...items.map((item) => item.count));
 		const cx = 260;
-		const cy = 165;
-		const inner = 22;
-		const outer = 105;
+		const cy = 130;
+		const inner = 18;
+		const outer = 82;
 		const color = (item, i) => item.other ? 'var(--bp-other)' : 'var(--bp-series-' + (i + 1) + ')';
 		const name = (item) => item.value === '' ? '(empty)' : item.value;
 		const tip = (item) => item.other
@@ -809,7 +809,7 @@
 			]
 			: [tag + ': ' + name(item), item.count + ' (' + percent(item.count, total) + ')'];
 		const action = (item) => item.other ? null : tagAction(tag, item.value);
-		const chart = svg('svg', {viewBox: '0 0 520 330', class: 'bp-chart', role: 'group'});
+		const chart = svg('svg', {viewBox: '0 0 520 260', class: 'bp-chart bp-radial', role: 'group'});
 
 		items.forEach((item, i) => {
 			const angles = sectorAngles(i, items.length, 0.02);
@@ -846,18 +846,28 @@
 	/* Panels: lists                                                                                              */
 	/* ---------------------------------------------------------------------------------------------------------- */
 
+	function barCell(count, max, severity) {
+		const bar = el('span', 'bp-bar');
+
+		bar.style.width = 'max(2px, ' + count / max * 100 + '%)';
+		bar.style.background = severity_colors[severity];
+
+		return el('td', 'bp-bar-cell', bar);
+	}
+
 	function triggersTable(triggers) {
-		const head = el('tr', '', el('th', '', 'Host'), el('th', '', 'Trigger'), el('th', '', 'Severity'),
-			el('th', 'bp-num', 'Problems')
+		const max = Math.max(1, ...triggers.map((trigger) => trigger.count));
+		const head = el('tr', '', el('th', '', 'Host'), el('th', '', 'Trigger'), el('th', 'bp-num', 'Problems'),
+			el('th', 'bp-bar-cell')
 		);
 		const rows = triggers.map((trigger) => {
 			const hosts = trigger.hosts.join(', ');
 			const row = el('tr', '', el('td', 'bp-wrap', hosts), el('td', 'bp-wrap', trigger.name),
-				el('td', 'bp-sev ' + SEVERITY_CLASSES[trigger.severity], severity_names[trigger.severity]),
-				el('td', 'bp-num', String(trigger.count))
+				el('td', 'bp-num', String(trigger.count)), barCell(trigger.count, max, trigger.severity)
 			);
 
-			return interactive(row, [hosts + ': ' + trigger.name, plural(trigger.count, 'problem')],
+			return interactive(row,
+				[hosts + ': ' + trigger.name, plural(trigger.count, 'problem'), severity_names[trigger.severity]],
 				multiselectAction('triggerids_', {
 					id: trigger.triggerid,
 					name: trigger.name,
@@ -869,28 +879,26 @@
 		return el('table', 'bp-table', el('thead', '', head), el('tbody', '', ...rows));
 	}
 
-	// The name opens the native host menu, the number filters the list.
+	// The name opens the native host menu, the number and the bar filter the list.
 	function hostsTable(hosts) {
 		const max = Math.max(1, ...hosts.map((host) => host.count));
 		const head = el('tr', '', el('th', '', 'Host'), el('th', 'bp-num', 'Problems'), el('th', 'bp-bar-cell'));
 		const rows = hosts.map((host) => {
 			const link = el('a', 'link-action', host.name);
-			const bar = el('span', 'bp-bar');
-			const count = el('td', 'bp-num', String(host.count));
+			const tip = [host.name, plural(host.count, 'problem'), 'Highest severity: ' + severity_names[host.severity]];
+			const action = multiselectAction('hostids_', {id: host.hostid, name: host.name});
+			const bar = interactive(barCell(host.count, max, host.severity), tip, action);
 
 			link.href = 'javascript:void(0)';
 			link.setAttribute('data-menu-popup', JSON.stringify(host.menu));
 			link.setAttribute('aria-expanded', 'false');
 			link.setAttribute('aria-haspopup', 'true');
 
-			bar.style.width = host.count / max * 100 + '%';
-			bar.style.background = 'var(--bp-accent)';
+			// One keyboard stop per host: the number.
+			bar.removeAttribute('tabindex');
 
 			return el('tr', '', el('td', 'bp-wrap', link),
-				interactive(count, [host.name, plural(host.count, 'problem')],
-					multiselectAction('hostids_', {id: host.hostid, name: host.name})
-				),
-				el('td', 'bp-bar-cell', bar)
+				interactive(el('td', 'bp-num', String(host.count)), tip, action), bar
 			);
 		});
 
@@ -924,26 +932,23 @@
 			el('div', 'bp-row bp-tags-head', el('span', 'bp-row-label', 'Tag'), el('span', 'bp-row-count', 'Problems'))
 		);
 
-		for (const tag of tags) {
+		tags.forEach((tag, i) => {
 			const values = el('div', 'bp-tag-values');
-			const header = el('div', 'bp-row bp-tag bp-link', el('span', 'bp-arrow'),
-				el('span', 'bp-row-label', tag.tag, el('span', 'bp-tag-total', plural(tag.total, 'value'))),
+			const header = el('div', 'bp-row bp-tag bp-link', el('span', 'bp-row-label', tag.tag),
 				el('span', 'bp-row-count', String(tag.count))
 			);
 
+			const isOpen = () => tag_states.has(tag.tag) ? tag_states.get(tag.tag) : i === 0;
+
 			const update = () => {
-				const open = open_tags.has(tag.tag);
+				const open = isOpen();
 
 				values.hidden = !open;
-				header.classList.toggle('bp-open', open);
 				header.setAttribute('aria-expanded', String(open));
 			};
 
 			const toggleTag = () => {
-				if (!open_tags.delete(tag.tag)) {
-					open_tags.add(tag.tag);
-				}
-
+				tag_states.set(tag.tag, !isOpen());
 				update();
 			};
 
@@ -975,7 +980,7 @@
 
 			update();
 			list.append(header, values);
-		}
+		});
 
 		return list;
 	}
