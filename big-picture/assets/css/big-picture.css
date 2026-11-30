@@ -613,6 +613,13 @@ tr.bp-link:focus-visible,
 }
 
 /* Problems of a bar of the timeline. */
+
+/* The scrollbar must not narrow the table: its width is added to the one of the content. */
+.bp-pop.bp-pop-list {
+	width: max-content;
+	scrollbar-gutter: stable;
+}
+
 .bp-pop .opdata,
 .bp-pop .latest-values {
 	max-width: 260px;

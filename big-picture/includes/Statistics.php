@@ -228,7 +228,7 @@ class Statistics {
 	/**
 	 * Number of problems per severity along the period.
 	 *
-	 * @return array  ['step' => seconds|'day'|'week'|'month', 'items' => [['from', 'to', 'severities', 'eventids'], ...]]
+	 * @return array  ['step' => seconds|'day'|'week'|'month', 'items' => [['from', 'to', 'severities', 'unresolved', 'eventids'], ...]]
 	 *                'eventids': the first ones of the list (newest first).
 	 */
 	public static function timeline(array $problems, int $from, int $to): array {
@@ -258,6 +258,7 @@ class Statistics {
 				'from' => max($start, $from),
 				'to' => $i < $last ? $starts[$i + 1] - 1 : $to,
 				'severities' => array_fill(0, self::SEVERITY_COUNT, 0),
+				'unresolved' => 0,
 				'eventids' => []
 			];
 		}
@@ -283,6 +284,7 @@ class Statistics {
 			}
 
 			$buckets[$low]['severities'][$problem['severity']]++;
+			$buckets[$low]['unresolved'] += (int) ($problem['r_clock'] == 0);
 
 			if (count($buckets[$low]['eventids']) < self::TIMELINE_EVENTS) {
 				$buckets[$low]['eventids'][] = $problem['eventid'];

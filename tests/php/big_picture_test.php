@@ -121,6 +121,10 @@ namespace {
 		[problem(['clock' => $now - 3600]), problem(['clock' => $now]), problem(['clock' => $now + 1])], $now - 3600, $now
 	)['items']), 2);
 
+	check('timeline: unresolved', array_sum(array_column(Statistics::timeline($problems, $now - 200000, $now)['items'],
+		'unresolved'
+	)), 1);
+
 	$many = Statistics::timeline(array_map(static fn(int $i): array => problem(['eventid' => (string) $i, 'clock' => $now]),
 		range(30, 1)), $now - 60, $now
 	)['items'];

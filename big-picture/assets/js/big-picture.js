@@ -955,7 +955,7 @@
 				}
 			});
 
-			interactive(bar, [interval(item, item), problems(total), ...SEVERITIES_DESC
+			interactive(bar, [interval(item, item), problems(total), ...unresolvedTip(item), ...SEVERITIES_DESC
 				.filter((severity) => item.severities[severity])
 				.map((severity) => severity_names[severity] + ': ' + item.severities[severity])
 			], total ? periodAction(item, item) : null, false);
@@ -1142,11 +1142,13 @@
 		const total = sum(item.severities);
 
 		dom.pop.replaceChildren(el('div', 'bp-pop-head',
-			el('b', '', interval(item, item)), el('span', '', problems(total)),
+			el('b', '', interval(item, item)), el('span', '', [problems(total), ...(total ? unresolvedTip(item) : [])].join(', ')),
 			...SEVERITIES_DESC.filter((severity) => item.severities[severity]).map((severity) => el('span', '',
 				swatch(severity_colors[severity]), severity_names[severity] + ': ' + item.severities[severity]
 			))
 		));
+
+		dom.pop.classList.toggle('bp-pop-list', Boolean(data && data.html));
 
 		if (!total) {
 			// Only the interval.
