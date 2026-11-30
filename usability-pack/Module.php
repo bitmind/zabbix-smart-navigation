@@ -35,7 +35,7 @@ class Module extends CModule {
 			'css' => ['hidden_problem_counts.css']
 		],
 		'encryption_none' => ['default' => true, 'js' => ['encryption_none.js']],
-		'host_form_status' => ['default' => true, 'js' => ['host_form_status.js'], 'css' => ['host_form_status.css']]
+		'form_status' => ['default' => true, 'js' => ['form_status.js'], 'css' => ['form_status.css']]
 	];
 
 	// Pages and helpers, loaded before the tweaks.

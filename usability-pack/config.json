@@ -34,6 +34,6 @@
 	// 10. Agent encryption "None" in grey.
 	"encryption_none": true,
 
-	// 11. Host form: availability of the interfaces and discovery status.
-	"host_form_status": true
+	// 11. Configuration forms (hosts, items, triggers, discovery rules, graphs): status of the object.
+	"form_status": true
 }

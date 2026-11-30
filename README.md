@@ -162,8 +162,9 @@ On these pages: *Dashboards › All dashboards*; *Monitoring › Problems*, *Hos
    10,000) are counted.
 10. `encryption_none`: in the list (*Data collection › Hosts*), *Agent encryption* *None* is grey instead of green, when it is the
    only value.
-11. `host_form_status`: in the host form (from any page), at the right of the tabs, the availability of the interfaces and, for a
-   discovered host, its discovery rule or the native warning when it is not discovered anymore.
+11. `form_status`: in the configuration forms (from any page), at the right of the tabs: hosts, the availability of the
+    interfaces and, if discovered, the discovery rule; items and discovery rules *Not supported*, triggers *Unknown*, with the
+    error; the native warning of hosts, items, triggers, graphs and discovery rules that are not discovered anymore.
 
 ## What's new
 
@@ -289,7 +290,7 @@ usability-pack/                      Usability pack module -> <frontend>/modules
 ├── Module.php                       list of the tweaks, loads the assets of the enabled ones
 ├── actions/UsabilityPackMenu.php    zabbix.php?action=usabilitypack.menu → native menu data + items of Execute items now
 ├── actions/UsabilityPackProblemCounts.php  zabbix.php?action=usabilitypack.problemcounts → symptoms, suppressed
-├── actions/UsabilityPackHostStatus.php  zabbix.php?action=usabilitypack.hoststatus → interfaces, discovery
+├── actions/UsabilityPackFormStatus.php  zabbix.php?action=usabilitypack.formstatus → status of the object of a form
 └── assets/                          js/<id>.js, css/<id>.css
 
 tests/                               PHP tests and mock pages (no Zabbix needed)
