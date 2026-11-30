@@ -13,5 +13,8 @@
 	"menu_icons": true,
 
 	// 4. Filter fields that are set in bold; an empty list shows the active filters.
-	"active_filters": true
+	"active_filters": true,
+
+	// 5. Severities of the filter: colored checkboxes on one row.
+	"severity_checkboxes": true
 }

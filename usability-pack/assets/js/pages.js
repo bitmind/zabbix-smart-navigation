@@ -18,6 +18,7 @@ window.UsabilityPackPages = (function () {
 	const GROUPS = {type: 'multiselect', prefix: 'groupids_'};
 	const HOSTS = {type: 'multiselect', prefix: 'hostids_'};
 	const TAGS = {type: 'tags'};
+	const SEVERITIES = {type: 'checkboxes', prefix: 'severities['};
 
 	return {
 		// Monitoring > Latest data
@@ -41,7 +42,7 @@ window.UsabilityPackPages = (function () {
 		'host.view': {
 			list: ['#datatable-hosts', 'form[name="host_view"] .list-table'],
 			columns: {
-				'Name': {label: 'Host', icon: 'host', tint: true}
+				'Name': {label: 'Host', icon: 'host'}
 			},
 			fields: [
 				{type: 'text', name: 'name', label: 'Host name'},
@@ -49,9 +50,9 @@ window.UsabilityPackPages = (function () {
 				{type: 'text', name: 'ip'},
 				{type: 'text', name: 'dns'},
 				{type: 'text', name: 'port'},
-				{type: 'checkboxes', prefix: 'severities['},
-				{type: 'radio', name: 'status', off: '-1'},
-				TAGS,
+				SEVERITIES,
+				{type: 'radio', name: 'status', off: '-1', label: 'Host status'},
+				{...TAGS, label: 'Host tags'},
 				{type: 'checkbox', name: 'maintenance_status', off: true}
 			],
 			reset_all: true

@@ -31,6 +31,22 @@ window.UsabilityPack = (function () {
 			.map((node) => node.nodeValue).join('').trim();
 	}
 
+	// Element of a field of the filter, by type (pages.js).
+	const FIELD_NODES = {
+		multiselect: (form, field) => form.querySelector('.multiselect[id^="' + field.prefix + '"]'),
+		text: (form, field) => form.querySelector('input[name="' + field.name + '"]'),
+		radio: (form, field) => closest(form.querySelector('input[name="' + field.name + '"]'), 'ul'),
+		checkbox: (form, field) => form.querySelector('input[type="checkbox"][name="' + field.name + '"]'),
+		checkboxes: (form, field) => closest(
+			form.querySelector('input[type="checkbox"][name^="' + field.prefix + '"]'), 'ul'
+		),
+		tags: (form) => form.querySelector('table[id^="tags_"]')
+	};
+
+	function closest(node, selector) {
+		return node ? node.closest(selector) : null;
+	}
+
 	return {
 		// Definition of the page (pages.js), null = page not handled.
 		page,
@@ -96,6 +112,10 @@ window.UsabilityPack = (function () {
 			}
 
 			return null;
+		},
+
+		fieldNode(form, field) {
+			return FIELD_NODES[field.type](form, field);
 		},
 
 		// Label of the row that holds an element of the filter (the two native layouts).

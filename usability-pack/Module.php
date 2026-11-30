@@ -24,14 +24,18 @@ class Module extends CModule {
 			'css' => ['improved_readability.css']
 		],
 		'menu_icons' => ['default' => true, 'js' => ['menu_icons.js'], 'css' => ['menu_icons.css']],
-		'active_filters' => ['default' => true, 'js' => ['active_filters.js'], 'css' => ['active_filters.css']]
+		'active_filters' => ['default' => true, 'js' => ['active_filters.js'], 'css' => ['active_filters.css']],
+		'severity_checkboxes' => ['default' => true, 'js' => ['severity_checkboxes.js'],
+			'css' => ['severity_checkboxes.css']
+		]
 	];
 
 	// Pages and helpers, loaded before the tweaks.
 	private const COMMON_JS = ['pages.js', 'usability-pack.js'];
 
 	// Native labels used by the tweaks (UsabilityPack.text()), translated by the catalog of the frontend if they are there.
-	private const STRINGS = ['Actions', 'Configuration', 'Host', 'Host name', 'Item', 'Item name', 'Last value', 'Links', 'Name',
+	private const STRINGS = ['Actions', 'Configuration', 'Host', 'Host name', 'Host status', 'Host tags',
+		'Item', 'Item name', 'Last value', 'Links', 'Name',
 		'Scripts', 'View'
 	];
 

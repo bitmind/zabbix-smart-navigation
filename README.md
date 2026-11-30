@@ -136,9 +136,9 @@ Independent tweaks of the frontend. Each one has an id, which is also its option
 For now on *Monitoring › Latest data* and *Monitoring › Hosts*.
 
 1. `improved_field_names`: *Name* becomes *Item name* (Latest data) or *Host name* (Hosts) in the filter, *Item* or *Host*
-   in the list header.
-2. `improved_readability`: an icon before *Host* and *Item* in the list header; *Item* and *Last value* (Latest data),
-   *Host* (Hosts) with a light background (the one of the headers under the mouse); *Last value* in a monospaced font; in the filter, when
+   in the list header; filter of Hosts: *Host status*, *Host tags*.
+2. `improved_readability`: an icon before *Host* and *Item* in the list header; *Item* and *Last value* (Latest data)
+   with a light background (the one of the headers under the mouse); *Last value* in a monospaced font; in the filter, when
    there are no tags, only *Add* is shown.
 3. `menu_icons`: in the host and item context menus, an icon before *View*, *Configuration*, *Links*, *Scripts*
    and *Actions*.
@@ -146,6 +146,8 @@ For now on *Monitoring › Latest data* and *Monitoring › Hosts*.
    (subfilter included) are listed there, each one with a button to remove it,
    and *Reset all* (not on Latest data, which shows nothing without a filter). Removing a filter is the same
    as changing the field and pressing *Apply*.
+5. `severity_checkboxes`: the severities of the filter (Hosts) are colored checkboxes on one row, with the name in the
+   tooltip.
 
 ## What's new
 

@@ -17,22 +17,15 @@
 
 	const TYPES = {
 		multiselect: {
-			node: (form, field) => form.querySelector('.multiselect[id^="' + field.prefix + '"]'),
 			values: (node) => [...node.querySelectorAll('.multiselect-list > li')]
 				.map((item) => item.dataset.label || item.textContent.trim()),
 			clear: (node) => window.jQuery(node).multiSelect('clean')
 		},
 		text: {
-			node: (form, field) => form.querySelector('input[name="' + field.name + '"]'),
 			values: (node) => node.value.trim() === '' ? [] : [node.value.trim()],
 			clear: (node) => node.value = ''
 		},
 		radio: {
-			node: (form, field) => {
-				const radio = form.querySelector('input[name="' + field.name + '"]');
-
-				return radio ? radio.closest('ul') : null;
-			},
 			values: (node, field) => {
 				const radio = node.querySelector('input:checked');
 
@@ -43,7 +36,6 @@
 			clear: (node, field) => node.querySelector('input[value="' + field.off + '"]').checked = true
 		},
 		checkbox: {
-			node: (form, field) => form.querySelector('input[type="checkbox"][name="' + field.name + '"]'),
 			values: (node, field) => node.checked === field.off ? [] : [node.checked ? 'Yes' : 'No'],
 			clear: (node, field) => {
 				node.checked = field.off;
@@ -52,17 +44,11 @@
 			}
 		},
 		checkboxes: {
-			node: (form, field) => {
-				const box = form.querySelector('input[type="checkbox"][name^="' + field.prefix + '"]');
-
-				return box ? box.closest('ul') : null;
-			},
 			values: (node) => [...node.querySelectorAll('input:checked')]
 				.map((box) => node.querySelector('label[for="' + box.id + '"]').textContent.trim()),
 			clear: (node) => node.querySelectorAll('input:checked').forEach((box) => box.checked = false)
 		},
 		tags: {
-			node: (form) => form.querySelector('table[id^="tags_"]'),
 			values: (node) => tagRows(node).map((row) => row.text),
 			clear: (node) => tagRows(node).forEach((row) => row.clear())
 		}
@@ -114,7 +100,7 @@
 
 	function readField(form, field) {
 		const type = TYPES[field.type];
-		const node = type.node(form, field);
+		const node = up.fieldNode(form, field);
 		const label = node ? up.fieldLabel(node) : null;
 
 		if (!label) {

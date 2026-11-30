@@ -13,8 +13,8 @@
 	up.onChange(() => {
 		for (const field of up.page.fields.filter(({label}) => label)) {
 			for (const form of up.filterForms()) {
-				const input = form.querySelector('[name="' + field.name + '"]');
-				const label = input ? up.fieldLabel(input) : null;
+				const node = up.fieldNode(form, field);
+				const label = node ? up.fieldLabel(node) : null;
 
 				if (label) {
 					up.rename(label, field.label);
