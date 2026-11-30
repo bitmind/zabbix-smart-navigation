@@ -33,6 +33,9 @@
 	const FILTER_ID = 'monitoring_problem_filter';
 	const STORAGE_KEY = 'bigpicture.active';
 
+	// Problems in the list from which the button draws attention.
+	const PULSE_PROBLEMS = 50;
+
 	// Pixels between the panels (--bp-gap).
 	const GAP = 12;
 
@@ -84,6 +87,7 @@
 		toggle.addEventListener('click', () => setActive(!active));
 
 		item.before(el('li', '', toggle));
+		initPulse();
 
 		history_index = historyIndex(window.history.state);
 		window.addEventListener('popstate', (e) => onPopState(historyIndex(e.state)));
@@ -250,6 +254,7 @@
 	function setActive(value) {
 		active = value;
 		saveActive();
+		toggle.classList.remove('bp-pulse');
 
 		toggle.textContent = active ? 'Problem list' : 'Big picture';
 		toggle.title = active ? 'Back to the list' : 'What\'s going on? Statistics on the filtered problems';
@@ -274,6 +279,48 @@
 			// The native list could have been drawn while hidden.
 			window.dispatchEvent(new Event('resize'));
 		}
+	}
+
+	/*
+	 * Short halo of the button (CSS animation, color of the button) when the list gets long: at page load, or when a
+	 * refresh or a filter brings it over PULSE_PROBLEMS.
+	 */
+	function initPulse() {
+		let many = false;
+		let timer = null;
+
+		const check = () => {
+			const count = listCount();
+
+			if (count === null) {
+				return;
+			}
+
+			if (count >= PULSE_PROBLEMS && !many && !active) {
+				toggle.style.setProperty('--bp-pulse', window.getComputedStyle(toggle).backgroundColor);
+				toggle.classList.add('bp-pulse');
+			}
+
+			many = count >= PULSE_PROBLEMS;
+		};
+
+		toggle.addEventListener('animationend', () => toggle.classList.remove('bp-pulse'));
+
+		// The native list is drawn again at every refresh.
+		new MutationObserver(() => {
+			window.clearTimeout(timer);
+			timer = window.setTimeout(check, 300);
+		}).observe(document.querySelector('main') || document.body, {childList: true, subtree: true});
+
+		check();
+	}
+
+	// "Displaying 1 to 50 of 1000+ found", in any language: the highest number. null = list not there yet.
+	function listCount() {
+		const stats = document.querySelector('#problem_form .table-stats, #flickerfreescreen_problem .table-stats');
+		const numbers = stats ? stats.textContent.match(/\d+/g) : null;
+
+		return numbers ? Math.max(...numbers.map(Number)) : null;
 	}
 
 	// Same distance from the filter as between the panels (the native one differs between versions).

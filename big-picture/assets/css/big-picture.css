@@ -5,6 +5,31 @@ html.bp-active #flickerfreescreen_problem {
 	display: none;
 }
 
+/* Halo of the button when there are many problems (--bp-pulse = color of the button). */
+@keyframes bp-pulse {
+	from {
+		box-shadow: 0 0 0 0 color-mix(in srgb, var(--bp-pulse) 80%, transparent);
+	}
+
+	to {
+		box-shadow: 0 0 0 12px transparent;
+	}
+}
+
+#big-picture-toggle.bp-pulse {
+	animation: bp-pulse 1.2s ease-out 3;
+}
+
+html[theme^="hc-"] #big-picture-toggle.bp-pulse {
+	animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#big-picture-toggle.bp-pulse {
+		animation: none;
+	}
+}
+
 .bp-probe {
 	position: absolute;
 	visibility: hidden;

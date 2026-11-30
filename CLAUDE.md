@@ -216,6 +216,8 @@ disabled pages build nothing and only call the endpoint with `config_only=1`; if
   `div.bp-view` after `#monitoring_problem_filter`, native list hidden by CSS (`html.bp-active`: `#problem_form` 8.0,
   `#flickerfreescreen_problem` 7.0), never removed. State in sessionStorage `bigpicture.active`. The first version was
   a `<dialog>` overlay: dropped, closing it to change the filter was inconvenient.
+- Halo of the button (`initPulse()`): number of problems read from the native `.table-stats` (highest number, any
+  language), once every time it goes over `PULSE_PROBLEMS`; color of the button itself.
 - Reloaded on the DOM event `urlset.tabfilter` of the filter (Apply, tab change; the URL is already updated), on
   `timeselector.rangeupdate` (jQuery pub/sub; the profile is already updated) and every `CWebUser::getRefresh()` seconds
   (min 60). Old figures stay until the new ones arrive.
