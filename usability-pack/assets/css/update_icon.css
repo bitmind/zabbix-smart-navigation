@@ -1,13 +1,18 @@
 /* Only the icon: the text is still read by screen readers. */
 a.up-update {
+	display: inline-block;
+	height: 16px;
 	border: 0;
 	font-size: 0;
+	line-height: 16px;
 	text-decoration: none;
+	vertical-align: middle;
 }
 
 a.up-update::before {
+	display: block;
 	font-size: 16px;
-	vertical-align: middle;
+	line-height: 16px;
 }
 
 /* With a mouse: only on the row under it, on the selected rows and with the keyboard. */
