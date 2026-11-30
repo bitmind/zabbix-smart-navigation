@@ -133,11 +133,11 @@ The same release works on [Zabbix 7.0](#zabbix-70) and 8.0.
 Independent tweaks of the frontend. Each one has an id, which is also its option in `usability-pack/config.json`:
 `"<id>": true` enables it, `"<id>": false` disables it (reload the page to apply). A disabled tweak loads nothing.
 
-For now on *Monitoring › Latest data* and *Monitoring › Hosts*.
+For now on *Monitoring › Latest data*, *Hosts* and *Problems*.
 
 1. `improved_field_names`: *Name* becomes *Item name* (Latest data) or *Host name* (Hosts) in the filter, *Item* or *Host*
-   in the list header; filter of Hosts: *Host status*, *Host tags*.
-2. `improved_readability`: an icon before *Host* and *Item* in the list header; *Item* and *Last value* (Latest data)
+   in the list header; filters: *Host status*, *Host tags* (Hosts), *Problem tags* (Problems).
+2. `improved_readability`: an icon before *Host*, *Item* and *Problem* in the list header; *Item* and *Last value* (Latest data)
    with a light background (the one of the headers under the mouse); *Last value* in a monospaced font; in the filter, when
    there are no tags, only *Add* is shown.
 3. `menu_icons`: in the host and item context menus, an icon before *View*, *Configuration*, *Links*, *Scripts*
@@ -146,7 +146,11 @@ For now on *Monitoring › Latest data* and *Monitoring › Hosts*.
    (subfilter included) are listed there, each one with a button to remove it,
    and *Reset all* (not on Latest data, which shows nothing without a filter). Removing a filter is the same
    as changing the field and pressing *Apply*.
-5. `severity_colors`: in the filter (Hosts), a mark with the color of the severity before its name.
+5. `severity_colors`: in the filter (Hosts, Problems), a mark with the color of the severity before its name.
+6. `update_icon`: in the list (Problems), the *Update* links are a pencil, shown on the row under the mouse and on the
+   selected rows.
+7. `short_duration`: in the list (Problems), the durations have at most two units (*10h 56m 42s* → *10h 56m*); the whole one
+   is in the tooltip.
 
 ## What's new
 

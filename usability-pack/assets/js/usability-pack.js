@@ -40,8 +40,13 @@ window.UsabilityPack = (function () {
 		checkboxes: (form, field) => closest(
 			form.querySelector('input[type="checkbox"][name^="' + field.prefix + '"]'), 'ul'
 		),
-		tags: (form) => form.querySelector('table[id^="tags_"]')
+		inventory: (form) => closest(form.querySelector('button[name="inventory_add"]'), 'table'),
+		tags: (form) => closest(form.querySelector('button[name="tags_add"]'), 'table')
 	};
+
+	function span(cells) {
+		return cells.reduce((total, cell) => total + (cell.colSpan || 1), 0);
+	}
 
 	function closest(node, selector) {
 		return node ? node.closest(selector) : null;
@@ -81,6 +86,28 @@ window.UsabilityPack = (function () {
 					.find((key) => own === text(key) || own === text(page.columns[key].label || key));
 
 				return name ? [{cell, label, column: page.columns[name]}] : [];
+			});
+		},
+
+		// Cells of the rows under a header. 7.0: some cells take several columns, other rows are separators.
+		cells({cell}) {
+			const start = span([...cell.parentNode.children].slice(0, [...cell.parentNode.children].indexOf(cell)));
+			const rows = cell.matches('th')
+				? cell.closest('table').querySelectorAll(':scope > tbody > tr')
+				: cell.closest('.datatable').querySelectorAll('.datatable-body > .datatable-row');
+
+			return [...rows].flatMap((row) => {
+				let position = 0;
+
+				for (const own of row.children) {
+					if (position === start && (own.colSpan || 1) === (cell.colSpan || 1)) {
+						return [own];
+					}
+
+					position += own.colSpan || 1;
+				}
+
+				return [];
 			});
 		},
 

@@ -36,7 +36,7 @@
 			clear: (node, field) => node.querySelector('input[value="' + field.off + '"]').checked = true
 		},
 		checkbox: {
-			values: (node, field) => node.checked === field.off ? [] : [node.checked ? 'Yes' : 'No'],
+			values: (node, field) => node.checked === field.off || node.disabled ? [] : [checkboxText(node, field)],
 			clear: (node, field) => {
 				node.checked = field.off;
 				// Other fields can depend on it.
@@ -47,6 +47,10 @@
 			values: (node) => [...node.querySelectorAll('input:checked')]
 				.map((box) => node.querySelector('label[for="' + box.id + '"]').textContent.trim()),
 			clear: (node) => node.querySelectorAll('input:checked').forEach((box) => box.checked = false)
+		},
+		inventory: {
+			values: (node) => inventoryRows(node).map((row) => row.text),
+			clear: (node) => inventoryRows(node).forEach((row) => row.clear())
 		},
 		tags: {
 			values: (node) => tagRows(node).map((row) => row.text),
@@ -119,30 +123,54 @@
 		};
 	}
 
+	function checkboxText(node, {text}) {
+		if (!text) {
+			return node.checked ? 'Yes' : 'No';
+		}
+
+		const [name, unit] = text;
+
+		return node.form.querySelector('input[name="' + name + '"]').value + ' ' + unit;
+	}
+
+	// Rows that are set: tag, operator, value.
 	function tagRows(table) {
 		return [...table.querySelectorAll('tr.form_row')].map((row) => {
 			const tag = row.querySelector('input[name$="[tag]"]');
 			const value = row.querySelector('input[name$="[value]"]:not([type="hidden"])');
-			const operator = row.querySelector('z-select button, z-select .focusable');
 
-			return {
-				tag,
-				text: [tag ? tag.value : '', operator ? operator.textContent.trim() : '', value ? value.value : '']
-					.filter((text) => text !== '').join(' '),
-				clear: () => {
-					[tag, value].forEach((input) => {
-						if (input) {
-							input.value = '';
-						}
-					});
+			return tableRow(table, row, tag, [tag, value], [tag.value, selected(row), value ? value.value : '']);
+		}).filter((row) => row.set);
+	}
 
-					// The last row stays (empty).
-					if (table.querySelectorAll('tr.form_row').length > 1) {
-						row.querySelector('.element-table-remove').click();
-					}
+	// Rows that are set: inventory field, value.
+	function inventoryRows(table) {
+		return [...table.querySelectorAll('tr.form_row')].map((row) => {
+			const value = row.querySelector('input[name$="[value]"]');
+
+			return tableRow(table, row, value, [value], [selected(row), value.value]);
+		}).filter((row) => row.set);
+	}
+
+	function selected(row) {
+		const select = row.querySelector('z-select button, z-select .focusable');
+
+		return select ? select.textContent.trim() : '';
+	}
+
+	function tableRow(table, row, main, inputs, texts) {
+		return {
+			set: main.value !== '',
+			text: texts.filter((text) => text !== '').join(' '),
+			clear: () => {
+				inputs.filter((input) => input !== null).forEach((input) => input.value = '');
+
+				// The last row stays (empty).
+				if (table.querySelectorAll('tr.form_row').length > 1) {
+					row.querySelector('.element-table-remove').click();
 				}
-			};
-		}).filter((row) => row.tag && row.tag.value !== '');
+			}
+		};
 	}
 
 	/*

@@ -14,7 +14,8 @@
 	// Native icons; the second one when the first is missing (7.0).
 	const ICONS = {
 		host: ['zi-server', 'zi-inventory'],
-		item: ['zi-reports']
+		item: ['zi-reports'],
+		problem: ['zi-circle-warning']
 	};
 
 	// The native one is Courier New: too thin.
@@ -30,9 +31,9 @@
 	document.head.append(style);
 	document.addEventListener('click', onClick, true);
 	document.addEventListener('input', (e) => {
-		const table = e.target instanceof Element ? e.target.closest('table[id^="tags_"]') : null;
+		const table = e.target instanceof Element ? e.target.closest('table') : null;
 
-		if (table) {
+		if (table && tagTables().includes(table)) {
 			opened_tables.add(table);
 		}
 	}, true);
@@ -112,7 +113,7 @@
 	}
 
 	function tagTables() {
-		return document.querySelectorAll('.tabfilter-container form table[id^="tags_"]');
+		return up.filterForms().map((form) => up.fieldNode(form, {type: 'tags'})).filter((table) => table !== null);
 	}
 
 	function isEmpty(table) {
@@ -136,7 +137,7 @@
 			return;
 		}
 
-		const table = button.closest('table[id^="tags_"]');
+		const table = tagTables().find((other) => other.contains(button));
 
 		if (button.name === 'filter_apply') {
 			tagTables().forEach((other) => opened_tables.delete(other));

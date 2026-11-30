@@ -1,0 +1,18 @@
+/* Only the icon: the text is still read by screen readers. */
+a.up-update {
+	border: 0;
+	font-size: 0;
+	text-decoration: none;
+}
+
+a.up-update::before {
+	font-size: 16px;
+	vertical-align: middle;
+}
+
+/* With a mouse: only on the row under it, on the selected rows and with the keyboard. */
+@media (hover: hover) {
+	:is(tr, .datatable-row):not(:hover):not(.row-selected) a.up-update:not(:focus) {
+		opacity: 0;
+	}
+}

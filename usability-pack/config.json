@@ -16,5 +16,11 @@
 	"active_filters": true,
 
 	// 5. Severities of the filter: colored mark before the name.
-	"severity_colors": true
+	"severity_colors": true,
+
+	// 6. "Update" links as a pencil, on the row under the mouse or selected.
+	"update_icon": true,
+
+	// 7. At most two units in the durations ("10h 56m").
+	"short_duration": true
 }

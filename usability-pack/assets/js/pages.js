@@ -3,9 +3,11 @@
  *
  * Page (action) -> {
  *     list: selectors of the list, 8.0 (datatable) and 7.0 (table),
- *     columns: {native label: {label: new label, icon: 'host' | 'item', tint: light background, mono: monospaced}},
+ *     columns: {native label: {label: new label, icon: 'host' | 'item' | 'problem', tint: light background,
+ *         mono: monospaced, update: link "Update", duration: times such as "1h 2m 3s"}},
  *     fields: fields of the filter that select the rows (not the ones that change the look of the list):
- *         {type, name or prefix, off: value when not set, label: new label of the field},
+ *         {type, name or prefix, off: value when not set, label: new label of the field,
+ *         text: for a checkbox, field with its value and unit},
  *     reset_all: "Reset all" in the empty list
  * }
  *
@@ -16,6 +18,7 @@ window.UsabilityPackPages = (function () {
 
 	// Fields of many filters.
 	const GROUPS = {type: 'multiselect', prefix: 'groupids_'};
+	const TRIGGERS = {type: 'multiselect', prefix: 'triggerids_'};
 	const HOSTS = {type: 'multiselect', prefix: 'hostids_'};
 	const TAGS = {type: 'tags'};
 	const SEVERITIES = {type: 'checkboxes', prefix: 'severities['};
@@ -54,6 +57,26 @@ window.UsabilityPackPages = (function () {
 				{type: 'radio', name: 'status', off: '-1', label: 'Host status'},
 				{...TAGS, label: 'Host tags'},
 				{type: 'checkbox', name: 'maintenance_status', off: true}
+			],
+			reset_all: true
+		},
+
+		// Monitoring > Problems
+		'problem.view': {
+			list: ['#datatable-problems', '#flickerfreescreen_problem .list-table'],
+			columns: {
+				'Host': {icon: 'host'},
+				'Problem': {icon: 'problem'},
+				'Duration': {duration: true},
+				'Update': {update: true}
+			},
+			fields: [GROUPS, HOSTS, TRIGGERS,
+				{type: 'text', name: 'name'},
+				SEVERITIES,
+				{type: 'checkbox', name: 'age_state', off: false, text: ['age', 'days']},
+				{type: 'inventory'},
+				{...TAGS, label: 'Problem tags'},
+				{type: 'radio', name: 'acknowledgement_status', off: '0'}
 			],
 			reset_all: true
 		}
