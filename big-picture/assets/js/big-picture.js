@@ -33,8 +33,8 @@
 	const FILTER_ID = 'monitoring_problem_filter';
 	const STORAGE_KEY = 'bigpicture.active';
 
-	// Pixels between the panels (--bp-gap), as beside the host group panel.
-	const GAP = 10;
+	// Pixels between the panels (--bp-gap).
+	const GAP = 12;
 
 	// Seconds.
 	const MIN_REFRESH = 60;
@@ -53,7 +53,7 @@
 	let history_index = 0;
 	let last_width = 0;
 
-	// Sections of "Top tags" opened / closed by the user: tag => open. The first one is open by default.
+	// Sections of "Tags" opened / closed by the user: tag => open. The first one is open by default.
 	const tag_states = new Map();
 
 	if (new URLSearchParams(window.location.search).get('action') !== 'problem.view') {
@@ -444,8 +444,8 @@
 			panel('Top hosts', 'bp-w5', hostsTable(data.top_hosts)),
 			panel('Timeline', 'bp-w12', timelineChart(data.timeline), severityLegend(data.severities)),
 			panel('Top host groups', 'bp-w6', ...hostGroupsChart(data.host_groups)),
-			panel('Top tags', 'bp-w6', tagsList(data.tags)),
 			panel('Component tag', 'bp-w6', ...componentChart(data.component, data.component_tag)),
+			panel('Tags', 'bp-w6', tagsList(data.tags)),
 			panel('Top triggers', 'bp-w6', triggersTable(data.triggers)),
 			panel('Actions', 'bp-w6', actionsTable(data.actions)),
 			panel('Durations', 'bp-w6', ...durationsChart(data.durations, data.history))
@@ -570,7 +570,7 @@
 			return count ? interactive(row, tip(severity), severityAction(severity)) : row;
 		});
 
-		return el('div', 'bp-split', chart,
+		return el('div', 'bp-split bp-severity', chart,
 			el('table', 'bp-table', el('thead', '', head), el('tbody', '', ...rows))
 		);
 	}

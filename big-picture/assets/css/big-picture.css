@@ -12,7 +12,7 @@ html.bp-active #flickerfreescreen_problem {
 }
 
 .bp-view {
-	--bp-gap: 10px;
+	--bp-gap: 12px;
 	--bp-accent: #2a78d6;
 	--bp-line: color-mix(in srgb, var(--bp-text) 14%, var(--bp-panel));
 	--bp-axis: color-mix(in srgb, var(--bp-text) 34%, var(--bp-panel));
@@ -191,9 +191,18 @@ tr.bp-link:focus-visible,
 }
 
 /* Severities. */
-.bp-split > .bp-chart.bp-donut {
-	flex: 0 1 170px;
+.bp-severity {
+	justify-content: space-around;
+}
+
+.bp-severity > .bp-chart.bp-donut {
+	flex: 0 1 220px;
 	min-width: 100px;
+}
+
+.bp-severity > .bp-table {
+	flex: none;
+	width: auto;
 }
 
 .bp-chart .bp-donut-value {

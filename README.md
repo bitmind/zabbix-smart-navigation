@@ -98,7 +98,7 @@ The same release works on [Zabbix 7.0](#zabbix-70) and 8.0.
 - The filter and the time selector stay in view: the statistics are updated when the filter is applied, the filter tab
   or the time changes, and with the refresh interval of the user (at least one minute).
 - Statistics, severity, top hosts (click the name for the host menu, the number or the bar to filter), timeline, top host
-  groups, top tags (click a tag to show its values), component tag, top triggers, actions (messages by media type and
+  groups, component tag, tags (click a tag to show its values), top triggers, actions (messages by media type and
   scripts, problem and recovery), durations.
 - Click a severity, host group, trigger, host, tag value, time interval or *Acknowledged*: the value is set in the
   filter. A value is not clickable when the native filter cannot narrow the list to it: e.g. a tag already in the
