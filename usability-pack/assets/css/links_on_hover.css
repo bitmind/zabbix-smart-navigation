@@ -17,4 +17,9 @@ sup.up-count {
 	:is(tr, .datatable-row):not(:hover) .up-hover-link:not(:focus-visible) {
 		opacity: 0;
 	}
+
+	:is(tr, .datatable-row):not(:hover) .up-hover-link.up-has-count:not(:focus-visible) {
+		opacity: 1;
+		color: var(--up-count-color);
+	}
 }

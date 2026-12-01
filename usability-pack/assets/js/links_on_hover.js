@@ -1,6 +1,6 @@
 /*
- * links_on_hover: in some columns of a list, the count (sup) comes before the link, and the links are shown only on the row under
- * the mouse; counts and badges of the problems always.
+ * links_on_hover: in some columns of a list, the count (sup) comes before the link, and the links are links only on the row under
+ * the mouse: on the others they are grey text, hidden without a count. Counts and badges of the problems always.
  */
 (function () {
 	'use strict';
@@ -11,6 +11,8 @@
 		return;
 	}
 
+	let has_color = false;
+
 	up.onChange(() => {
 		for (const column of up.columns().filter(({column}) => column.links)) {
 			for (const cell of up.cells(column)) {
@@ -20,7 +22,14 @@
 
 				if (link && count) {
 					count.classList.add('up-count');
+					link.classList.add('up-has-count');
 					link.before(count);
+
+					// Grey of the counts in this theme.
+					if (!has_color) {
+						has_color = true;
+						document.documentElement.style.setProperty('--up-count-color', window.getComputedStyle(count).color);
+					}
 				}
 
 				if (link) {
