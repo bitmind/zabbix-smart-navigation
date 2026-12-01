@@ -1,10 +1,13 @@
 .up-title-icon {
 	margin-right: 8px;
-	vertical-align: -2px;
+	/* Centered on the capital letters, without a taller line. */
+	line-height: 0;
+	vertical-align: 3px;
 }
 
 .up-title-icon::before {
 	font-size: 20px;
+	line-height: 0;
 }
 
 .up-title-separator {
