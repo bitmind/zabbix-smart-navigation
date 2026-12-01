@@ -12,7 +12,6 @@
 	const ICONS = {
 		'View': 'zi-eye',
 		'Configuration': 'zi-wrench-alt',
-		'Reports': 'zi-reports',
 		'Links': 'zi-link-external',
 		'Scripts': 'zi-command',
 		'Actions': 'zi-play',

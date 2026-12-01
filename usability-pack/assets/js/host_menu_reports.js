@@ -1,6 +1,6 @@
 /*
- * host_menu_reports: section "Reports" in the context menu of the hosts: reports on the host, last 30 days, for the users who can
- * open them.
+ * host_menu_reports: submenu "Reports" in the section "View" of the context menu of the hosts: reports on the host, last 30 days,
+ * for the users who can open them.
  */
 (function () {
 	'use strict';
@@ -43,17 +43,23 @@
 		};
 	}
 
-	// After View and Configuration.
+	// Last item of View.
 	function addReports(sections, hostid) {
 		const items = Object.entries(REPORTS)
 			.filter(([page]) => up.canOpen(page))
 			.map(([page, [label, params]]) => ({label: up.text(label), url: up.reportUrl(page, params(hostid), 'now-30d')}));
 
-		if (items.length) {
-			const last = ['View', 'Configuration']
-				.map((name) => sections.findIndex(({label}) => label === up.text(name)));
-
-			sections.splice(Math.max(...last) + 1, 0, {label: up.text('Reports'), items});
+		if (!items.length) {
+			return;
 		}
+
+		let view = sections.find(({label}) => label === up.text('View'));
+
+		if (!view) {
+			view = {label: up.text('View'), items: []};
+			sections.unshift(view);
+		}
+
+		view.items.push({label: up.text('Reports'), items});
 	}
 })();
