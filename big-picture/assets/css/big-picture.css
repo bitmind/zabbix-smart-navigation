@@ -644,12 +644,28 @@ tr.bp-link:focus-visible,
 }
 
 /* Timeline: zoom. */
+.bp-panel > h5 > .bp-zoom-reset {
+	min-height: 0;
+	margin: -2px 0 -2px 10px;
+	padding: 1px 6px;
+	border: 1px solid var(--bp-axis);
+	border-radius: 2px;
+	background: none;
+	color: var(--bp-text);
+	font-size: 11px;
+	font-weight: normal;
+	line-height: 14px;
+	letter-spacing: normal;
+	text-transform: none;
+	cursor: pointer;
+}
+
 .bp-timeline {
 	user-select: none;
 }
 
-.bp-timeline.bp-can-zoom,
-.bp-timeline.bp-can-zoom .bp-link {
+.bp-timeline,
+.bp-timeline .bp-link {
 	cursor: crosshair;
 }
 

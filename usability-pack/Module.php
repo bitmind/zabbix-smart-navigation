@@ -44,7 +44,8 @@ class Module extends CModule {
 		'form_menu' => ['default' => true, 'js' => ['form_menu.js'], 'css' => ['form_menu.css']],
 		'form_audit_log' => ['default' => true, 'js' => ['form_audit_log.js'], 'css' => ['form_audit_log.css']],
 		'host_menu_reports' => ['default' => true, 'js' => ['host_menu_reports.js']],
-		'user_action_log' => ['default' => true, 'js' => ['user_action_log.js']]
+		'user_action_log' => ['default' => true, 'js' => ['user_action_log.js']],
+		'sort_last_value' => ['default' => true, 'js' => ['sort_last_value.js'], 'css' => ['sort_last_value.css']]
 	];
 
 	// Pages and helpers, loaded before the tweaks.

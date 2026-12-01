@@ -113,7 +113,8 @@ The same release works on [Zabbix 7.0](#zabbix-70) and 8.0.
   filter. A value is not clickable when the native filter cannot narrow the list to it: e.g. a tag already in the
   filter, tags combined with *Or*, the time with a custom time period in the saved filter, durations.
 - Timeline: the problems of a bar are listed on hover (the 20 newest; the list stays open while the mouse is on it); drag
-  on the bars to zoom (sets the time selector: *Show: History* only).
+  on the bars to zoom: with *Show: History* it sets the time selector, otherwise only the timeline is zoomed (*Reset zoom* in its
+  title).
 - Drag the space between two panels to resize them, or the one below a row to change its height; double click to reset.
   `–` at the top right of a panel reduces it to its title, `+` opens it again; a row of reduced panels takes only the height of the
   titles. Sizes and reduced panels are kept in the browser.
@@ -187,6 +188,9 @@ On these pages: *Dashboards › All dashboards*; *Monitoring › Problems*, *Hos
     triggers* and *Audit log* of the host, last 30 days; only the reports that the user can open.
 18. `user_action_log`: in the tab *Media* of a user (*Users › Users*), *Action log*: link to *Reports › Action log* of the user, last
     30 days. Only for the users who can open it.
+19. `sort_last_value`: *Latest data* can be sorted by *Last value* (click on the header, ascending then descending): all the items of
+    the filter, not only the page. Numbers are sorted by their raw value, whatever their unit, before the texts; items without a value
+    are always last. The order is kept in the browser tab; a click on *Host* or *Item* goes back to the native one.
 
 ## What's new
 
@@ -314,6 +318,8 @@ usability-pack/                      Usability pack module -> <frontend>/modules
 ├── actions/UsabilityPackProblemCounts.php  zabbix.php?action=usabilitypack.problemcounts → symptoms, suppressed
 ├── actions/UsabilityPackFormStatus.php  zabbix.php?action=usabilitypack.formstatus → status of the object of a form
 ├── actions/UsabilityPackFormHost.php  zabbix.php?action=usabilitypack.formhost → host or template of the object of a form
+├── actions/UsabilityPackLatest*.php  zabbix.php?action=usabilitypack.latest{data,refresh} → Latest data sorted by last value (8.0, 7.0)
+├── includes/LatestSort.php          its order
 └── assets/                          js/<id>.js, css/<id>.css
 
 tests/                               PHP tests and mock pages (no Zabbix needed)

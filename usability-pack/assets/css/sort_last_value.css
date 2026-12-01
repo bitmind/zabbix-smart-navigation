@@ -1,0 +1,4 @@
+/* The arrow of the native order. */
+html.up-latest-sorted :is(.datatable-header, .list-table thead) a:not(.up-sort) :is(.arrow-up, .arrow-down) {
+	display: none;
+}

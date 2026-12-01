@@ -6,7 +6,8 @@
  *     columns: {native label: {label: new label, icon: 'host' | 'item' | 'info' | 'proxy' | 'template' | 'host-group' |
  *         'template-group' (icon of the header), row_icon: the same, before each link of the column,
  *         tint: light background, mono: monospaced, update: link "Update", duration: times such as "1h 2m 3s",
- *         encryption: "None" is off, links: link with a count, shown on the row under the mouse}},
+ *         encryption: "None" is off, links: link with a count, shown on the row under the mouse,
+ *         sort: by last value}},
  *     title_icon: icon of the title of the page,
  *     fields: fields of the filter that select the rows (not the ones that change the look of the list):
  *         {type, name or prefix, off: value when not set, label: new label of the field,
@@ -50,7 +51,7 @@ window.UsabilityPackPages = (function () {
 			columns: {
 				'Host': {icon: 'host'},
 				'Name': {label: 'Item', icon: 'item', tint: true},
-				'Last value': {tint: true, mono: true}
+				'Last value': {tint: true, mono: true, sort: true}
 			},
 			fields: [GROUPS, HOSTS,
 				{type: 'text', name: 'name', label: 'Item name'},

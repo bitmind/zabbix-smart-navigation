@@ -22,6 +22,15 @@
 		"usabilitypack.formhost": {
 			"class": "UsabilityPackFormHost",
 			"layout": "layout.json"
+		},
+		"usabilitypack.latestdata": {
+			"class": "UsabilityPackLatestData",
+			"layout": "layout.json"
+		},
+		"usabilitypack.latestrefresh": {
+			"class": "UsabilityPackLatestRefresh",
+			"layout": "layout.json",
+			"view": "monitoring.latest.view.refresh"
 		}
 	}
 }

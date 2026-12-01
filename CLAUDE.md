@@ -274,6 +274,9 @@ disabled pages build nothing and only call the endpoint with `config_only=1`; if
 - `problem_menu`: `$.ajaxPrefilter` sends `menu.popup` of type trigger to `usabilitypack.menu` (extends
   `CControllerMenuPopup`, adds the executable items and the CSRF token of `item.execute`) with `show_update_problem`; the global
   `getMenuPopupTrigger()` is wrapped, so the sections are changed before the native menu is drawn.
+- `sort_last_value`: the requests of the list go to `usabilitypack.latestdata` (8.0: extends `CControllerLatestViewData`, whose
+  `prepareData()` is private: sorted in `paginate()`) or `usabilitypack.latestrefresh` (7.0: `prepareData()`), only while the list
+  is sorted by last value. 7.0 loads the page in the native order, then refreshes it.
 - `hidden_problem_counts`: `usabilitypack.problemcounts` (filter and `CScreenProblem::getData()` code copied from Big picture).
 - Icons of the objects: drawn in `usability-pack.css` (`up-icon-<object>`, 1px lines), added with `addIcon()`. Others: native icon
   font classes `zi-*` (check they exist in 7.0).

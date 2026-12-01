@@ -80,6 +80,9 @@
 	// Set by the user: {spans: {row: [columns, ...]}, heights: {row: pixels}, collapsed: [panel, ...]}, by index of the row.
 	let sizes = {spans: {}, heights: {}, collapsed: []};
 
+	// Timeline zoomed on its own, seconds: {from, to}, null = not zoomed.
+	let zoom = null;
+
 	// List of problems of a bar: bar (null = closed), timers; a drag is in progress.
 	let pop_bar = null;
 	let pop_open_timer = null;
@@ -124,12 +127,16 @@
 		// Filter applied or filter tab changed (TABFILTER_EVENT_URLSET: the URL is already the new one).
 		filter.addEventListener('urlset.tabfilter', () => {
 			checkUndoStack();
+			zoom = null;
 			scheduleLoad();
 		});
 
 		if (window.jQuery && typeof window.jQuery.subscribe === 'function') {
 			// The period is already saved in the profile, where the data action reads it.
-			window.jQuery.subscribe('timeselector.rangeupdate', () => scheduleLoad());
+			window.jQuery.subscribe('timeselector.rangeupdate', () => {
+				zoom = null;
+				scheduleLoad();
+			});
 		}
 
 		if (readActive()) {
@@ -487,7 +494,7 @@
 
 		fetch('zabbix.php?action=bigpicture.data', {
 			method: 'POST',
-			body: new URLSearchParams({filter: window.location.search}),
+			body: new URLSearchParams({filter: window.location.search, ...(zoom ? {zoom_from: zoom.from, zoom_to: zoom.to} : {})}),
 			signal: current.signal
 		})
 			.then((response) => response.json())
@@ -556,7 +563,7 @@
 			panel('statistics', ['Statistics', limitNote(data)], statisticsTable(data)),
 			panel('severity', ['Severity'], severitiesTable(data)),
 			panel('hosts', ['Top hosts'], hostsTable(data.top_hosts)),
-			panel('timeline', ['Timeline'], timelineChart(data.timeline), severityLegend(data.severities)),
+			panel('timeline', ['Timeline', zoomReset()], timelineChart(data.timeline), severityLegend(data.severities)),
 			panel('groups', ['Top host groups'], ...hostGroupsChart(data.host_groups)),
 			panel('component', ['Component tag'], ...componentChart(data.component, data.component_tag)),
 			panel('tags', ['Tags'], tagsList(data.tags)),
@@ -936,7 +943,6 @@
 		const step = plot_width / items.length;
 		const bar_width = Math.min(48, Math.max(2, step - Math.min(8, step * 0.25)));
 		const chart = svg('svg', {viewBox: '0 0 ' + width + ' ' + height, class: 'bp-chart bp-timeline', role: 'group'});
-		const can_zoom = periodAction(items[0], items[0]) !== null;
 
 		// 1 unit = 1 pixel.
 		chart.style.maxHeight = 'none';
@@ -1009,15 +1015,12 @@
 			}
 		});
 
-		if (can_zoom) {
-			chart.classList.add('bp-can-zoom');
-			addZoom(chart, items, {width, left, step, top, plot_height});
-		}
+		addZoom(chart, items, {width, left, step, top, plot_height});
 
 		return chart;
 	}
 
-	// Drag on the timeline: the time selector gets the interval of the bars touched.
+	// Drag on the timeline: the time selector gets the interval of the bars touched (History), otherwise only the timeline is zoomed.
 	function addZoom(chart, items, {width, left, step, top, plot_height}) {
 		const indexAt = (e) => {
 			const rect = chart.getBoundingClientRect();
@@ -1056,16 +1059,47 @@
 				area.remove();
 
 				if (range) {
-					const action = canceled ? null : periodAction(...range);
-
 					hideTip();
 
-					if (action) {
-						action();
+					if (!canceled) {
+						(periodAction(...range) || (() => zoomTimeline({from: range[0].from, to: range[1].to})))();
 					}
 				}
 			});
 		});
+	}
+
+	// Without a period, or with the one of a saved filter: only the timeline. Back undoes it, as the other clicks.
+	function zoomTimeline(range) {
+		const parts = filterParts();
+		const before = zoom;
+
+		if (parts) {
+			pushUndo({
+				form: parts.form,
+				undo: () => {
+					zoom = before;
+					load();
+				},
+				apply: false
+			});
+		}
+
+		zoom = range;
+		load();
+	}
+
+	function zoomReset() {
+		if (!zoom) {
+			return null;
+		}
+
+		const button = el('button', 'bp-zoom-reset', 'Reset zoom');
+
+		button.type = 'button';
+		button.addEventListener('click', () => zoomTimeline(null));
+
+		return button;
 	}
 
 	/* ---------------------------------------------------------------------------------------------------------- */

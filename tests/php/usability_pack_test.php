@@ -7,7 +7,9 @@ namespace Zabbix\Core {
 namespace {
 	require __DIR__.'/stubs.php';
 	require __DIR__.'/../../usability-pack/Module.php';
+	require __DIR__.'/../../usability-pack/includes/LatestSort.php';
 
+	use Modules\UsabilityPack\Includes\LatestSort;
 	use Modules\UsabilityPack\Module;
 
 	$class = new ReflectionClass(Module::class);
@@ -52,6 +54,12 @@ namespace {
 			}
 		}
 	}
+
+	$order = (new ReflectionClass(LatestSort::class))->getMethod('order');
+	$values = ['a' => 10.0, 'b' => null, 'c' => 'x10', 'd' => 9.0, 'e' => 'X9', 'f' => 9.0];
+
+	check('last values, ascending', array_keys($order->invoke(null, $values, false)), ['d', 'f', 'a', 'e', 'c', 'b']);
+	check('last values, descending', array_keys($order->invoke(null, $values, true)), ['c', 'e', 'a', 'd', 'f', 'b']);
 
 	done();
 }

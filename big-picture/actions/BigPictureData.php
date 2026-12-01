@@ -48,7 +48,7 @@ class BigPictureData extends CController {
 
 	protected function checkInput(): bool {
 		// Query string of the Problems page (POST: it can be long).
-		$ret = $this->validateInput(['filter' => 'string']);
+		$ret = $this->validateInput(['filter' => 'string', 'zoom_from' => 'ge 0', 'zoom_to' => 'ge 0']);
 
 		if (!$ret) {
 			$this->respond(['error' => _('Incorrect request.')]);
@@ -67,7 +67,9 @@ class BigPictureData extends CController {
 
 			$filter = self::getFilter($params);
 
-			$this->respond($this->getStatistics($filter));
+			$this->respond($this->getStatistics($filter, (int) $this->getInput('zoom_from', 0),
+				(int) $this->getInput('zoom_to', 0)
+			));
 		}
 		catch (Throwable $e) {
 			error_log('[big-picture] '.$e->getMessage().' ('.$e->getFile().':'.$e->getLine().')');
@@ -83,7 +85,11 @@ class BigPictureData extends CController {
 		$this->setResponse(new CControllerResponseData(['main_block' => json_encode($data)]));
 	}
 
-	private function getStatistics(array $filter): array {
+	/**
+	 * @param int $zoom_from  Period of the timeline on its own, 0 = not zoomed.
+	 * @param int $zoom_to
+	 */
+	private function getStatistics(array $filter, int $zoom_from, int $zoom_to): array {
 		$config = self::readConfig();
 		$limit = (int) CSettingsHelper::get(CSettingsHelper::SEARCH_LIMIT);
 		$now = time();
@@ -106,6 +112,13 @@ class BigPictureData extends CController {
 			$from = $history ? max($from, $oldest) : min($oldest, $now);
 		}
 
+		// Within the period.
+		[$timeline_from, $timeline_to] = [max($from, $zoom_from), min($till, $zoom_to)];
+
+		if ($timeline_from >= $timeline_to) {
+			[$timeline_from, $timeline_to] = [$from, $till];
+		}
+
 		$hosts = self::getHosts($problems);
 		$component = Statistics::tagValues($problems, $config['component_tag']);
 
@@ -124,7 +137,7 @@ class BigPictureData extends CController {
 			'hosts' => count($hosts),
 			'top_hosts' => self::addHosts(Statistics::topHosts($problems, $config['top_hosts']), $hosts),
 			'durations' => Statistics::durations($problems, $now),
-			'timeline' => self::addTimes(Statistics::timeline($problems, $from, $till)),
+			'timeline' => self::addTimes(Statistics::timeline($problems, $timeline_from, $timeline_to)),
 			'host_groups' => Statistics::hostGroups($problems, array_column($hosts, 'groups', 'hostid'),
 				$config['top_host_groups']
 			),

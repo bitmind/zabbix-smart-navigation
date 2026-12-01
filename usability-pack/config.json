@@ -56,5 +56,8 @@
 	"host_menu_reports": true,
 
 	// 18. Users, tab Media: link to the action log of the user.
-	"user_action_log": true
+	"user_action_log": true,
+
+	// 19. Latest data: list sorted by last value (header of the column).
+	"sort_last_value": true
 }
