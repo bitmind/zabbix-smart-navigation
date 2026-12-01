@@ -1,12 +1,42 @@
-/* Icon of the templates, a sheet as thin as the native icons (7.0 has none). Sized by font-size, as them. */
-.up-icon-file::before {
+/*
+ * Icons of the objects: one style (1px lines on 16px), the same in 7.0 and 8.0. Sized by font-size and colored by color, as the native
+ * ones.
+ */
+.up-icon::before {
 	content: "";
 	display: inline-block;
 	width: 1em;
 	height: 1em;
 	vertical-align: -0.25em;
 	background: currentColor;
-	-webkit-mask: var(--up-icon-file) center / contain no-repeat;
-	mask: var(--up-icon-file) center / contain no-repeat;
-	--up-icon-file: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.2' stroke-linejoin='round'%3E%3Cpath d='M9.5 1.6h-6v12.8h9V4.6zM9.5 1.6v3h3'/%3E%3C/svg%3E");
+	-webkit-mask: var(--up-icon) center / contain no-repeat;
+	mask: var(--up-icon) center / contain no-repeat;
+}
+
+.up-icon-host {
+	--up-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 1.5l5.8 3.2v6.6L8 14.5l-5.8-3.2V4.7zM2.2 4.7L8 8l5.8-3.3M8 8v6.5M5 3.2l5.8 3.2'/%3E%3C/svg%3E");
+}
+
+.up-icon-template {
+	--up-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 1.6h-6v12.8h9V4.6zM9.5 1.6v3h3'/%3E%3C/svg%3E");
+}
+
+.up-icon-host-group {
+	--up-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.2 13.8V2.6h4.6l1.4 1.8h7.6v9.4zM8 5.9l2.7 1.5v3L8 12l-2.7-1.6v-3zM5.3 7.4L8 8.9l2.7-1.5M8 8.9V12'/%3E%3C/svg%3E");
+}
+
+.up-icon-template-group {
+	--up-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.2 13.8V2.6h4.6l1.4 1.8h7.6v9.4zM8.8 6.2H5.9v5.8h4.2V7.5zM8.8 6.2v1.3h1.3'/%3E%3C/svg%3E");
+}
+
+.up-icon-item {
+	--up-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 1.6h-6v12.8h9V4.6zM9.5 1.6v3h3M5.8 12V9.6M8 12V7M10.2 12V8.4'/%3E%3C/svg%3E");
+}
+
+.up-icon-info {
+	--up-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.6 8a6.4 6.4 0 1 0 12.8 0a6.4 6.4 0 1 0-12.8 0zM8 7.2v4M8 4.8v.2'/%3E%3C/svg%3E");
+}
+
+.up-icon-proxy {
+	--up-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 2.4h12v4.2H2zM4.2 4.5h.4M8 6.6v4.9M1.6 13h4.9M9.5 13h4.9M6.5 13a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0z'/%3E%3C/svg%3E");
 }

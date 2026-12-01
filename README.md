@@ -140,7 +140,7 @@ On these pages: *Dashboards › All dashboards*; *Monitoring › Problems*, *Hos
 1. `improved_field_names`: *Name* says of what: *Host name*, *Item name*, *Map name*, ... in the filter, *Host*, *Item*, *Map*, ...
    in the list header. Filters: *Host tags* (Hosts), *Problem tags* (Problems). List of Problems: *Time/Details*.
 2. `improved_readability`: an icon before *Host*, *Item*, *Time*, *Proxy*, *Templates* and the names of hosts, templates and
-   groups in the list header; *Item* and *Last value* (Latest data)
+   groups in the list header; the icon of the host before each name (*Monitoring › Hosts*); *Item* and *Last value* (Latest data)
    with a light background (the one of the headers under the mouse); *Last value* in a monospaced font; in the filter, when
    there are no tags or no inventory fields, only *Add* is shown.
 3. `menu_icons`: in the host, item and problem context menus, an icon before *View*, *Configuration*, *Links*, *Scripts*,
@@ -169,11 +169,11 @@ On these pages: *Dashboards › All dashboards*; *Monitoring › Problems*, *Hos
     prototypes, web scenarios, ...) and of the dialogs of hosts, templates and
     their objects (from any page), the name of the host or template, after
     its icon: *Items (icon) Zabbix server*. Nothing on a page whose list is of several hosts; only the icon on *Data
-    collection › Hosts* and *Templates*.
+    collection › Hosts*, *Templates*, *Host groups* and *Template groups*.
 13. `saved_filter_buttons`: in the filters that can be saved (Problems, Hosts, Latest data), *Save as* and *Update* become *Save
     filter as* and *Update saved filter*, at the right; only *Apply* and *Reset* stay in the center.
 14. `links_on_hover`: in the lists (*Monitoring › Hosts*: *Latest data*, *Problems*, *Graphs*, *Dashboards*; *Data collection ›
-    Templates*: from *Hosts* to *Web*), the links are shown only on the row under the mouse (always on touch screens), after
+    Templates* and *Hosts*: from *Hosts*, *Items* to *Web*), the links are shown only on the row under the mouse (always on touch screens), after
     their counts; the counts and the badges of the problems always.
 
 ## What's new

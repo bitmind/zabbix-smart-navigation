@@ -43,6 +43,6 @@
 	// 13. Buttons of the saved filters: clearer names, at the right.
 	"saved_filter_buttons": true,
 
-	// 14. Monitoring > Hosts, Data collection > Templates: counts before the links, links only on the row under the mouse.
+	// 14. Monitoring > Hosts, Data collection > Templates, Hosts: counts before the links, links only on the row under the mouse.
 	"links_on_hover": true
 }

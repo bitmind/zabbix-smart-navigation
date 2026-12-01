@@ -1,6 +1,6 @@
 /*
  * page_context: name of the host or template, after its icon, in the title of its configuration pages ("Items (icon) Zabbix server")
- * and of the dialogs of their objects, host and template included; only the icon in the lists of hosts and templates.
+ * and of the dialogs of their objects, host and template included; only the icon in the lists.
  *
  * Pages: from the native navigation under the title. Dialogs, opened from any page: from the server.
  * The names are user data: text nodes only.
@@ -31,7 +31,7 @@
 		updateDialogs();
 	});
 
-	// Lists of hosts and templates: only the icon.
+	// Lists of hosts, templates and groups: only the icon.
 	function updateList() {
 		const title = document.getElementById('page-title-general');
 

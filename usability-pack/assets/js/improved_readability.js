@@ -1,5 +1,5 @@
 /*
- * improved_readability: icons in the list headers, main columns tinted, last values in a monospaced font, no empty tag and
+ * improved_readability: icons in the list headers and before the hosts, main columns tinted, last values in a monospaced font, no empty tag and
  * inventory rows in the filter.
  */
 (function () {
@@ -40,6 +40,7 @@
 		const columns = up.columns();
 
 		columns.filter(({column}) => column.icon).forEach(addIcon);
+		columns.filter(({column}) => column.row_icon).forEach(addRowIcons);
 		setColumns(columns);
 		updateRows();
 	});
@@ -50,6 +51,19 @@
 		}
 
 		up.addIcon(label, column.icon).classList.add('up-header-icon');
+	}
+
+	function addRowIcons(column) {
+		for (const cell of up.cells(column)) {
+			const link = cell.querySelector('a');
+
+			if (link && !cell.querySelector('.up-row-icon')) {
+				const icon = up.addIcon(cell, column.column.row_icon);
+
+				icon.classList.add('up-row-icon');
+				link.before(icon);
+			}
+		}
 	}
 
 	// Rules by position of the header: nothing to do when the rows are drawn again.

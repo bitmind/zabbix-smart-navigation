@@ -3,7 +3,8 @@
  *
  * Page (action, or PHP file of the pages without one) -> {
  *     list: selectors of the list, 8.0 (datatable) and 7.0 (table),
- *     columns: {native label: {label: new label, icon: 'host' | 'item' | 'info' | 'proxy' | 'template' | 'group',
+ *     columns: {native label: {label: new label, icon: 'host' | 'item' | 'info' | 'proxy' | 'template' | 'host-group' |
+ *         'template-group' (icon of the header), row_icon: the same, before each link of the column,
  *         tint: light background, mono: monospaced, update: link "Update", duration: times such as "1h 2m 3s",
  *         encryption: "None" is off, links: link with a count,
  *         'hover' = shown on the row under the mouse, or 'always'}},
@@ -33,10 +34,11 @@ window.UsabilityPackPages = (function () {
 	}
 
 	// Page with a table (in one of the forms) and the classic filter, "Name" in both: "Map name" in the filter, "Map" in the list.
-	function nameList(forms, object, {icon = null, fields = []} = {}) {
+	function nameList(forms, object, {icon = null, title_icon = null, fields = []} = {}) {
 		return {
 			list: forms.split(', ').map((form) => 'form[name="' + form + '"] .list-table'),
 			columns: {'Name': {label: object, icon}},
+			title_icon,
 			fields: [{type: 'text', name: 'filter_name', label: object + ' name'}, ...fields],
 			reset_all: true
 		};
@@ -64,7 +66,7 @@ window.UsabilityPackPages = (function () {
 		'host.view': {
 			list: ['#datatable-hosts', 'form[name="host_view"] .list-table'],
 			columns: {
-				'Name': {label: 'Host', icon: 'host'},
+				'Name': {label: 'Host', icon: 'host', row_icon: 'host'},
 				'Latest data': {links: 'hover'},
 				'Problems': {links: 'hover'},
 				'Graphs': {links: 'hover'},
@@ -112,6 +114,11 @@ window.UsabilityPackPages = (function () {
 			list: ['#datatable-hosts', 'form[name="hosts"] .list-table'],
 			columns: {
 				'Name': {label: 'Host', icon: 'host'},
+				'Items': {links: 'hover'},
+				'Triggers': {links: 'hover'},
+				'Graphs': {links: 'hover'},
+				'Discovery': {links: 'hover'},
+				'Web': {links: 'hover'},
 				'Proxy': {icon: 'proxy'},
 				'Templates': {icon: 'template'},
 				'Agent encryption': {encryption: true}
@@ -158,8 +165,10 @@ window.UsabilityPackPages = (function () {
 		}),
 
 		// Data collection > Template groups, Host groups
-		'templategroup.list': nameList('templategroup_list', 'Template group', {icon: 'group'}),
-		'hostgroup.list': nameList('hostgroup_list', 'Host group', {icon: 'group'}),
+		'templategroup.list': nameList('templategroup_list', 'Template group', {
+			icon: 'template-group', title_icon: 'template-group'
+		}),
+		'hostgroup.list': nameList('hostgroup_list', 'Host group', {icon: 'host-group', title_icon: 'host-group'}),
 
 		// Data collection > Templates
 		'template.list': {

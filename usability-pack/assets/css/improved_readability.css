@@ -16,6 +16,23 @@
 	line-height: 15px;
 }
 
+/* Before the name, centered on it. */
+.up-row-icon {
+	flex-shrink: 0;
+	margin-right: 5px;
+	line-height: 0;
+	opacity: 0.7;
+}
+
+.up-row-icon::before {
+	font-size: 15px;
+}
+
+/* 8.0: it has its own gap. */
+.flex-wrapper > .up-row-icon {
+	margin-right: 0;
+}
+
 /* Filter without tags or inventory fields: only Add. */
 .up-no-rows tr:not(:last-child) {
 	display: none;

@@ -31,16 +31,6 @@ window.UsabilityPack = (function () {
 			.map((node) => node.nodeValue).join('').trim();
 	}
 
-	// Icons of the objects (native ones, but up-icon-file of usability-pack.css); the second one when the first is missing (7.0).
-	const ICONS = {
-		host: ['zi-inventory'],
-		item: ['zi-reports'],
-		info: ['zi-circle-info'],
-		proxy: ['zi-proxy', 'zi-arrows-left-right'],
-		template: ['up-icon-file'],
-		group: ['zi-dashboards']
-	};
-
 	// Element of a field of the filter, by type (pages.js).
 	const FIELD_NODES = {
 		multiselect: (form, field) => form.querySelector('.multiselect[id^="' + field.prefix + '"]'),
@@ -121,19 +111,12 @@ window.UsabilityPack = (function () {
 			});
 		},
 
-		// Adds the icon of an object before the content of an element.
+		// Adds the icon of an object (usability-pack.css) before the content of an element.
 		addIcon(parent, object) {
 			const icon = document.createElement('span');
 
+			icon.className = 'up-icon up-icon-' + object;
 			parent.prepend(icon);
-
-			for (const class_name of ICONS[object]) {
-				icon.className = class_name;
-
-				if (!['none', 'normal', ''].includes(window.getComputedStyle(icon, '::before').content)) {
-					break;
-				}
-			}
 
 			return icon;
 		},
