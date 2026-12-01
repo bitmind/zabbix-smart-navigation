@@ -47,5 +47,8 @@
 	"links_on_hover": true,
 
 	// 15. Dialog of a host: its context menu.
-	"form_menu": true
+	"form_menu": true,
+
+	// 16. Configuration forms with tabs: tab "Audit log".
+	"form_audit_log": true
 }

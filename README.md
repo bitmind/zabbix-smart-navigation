@@ -177,6 +177,9 @@ On these pages: *Dashboards › All dashboards*; *Monitoring › Problems*, *Hos
     counts. The counts and the badges of the problems are always shown, the grey labels of 7.0 without elements never.
 15. `form_menu`: in the dialog of a host (from any page), at the right of the tabs, three dots with its context menu (items,
     triggers, graphs, ...).
+16. `form_audit_log`: last tab *Audit log* in the configuration forms that have tabs (hosts, templates, items, triggers, graphs,
+    discovery rules, their prototypes, actions, media types, services, SLA, proxies): links to *Reports › Audit log* with the
+    changes of the object in the last day, week, month and year. Only for the users who can open the audit log.
 
 ## What's new
 

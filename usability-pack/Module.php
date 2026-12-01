@@ -41,7 +41,8 @@ class Module extends CModule {
 			'css' => ['saved_filter_buttons.css']
 		],
 		'links_on_hover' => ['default' => true, 'js' => ['links_on_hover.js'], 'css' => ['links_on_hover.css']],
-		'form_menu' => ['default' => true, 'js' => ['form_menu.js'], 'css' => ['form_menu.css']]
+		'form_menu' => ['default' => true, 'js' => ['form_menu.js'], 'css' => ['form_menu.css']],
+		'form_audit_log' => ['default' => true, 'js' => ['form_audit_log.js'], 'css' => ['form_audit_log.css']]
 	];
 
 	// Pages and helpers, loaded before the tweaks.
@@ -49,14 +50,15 @@ class Module extends CModule {
 	private const COMMON_CSS = ['usability-pack.css'];
 
 	// Native labels used by the tweaks (UsabilityPack.text()), translated by the catalog of the frontend if they are there.
-	private const STRINGS = ['Action', 'Action name', 'Actions', 'Agent encryption', 'API token', 'API token name',
-		'Configuration', 'Dashboard', 'Dashboard name', 'Dashboards', 'Device', 'Device name', 'Discovery',
-		'Discovery rule', 'Discovery rule name', 'Duration', 'Execute items now', 'Graphs', 'History', 'History/Graphs',
-		'Host', 'Host group', 'Host group name', 'Host name', 'Host tags', 'Hosts', 'Item', 'Item name', 'Items',
-		'Last value', 'Latest data', 'Links', 'Maintenance', 'Maintenance period', 'Maintenance period name', 'Map',
-		'Map name', 'Media type', 'Media type name', 'Name', 'None', 'Problem', 'Problem tags', 'Problems', 'Proxy',
-		'Proxy group', 'Proxy group name', 'Proxy name', 'Report', 'Report name', 'Save filter as', 'Script',
-		'Script name', 'Scripts', 'Service', 'Service name', 'SLA', 'SLA name', 'Template', 'Template group',
+	private const STRINGS = ['Action', 'Action name', 'Actions', 'Add', 'Agent encryption', 'API token',
+		'API token name', 'Audit log', 'Configuration', 'Dashboard', 'Dashboard name', 'Dashboards', 'Device',
+		'Device name', 'Discovery', 'Discovery rule', 'Discovery rule name', 'Duration', 'Execute items now', 'Graphs',
+		'History', 'History/Graphs', 'Host', 'Host group', 'Host group name', 'Host name', 'Host tags', 'Hosts', 'Item',
+		'Item name', 'Items', 'Last day', 'Last month', 'Last value', 'Last week', 'Last year', 'Latest data', 'Links',
+		'Maintenance', 'Maintenance period', 'Maintenance period name', 'Map', 'Map name', 'Media type',
+		'Media type name', 'Name', 'None', 'Problem', 'Problem tags', 'Problems', 'Proxy', 'Proxy group',
+		'Proxy group name', 'Proxy name', 'Report', 'Report name', 'Save filter as', 'Script', 'Script name', 'Scripts',
+		'Service', 'Service name', 'Show audit log for', 'SLA', 'SLA name', 'Template', 'Template group',
 		'Template group name', 'Template name', 'Templates', 'Time', 'Time/Details', 'Triggers',
 		'Unexpected server error.', 'Update', 'Update problem', 'Update saved filter', 'User group', 'User group name',
 		'User role', 'User role name', 'View', 'Web'
