@@ -5,7 +5,8 @@
  *     list: selectors of the list, 8.0 (datatable) and 7.0 (table),
  *     columns: {native label: {label: new label, icon: 'host' | 'item' | 'info' | 'proxy' | 'template' | 'group',
  *         tint: light background, mono: monospaced, update: link "Update", duration: times such as "1h 2m 3s",
- *         encryption: "None" is off}},
+ *         encryption: "None" is off, links: shown on the row under the mouse}},
+ *     title_icon: icon of the title of the page,
  *     fields: fields of the filter that select the rows (not the ones that change the look of the list):
  *         {type, name or prefix, off: value when not set, label: new label of the field,
  *         text: for a checkbox, field with its value and unit},
@@ -62,7 +63,11 @@ window.UsabilityPackPages = (function () {
 		'host.view': {
 			list: ['#datatable-hosts', 'form[name="host_view"] .list-table'],
 			columns: {
-				'Name': {label: 'Host', icon: 'host'}
+				'Name': {label: 'Host', icon: 'host'},
+				'Latest data': {links: true},
+				'Problems': {links: true},
+				'Graphs': {links: true},
+				'Dashboards': {links: true}
 			},
 			fields: [
 				{type: 'text', name: 'name', label: 'Host name'},
@@ -109,6 +114,7 @@ window.UsabilityPackPages = (function () {
 				'Templates': {icon: 'template'},
 				'Agent encryption': {encryption: true}
 			},
+			title_icon: 'host',
 			fields: [
 				{type: 'multiselect', prefix: 'filter_groups_'},
 				{type: 'multiselect', prefix: 'filter_templates_'},
@@ -159,6 +165,7 @@ window.UsabilityPackPages = (function () {
 			columns: {
 				'Name': {label: 'Template', icon: 'template'}
 			},
+			title_icon: 'template',
 			fields: [
 				{type: 'multiselect', prefix: 'filter_groups_'},
 				{type: 'multiselect', prefix: 'filter_templates_'},

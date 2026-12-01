@@ -168,9 +168,12 @@ On these pages: *Dashboards › All dashboards*; *Monitoring › Problems*, *Hos
 12. `page_context`: in the title of the configuration pages of a host or a template (items, triggers, graphs, discovery rules,
     prototypes, web scenarios, ...) and of the dialogs of hosts, templates and
     their objects (from any page), the name of the host or template, after
-    its icon: *Items (icon) Zabbix server*. Nothing on a page whose list is of several hosts.
+    its icon: *Items (icon) Zabbix server*. Nothing on a page whose list is of several hosts; only the icon on *Data
+    collection › Hosts* and *Templates*.
 13. `saved_filter_buttons`: in the filters that can be saved (Problems, Hosts, Latest data), *Save as* and *Update* become *Save
     filter as* and *Update saved filter*, at the right; only *Apply* and *Reset* stay in the center.
+14. `links_on_hover`: in the list (Hosts), the links *Latest data*, *Problems*, *Graphs* and *Dashboards* are shown only on the row
+    under the mouse (always on touch screens); the counts and the badges of the problems always.
 
 ## What's new
 

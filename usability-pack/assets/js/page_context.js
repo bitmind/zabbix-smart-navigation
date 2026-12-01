@@ -1,6 +1,6 @@
 /*
  * page_context: name of the host or template, after its icon, in the title of its configuration pages ("Items (icon) Zabbix server")
- * and of the dialogs of their objects, host and template included.
+ * and of the dialogs of their objects, host and template included; only the icon in the lists of hosts and templates.
  *
  * Pages: from the native navigation under the title. Dialogs, opened from any page: from the server.
  * The names are user data: text nodes only.
@@ -26,9 +26,19 @@
 	const hosts = new Map();
 
 	up.onChange(() => {
+		updateList();
 		updatePage();
 		updateDialogs();
 	});
+
+	// Lists of hosts and templates: only the icon.
+	function updateList() {
+		const title = document.getElementById('page-title-general');
+
+		if (title && up.page && up.page.title_icon && !title.querySelector('.up-title-icon')) {
+			up.addIcon(title, up.page.title_icon).classList.add('up-title-icon');
+		}
+	}
 
 	function updatePage() {
 		const title = document.getElementById('page-title-general');
@@ -41,11 +51,13 @@
 		// "All hosts" / name.
 		const breadcrumbs = navigation.querySelectorAll('.breadcrumbs li');
 		const list_link = breadcrumbs.length > 1 ? breadcrumbs[0].querySelector('a') : null;
+		const list = list_link ? /[?&]action=(host|template)\.list(&|$)/.exec(list_link.getAttribute('href')) : null;
 
-		if (list_link) {
+		// Not the other pages with a navigation (dashboards, maps).
+		if (list) {
 			const name = (breadcrumbs[1].querySelector('a, span') || breadcrumbs[1]).textContent.trim();
 
-			addContext(title, name, /[?&]action=template\.list(&|$)/.test(list_link.getAttribute('href')));
+			addContext(title, name, list[1] === 'template');
 		}
 	}
 

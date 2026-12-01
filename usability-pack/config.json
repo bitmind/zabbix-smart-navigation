@@ -41,5 +41,8 @@
 	"page_context": true,
 
 	// 13. Buttons of the saved filters: clearer names, at the right.
-	"saved_filter_buttons": true
+	"saved_filter_buttons": true,
+
+	// 14. Monitoring > Hosts: links only on the row under the mouse.
+	"links_on_hover": true
 }

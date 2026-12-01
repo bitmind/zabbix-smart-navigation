@@ -1,0 +1,6 @@
+/* Same place when hidden: the counts do not move. Touch screens: always shown. */
+@media (hover: hover) {
+	:is(tr, .datatable-row):not(:hover) .up-hover-link:not(:focus-visible) {
+		opacity: 0;
+	}
+}

@@ -39,7 +39,8 @@ class Module extends CModule {
 		'page_context' => ['default' => true, 'js' => ['page_context.js'], 'css' => ['page_context.css']],
 		'saved_filter_buttons' => ['default' => true, 'js' => ['saved_filter_buttons.js'],
 			'css' => ['saved_filter_buttons.css']
-		]
+		],
+		'links_on_hover' => ['default' => true, 'js' => ['links_on_hover.js'], 'css' => ['links_on_hover.css']]
 	];
 
 	// Pages and helpers, loaded before the tweaks.
@@ -48,15 +49,15 @@ class Module extends CModule {
 
 	// Native labels used by the tweaks (UsabilityPack.text()), translated by the catalog of the frontend if they are there.
 	private const STRINGS = ['Action', 'Action name', 'Actions', 'Agent encryption', 'API token', 'API token name',
-		'Configuration', 'Dashboard', 'Dashboard name', 'Device', 'Device name', 'Discovery rule',
-		'Discovery rule name', 'Duration', 'Execute items now', 'History', 'History/Graphs', 'Host', 'Host group',
-		'Host group name', 'Host name', 'Host tags', 'Item', 'Item name', 'Last value', 'Links', 'Maintenance',
-		'Maintenance period', 'Maintenance period name', 'Map', 'Map name', 'Media type', 'Media type name', 'Name',
-		'None', 'Problem', 'Problem tags', 'Proxy', 'Proxy group', 'Proxy group name', 'Proxy name', 'Report',
-		'Report name', 'Save filter as', 'Script', 'Script name', 'Scripts', 'Service', 'Service name', 'SLA',
-		'SLA name', 'Template', 'Template group', 'Template group name', 'Template name', 'Templates', 'Time',
-		'Time/Details', 'Unexpected server error.', 'Update', 'Update problem', 'Update saved filter', 'User group',
-		'User group name', 'User role', 'User role name', 'View'
+		'Configuration', 'Dashboard', 'Dashboard name', 'Dashboards', 'Device', 'Device name', 'Discovery rule',
+		'Discovery rule name', 'Duration', 'Execute items now', 'Graphs', 'History', 'History/Graphs', 'Host',
+		'Host group', 'Host group name', 'Host name', 'Host tags', 'Item', 'Item name', 'Last value', 'Latest data',
+		'Links', 'Maintenance', 'Maintenance period', 'Maintenance period name', 'Map', 'Map name', 'Media type',
+		'Media type name', 'Name', 'None', 'Problem', 'Problem tags', 'Problems', 'Proxy', 'Proxy group',
+		'Proxy group name', 'Proxy name', 'Report', 'Report name', 'Save filter as', 'Script', 'Script name', 'Scripts',
+		'Service', 'Service name', 'SLA', 'SLA name', 'Template', 'Template group', 'Template group name',
+		'Template name', 'Templates', 'Time', 'Time/Details', 'Unexpected server error.', 'Update', 'Update problem',
+		'Update saved filter', 'User group', 'User group name', 'User role', 'User role name', 'View'
 	];
 
 	// Called by the page layouts of 7.0 and 8.0. The manifest has no assets.
