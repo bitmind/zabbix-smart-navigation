@@ -6,7 +6,7 @@
 - **Smart UI: Host group tree widget**: the *Host group tree* dashboard navigation widget (see [Dashboard widget](#dashboard-widget)).
 - **Smart UI: Dashboard menu**: transform the *Dashboards* menu link into a structured menu, with the dashboards
   grouped by the prefix of their name (see [Dashboard menu](#dashboard-menu)).
-- **Smart UI: Big picture for problems**: *what's going on?* Statistics on the problems of *Monitoring › Problems*, in place of the list (see
+- **Smart UI: Big picture for problems**: *what's going on?* Statistics on the problems of *Monitoring › Problems*, above the list (see
   [Big picture](#big-picture)).
 - **Smart UI: Usability pack**: small changes and additions that make the Zabbix frontend easier to use, each one enabled or
   disabled on its own (see [Usability pack](#usability-pack)).
@@ -101,8 +101,8 @@ The same release works on [Zabbix 7.0](#zabbix-70) and 8.0.
 
 ![Big picture, lower panels](docs/screenshots/big-picture-details.png)
 
-- *Monitoring › Problems*: the **Big picture** button, next to *Export to CSV*, shows the statistics of the problems
-  that match the filter (all the pages of the list) in place of the list; **Problem list** goes back to the list.
+- *Monitoring › Problems*: the **Problem statistics** button, next to *Export to CSV*, shows the statistics of the problems
+  that match the filter (all the pages of the list) between the filter and the list; **Hide Problem statistics** hides them.
 - The button pulses three times when the list reaches 50 problems (*reduce motion*: a ring that fades; high contrast themes: nothing).
 - The filter and the time selector stay in view: the statistics are updated when the filter is applied, the filter tab
   or the time changes, and with the refresh interval of the user (at least one minute).
@@ -115,7 +115,8 @@ The same release works on [Zabbix 7.0](#zabbix-70) and 8.0.
 - Timeline: the problems of a bar are listed on hover (the 20 newest; the list stays open while the mouse is on it); drag
   on the bars to zoom (sets the time selector: *Show: History* only).
 - Drag the space between two panels to resize them, or the one below a row to change its height; double click to reset.
-  The sizes are kept in the browser.
+  `–` at the top right of a panel reduces it to its title, `+` opens it again; a row of reduced panels takes only the height of the
+  titles. Sizes and reduced panels are kept in the browser.
 - Back in the browser undoes the last click, one at a time.
 - *Show: History*: problems started in the period. *Recent problems* and *Problems* have no period: the timeline starts at
   the oldest problem, and there are no figures on resolved, unresolved and closed problems.
@@ -141,7 +142,7 @@ On these pages: *Dashboards › All dashboards*; *Monitoring › Problems*, *Hos
    in the list header. Filters: *Host tags* (Hosts), *Problem tags* (Problems). List of Problems: *Time/Details*.
 2. `improved_readability`: an icon before *Host*, *Item*, *Time*, *Proxy*, *Templates* and the names of hosts, templates and
    groups in the list header; the icon of the host before each name (*Monitoring › Hosts*); *Item* and *Last value* (Latest data)
-   with a light background (the one of the headers under the mouse); *Last value* in a monospaced font; in the filter, when
+   with a light background (the one of the headers under the mouse); *Last value* in a monospaced font (8.0); in the filter, when
    there are no tags or no inventory fields, only *Add* is shown.
 3. `menu_icons`: in the host, item and problem context menus, an icon before *View*, *Configuration*, *Links*, *Scripts*,
    *Actions*, *Problem* and *Maintenance*.
@@ -190,7 +191,7 @@ On these pages: *Dashboards › All dashboards*; *Monitoring › Problems*, *Hos
 
 | Version | Changes |
 |---|---|
-| 1.29.0 | New module **Smart UI: Usability pack** (`usability-pack/`): tweaks of the frontend, enabled one by one in `config.json` (see [Usability pack](#usability-pack)). **Big picture**: severities as bars; on the timeline, the problems of a bar on hover and zoom by dragging; unresolved problems per host, trigger and tag (*History*); resizable panels. |
+| 1.29.0 | New module **Smart UI: Usability pack** (`usability-pack/`): tweaks of the frontend, enabled one by one in `config.json` (see [Usability pack](#usability-pack)). **Big picture**: severities as bars; on the timeline, the problems of a bar on hover and zoom by dragging; unresolved problems per host, trigger and tag (*History*); resizable and collapsible panels; shown above the list, which stays visible (button *Problem statistics*). |
 | 1.28.0 | Modules renamed **Smart UI** (*Smart UI: Navigation panels*, *Smart UI: Host group tree widget*, *Smart UI: Dashboard menu*): only the display names change, nothing to do after the upgrade. New module **Smart UI: Big picture for problems** (`big-picture/`): statistics on the filtered problems, in place of the list of *Monitoring › Problems* (see [Big picture](#big-picture)). Panel on *Monitoring › Problems*: with *History* the counters follow the period of the time selector; on 8.0 all the filter fields are applied again (they fell back to the main ones). |
 | 1.27.0 | **Data collection › Hosts › Items**: the item subfilter in the panel, as on Latest data (see [Items subfilter](#items-subfilter)); `config.json`: `pages.data_collection_items`. **Dashboard menu**: `Menu/Submenu/Dashboard` (third level), `//` as a literal slash, the first five dashboards on top when no dashboard has a menu, long names cut (first level: 15 characters); on a dashboard, previous / next buttons in the navigation line (disabled while editing); *All dashboards*: action menu, owner, sharing, inline rename. |
 | 1.26.0 | New module **Smart navigation dashboard menu** (`dashboard-menu/`): *Dashboards* in the main menu becomes a submenu, dashboards named `Menu/Dashboard` grouped by menu, plus *All dashboards* and *Other* (see [Dashboard menu](#dashboard-menu)). |

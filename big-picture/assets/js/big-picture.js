@@ -1,5 +1,5 @@
 /*
- * Big picture: statistics on the problems of Monitoring > Problems, in place of the list (button near "Export to CSV").
+ * Big picture: statistics on the problems of Monitoring > Problems, between the filter and the list (button near "Export to CSV").
  *
  * The data comes from bigpicture.data (same filter as the list) and is read again when the filter is applied or the time
  * selector changes. A click on a value sets the native filter (or the time selector). All the names are user data:
@@ -32,6 +32,9 @@
 
 	const FILTER_ID = 'monitoring_problem_filter';
 	const STORAGE_KEY = 'bigpicture.active';
+
+	const LABEL_SHOW = 'Problem statistics';
+	const LABEL_HIDE = 'Hide Problem statistics';
 
 	// Problems in the list from which the button draws attention.
 	const PULSE_PROBLEMS = 50;
@@ -74,8 +77,8 @@
 	let history_index = 0;
 	let last_width = 0;
 
-	// Sizes set by the user: {spans: {row: [columns, ...]}, heights: {row: pixels}}, by index of the row.
-	let sizes = {spans: {}, heights: {}};
+	// Set by the user: {spans: {row: [columns, ...]}, heights: {row: pixels}, collapsed: [panel, ...]}, by index of the row.
+	let sizes = {spans: {}, heights: {}, collapsed: []};
 
 	// List of problems of a bar: bar (null = closed), timers; a drag is in progress.
 	let pop_bar = null;
@@ -107,10 +110,9 @@
 			return;
 		}
 
-		toggle = el('button', '', 'Big picture');
+		toggle = el('button', '', LABEL_SHOW);
 		toggle.type = 'button';
 		toggle.id = 'big-picture-toggle';
-		toggle.title = 'What\'s going on? Statistics on the filtered problems';
 		toggle.addEventListener('click', () => setActive(!active));
 
 		item.before(el('li', '', toggle));
@@ -318,18 +320,16 @@
 		return {view, body, tip, pop};
 	}
 
-	// Shows the statistics instead of the list, or the list again. The native list is only hidden (CSS).
+	// Shows or hides the statistics, above the list.
 	function setActive(value) {
 		active = value;
 		saveActive();
 		toggle.classList.remove('bp-pulse');
 
-		toggle.textContent = active ? 'Problem list' : 'Big picture';
-		toggle.title = active ? 'Back to the list' : 'What\'s going on? Statistics on the filtered problems';
+		toggle.textContent = active ? LABEL_HIDE : LABEL_SHOW;
 
 		if (active) {
 			dom = dom || build();
-			document.documentElement.classList.add('bp-active');
 			dom.view.hidden = false;
 			alignView();
 			readTheme();
@@ -337,16 +337,12 @@
 		}
 		else {
 			cancel();
-			document.documentElement.classList.remove('bp-active');
 
 			if (dom) {
 				hideTip();
 				hidePop();
 				dom.view.hidden = true;
 			}
-
-			// The native list could have been drawn while hidden.
-			window.dispatchEvent(new Event('resize'));
 		}
 	}
 
@@ -581,11 +577,13 @@
 		const row = LAYOUT.findIndex((panels) => id in panels);
 		const index = Object.keys(LAYOUT[row]).indexOf(id);
 		const node = el('section', 'bp-panel bp-w' + LAYOUT[row][id] + (row === 0 ? ' bp-compact' : ''),
-			el('h5', '', ...title), el('div', 'bp-content', ...content), heightHandle(row),
+			el('h5', '', ...title), collapseButton(id), el('div', 'bp-content', ...content), heightHandle(row),
 			index < Object.keys(LAYOUT[row]).length - 1 ? widthHandle(row, index) : null
 		);
 
 		node.dataset.row = row;
+		node.dataset.panel = id;
+		node.classList.toggle('bp-collapsed', sizes.collapsed.includes(id));
 		node.style.setProperty('--bp-span', rowSpans(row)[index]);
 		setHeight(node, sizes.heights[row]);
 
@@ -595,6 +593,25 @@
 	/* ---------------------------------------------------------------------------------------------------------- */
 	/* Sizes of the panels                                                                                        */
 	/* ---------------------------------------------------------------------------------------------------------- */
+
+	// Reduces the panel to its title, or opens it again (drawn again: some charts need their size).
+	function collapseButton(id) {
+		const collapsed = sizes.collapsed.includes(id);
+		const button = el('button', 'bp-collapse', collapsed ? '+' : '\u2013');
+
+		button.type = 'button';
+		button.title = collapsed ? 'Expand' : 'Collapse';
+		button.setAttribute('aria-label', button.title);
+		button.setAttribute('aria-expanded', String(!collapsed));
+		button.addEventListener('click', () => {
+			sizes.collapsed = collapsed ? sizes.collapsed.filter((other) => other !== id) : [...sizes.collapsed, id];
+			saveSizes();
+			render(last_data);
+			dom.body.querySelector('.bp-panel[data-panel="' + id + '"] > .bp-collapse').focus({preventScroll: true});
+		});
+
+		return button;
+	}
 
 	function rowSpans(row) {
 		return sizes.spans[row] || Object.values(LAYOUT[row]);
@@ -632,7 +649,7 @@
 	// Lower side of a panel: height of the whole row.
 	function heightHandle(row) {
 		return handle('bp-size-y', () => {
-			const start = rowPanels(row)[0].getBoundingClientRect().height;
+			const start = Math.max(...rowPanels(row).map((node) => node.getBoundingClientRect().height));
 
 			return (dx, dy) => {
 				sizes.heights[row] = Math.max(MIN_HEIGHT, Math.round(start + dy));
@@ -755,6 +772,10 @@
 					sizes.heights[row] = height;
 				}
 			});
+
+			if (Array.isArray(saved.collapsed)) {
+				sizes.collapsed = LAYOUT.flatMap((panels) => Object.keys(panels)).filter((id) => saved.collapsed.includes(id));
+			}
 		}
 		catch (e) {
 			// Not available or not valid.

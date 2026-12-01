@@ -1,5 +1,5 @@
 /*
- * improved_readability: icons in the list headers and before the hosts, main columns tinted, last values in a monospaced font, no empty tag and
+ * improved_readability: icons in the list headers and before the hosts, main columns tinted, last values in a monospaced font (8.0), no empty tag and
  * inventory rows in the filter.
  */
 (function () {
@@ -68,15 +68,16 @@
 
 	// Rules by position of the header: nothing to do when the rows are drawn again.
 	function setColumns(columns) {
-		const cells = (option, rows) => columns
+		const cells = (option, rows, table = true) => columns
 			.filter(({column}) => column[option])
 			.map(({cell}) => [...cell.parentNode.children].indexOf(cell) + 1)
 			.flatMap((position) => up.page.list.flatMap((list) => [
 				list + ' .datatable-body > .datatable-row' + rows + ' > .datatable-cell:nth-child(' + position + ')',
-				list + ' > tbody > tr' + rows + ' > td:nth-child(' + position + ')'
+				...(table ? [list + ' > tbody > tr' + rows + ' > td:nth-child(' + position + ')'] : [])
 			])).join(',\n');
 		const tint = cells('tint', ':not(.row-selected):not(:hover)');
-		const mono = cells('mono', '');
+		// Not in the tables of 7.0.
+		const mono = cells('mono', '', false);
 		const text = (tint ? tint + ' {\n\tbackground-color: ' + hoverColor() + ';\n}\n' : '')
 			+ (mono ? mono + ' {\n\tfont-family: ' + MONO_FONT + ';\n}\n' : '');
 

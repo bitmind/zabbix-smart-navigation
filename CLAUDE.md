@@ -54,7 +54,7 @@ big-picture/                         Big picture -> <frontend>/modules/big-pictu
   actions/BigPictureData.php         filter, API calls, JSON
   actions/BigPictureProblems.php     bigpicture.problems: list of the problems of a bar
   includes/Statistics.php            pure computations, tested
-  assets/js/big-picture.js           button, view in place of the list, SVG charts, filter on click
+  assets/js/big-picture.js           button, view above the list, SVG charts, filter on click
 usability-pack/                      Usability pack -> <frontend>/modules/usability-pack
   manifest.json                      id usability_pack, namespace UsabilityPack, action usabilitypack.menu, no assets
   config.json                        "<tweak id>": true|false
@@ -219,9 +219,9 @@ disabled pages build nothing and only call the endpoint with `config_only=1`; if
 ## Big picture
 
 - *Monitoring › Problems* only; button before the `li` of `#export_csv` (absent in kiosk mode) that toggles the view:
-  `div.bp-view` after `#monitoring_problem_filter`, native list hidden by CSS (`html.bp-active`: `#problem_form` 8.0,
-  `#flickerfreescreen_problem` 7.0), never removed. State in sessionStorage `bigpicture.active`. The first version was
-  a `<dialog>` overlay: dropped, closing it to change the filter was inconvenient.
+  `div.bp-view` after `#monitoring_problem_filter`, above the native list, which is not touched. State in sessionStorage
+  `bigpicture.active`. The first versions were a `<dialog>` overlay (dropped, closing it to change the filter was inconvenient)
+  and a view in place of the list.
 - Halo of the button (`initPulse()`): number of problems read from the native `.table-stats` (highest number, any
   language), once every time it goes over `PULSE_PROBLEMS`; color of the button itself.
 - Reloaded on the DOM event `urlset.tabfilter` of the filter (Apply, tab change; the URL is already updated), on
@@ -253,7 +253,7 @@ disabled pages build nothing and only call the endpoint with `config_only=1`; if
   `bigpicture.problems` renders them with the native `makeProblemsPopup()` (same signature in 7.0 and 8.0); the JS drops
   the *Tags* column, adds *Recovery time* and *Status* and sets the duration of the resolved problems (the native one always runs until now).
   Totals in its header: no tooltip on the bars.
-- Panels in a 24 column grid, rows in `LAYOUT`; sizes of the user (columns per row, height per row) in localStorage
+- Panels in a 24 column grid, rows in `LAYOUT`; sizes of the user (columns per row, height per row) and collapsed panels in localStorage
   `bigpicture.layout`. One drag helper (`trackPointer()`): panel handles and timeline zoom.
 - Buckets in the user time zone; days, weeks, months by calendar (daylight saving); the period is cut at "now".
 - Click = native filter of the active tab + Apply (`filterAction(check, set)`: no action when the native filter cannot

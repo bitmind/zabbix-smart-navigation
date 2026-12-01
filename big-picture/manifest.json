@@ -5,7 +5,7 @@
 	"namespace": "BigPicture",
 	"version": "1.29.0",
 	"author": "bitmind",
-	"description": "What's going on? A Big picture button on Monitoring > Problems shows statistics on the filtered problems in place of the list, updated with the filter and the time selector: severities, durations, time distribution, host groups, triggers, tags. A click on a value sets the filter.",
+	"description": "What's going on? A button on Monitoring > Problems shows statistics on the filtered problems above the list, updated with the filter and the time selector: severities, durations, time distribution, host groups, triggers, tags. A click on a value sets the filter.",
 	"actions": {
 		"bigpicture.data": {
 			"class": "BigPictureData",

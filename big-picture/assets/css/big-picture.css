@@ -1,10 +1,5 @@
 /* Big picture. Colors: --bp-page, --bp-panel, --bp-text, --bp-muted are read from the theme by the JS. */
 
-html.bp-active #problem_form,
-html.bp-active #flickerfreescreen_problem {
-	display: none;
-}
-
 /* Halo of the button when there are many problems (--bp-pulse = color of the button). */
 @keyframes bp-pulse {
 	from {
@@ -62,6 +57,7 @@ html[theme^="hc-"] #big-picture-toggle.bp-pulse {
 	--bp-series-7: #6250d6;
 	--bp-series-8: #e34948;
 
+	padding-bottom: var(--bp-gap);
 	color: var(--bp-text);
 }
 
@@ -160,8 +156,59 @@ html[theme^="hc-"] #big-picture-toggle.bp-pulse {
 	padding: 2px 6px;
 }
 
+/* Only the title: a row is as low as its highest panel. */
+.bp-panel > .bp-collapse {
+	position: absolute;
+	top: 6px;
+	right: 8px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	min-width: 0;
+	height: 20px;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 2px;
+	background: none;
+	color: var(--bp-muted);
+	font-size: 16px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.bp-panel > .bp-collapse:hover,
+.bp-panel > .bp-collapse:focus-visible {
+	background: color-mix(in srgb, var(--bp-text) 12%, transparent);
+	color: var(--bp-text);
+}
+
+.bp-compact > .bp-collapse {
+	top: 4px;
+}
+
+.bp-panel > h5 {
+	padding-right: 20px;
+}
+
+.bp-panel.bp-collapsed {
+	align-self: start;
+}
+
+.bp-collapsed > h5,
+.bp-panel.bp-compact.bp-collapsed > h5 {
+	margin-bottom: 0;
+}
+
+.bp-collapsed > .bp-content,
+.bp-collapsed > .bp-size-y {
+	display: none;
+}
+
 /* Height set by the user. */
-.bp-panel.bp-sized {
+.bp-panel.bp-sized:not(.bp-collapsed) {
 	height: var(--bp-height);
 }
 
