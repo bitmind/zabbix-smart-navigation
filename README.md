@@ -172,9 +172,9 @@ On these pages: *Dashboards › All dashboards*; *Monitoring › Problems*, *Hos
     collection › Hosts*, *Templates*, *Host groups* and *Template groups*.
 13. `saved_filter_buttons`: in the filters that can be saved (Problems, Hosts, Latest data), *Save as* and *Update* become *Save
     filter as* and *Update saved filter*, at the right; only *Apply* and *Reset* stay in the center.
-14. `links_on_hover`: in the lists (*Monitoring › Hosts*: *Latest data*, *Problems*, *Graphs*, *Dashboards*; *Data collection ›
-    Templates* and *Hosts*: from *Hosts*, *Items* to *Web*), the links are shown only on the row under the mouse (always on touch screens), after
-    their counts; the counts and the badges of the problems always.
+14. `links_on_hover`: in the lists (*Monitoring › Hosts*, from *Latest data* to *Web*; *Data collection › Templates* and *Hosts*,
+    from *Hosts* or *Items* to *Web*), the links are shown only on the row under the mouse (always on touch screens), after their
+    counts. The counts and the badges of the problems are always shown, the grey labels of 7.0 without elements never.
 
 ## What's new
 

@@ -14,8 +14,8 @@
 	up.onChange(() => {
 		for (const column of up.columns().filter(({column}) => column.links)) {
 			for (const cell of up.cells(column)) {
-				// 7.0: grey text when there is nothing to link.
-				const link = cell.querySelector('a:not(.problem-icon-link), span.disabled');
+				// 7.0: grey text when there is nothing to link, never shown.
+				const link = cell.querySelector(':is(a, .disabled):not(.problem-icon-link)');
 				const count = cell.querySelector('sup:not(.up-count)');
 
 				if (link && count) {
@@ -23,8 +23,8 @@
 					link.before(count);
 				}
 
-				if (link && column.column.links === 'hover') {
-					link.classList.add('up-hover-link');
+				if (link) {
+					link.classList.add(link.matches('a') ? 'up-hover-link' : 'up-no-link');
 				}
 			}
 		}

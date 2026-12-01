@@ -6,8 +6,7 @@
  *     columns: {native label: {label: new label, icon: 'host' | 'item' | 'info' | 'proxy' | 'template' | 'host-group' |
  *         'template-group' (icon of the header), row_icon: the same, before each link of the column,
  *         tint: light background, mono: monospaced, update: link "Update", duration: times such as "1h 2m 3s",
- *         encryption: "None" is off, links: link with a count,
- *         'hover' = shown on the row under the mouse, or 'always'}},
+ *         encryption: "None" is off, links: link with a count, shown on the row under the mouse}},
  *     title_icon: icon of the title of the page,
  *     fields: fields of the filter that select the rows (not the ones that change the look of the list):
  *         {type, name or prefix, off: value when not set, label: new label of the field,
@@ -67,11 +66,11 @@ window.UsabilityPackPages = (function () {
 			list: ['#datatable-hosts', 'form[name="host_view"] .list-table'],
 			columns: {
 				'Name': {label: 'Host', icon: 'host', row_icon: 'host'},
-				'Latest data': {links: 'hover'},
-				'Problems': {links: 'hover'},
-				'Graphs': {links: 'hover'},
-				'Dashboards': {links: 'hover'},
-				'Web': {links: 'always'}
+				'Latest data': {links: true},
+				'Problems': {links: true},
+				'Graphs': {links: true},
+				'Dashboards': {links: true},
+				'Web': {links: true}
 			},
 			fields: [
 				{type: 'text', name: 'name', label: 'Host name'},
@@ -114,11 +113,11 @@ window.UsabilityPackPages = (function () {
 			list: ['#datatable-hosts', 'form[name="hosts"] .list-table'],
 			columns: {
 				'Name': {label: 'Host', icon: 'host'},
-				'Items': {links: 'hover'},
-				'Triggers': {links: 'hover'},
-				'Graphs': {links: 'hover'},
-				'Discovery': {links: 'hover'},
-				'Web': {links: 'hover'},
+				'Items': {links: true},
+				'Triggers': {links: true},
+				'Graphs': {links: true},
+				'Discovery': {links: true},
+				'Web': {links: true},
 				'Proxy': {icon: 'proxy'},
 				'Templates': {icon: 'template'},
 				'Agent encryption': {encryption: true}
@@ -175,13 +174,13 @@ window.UsabilityPackPages = (function () {
 			list: ['#datatable-templates', 'form[name="templates"] .list-table'],
 			columns: {
 				'Name': {label: 'Template', icon: 'template'},
-				'Hosts': {links: 'hover'},
-				'Items': {links: 'hover'},
-				'Triggers': {links: 'hover'},
-				'Graphs': {links: 'hover'},
-				'Dashboards': {links: 'hover'},
-				'Discovery': {links: 'hover'},
-				'Web': {links: 'hover'}
+				'Hosts': {links: true},
+				'Items': {links: true},
+				'Triggers': {links: true},
+				'Graphs': {links: true},
+				'Dashboards': {links: true},
+				'Discovery': {links: true},
+				'Web': {links: true}
 			},
 			title_icon: 'template',
 			fields: [
