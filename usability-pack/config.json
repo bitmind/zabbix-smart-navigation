@@ -37,6 +37,6 @@
 	// 11. Configuration forms (hosts, items, triggers, discovery rules, graphs): status of the object.
 	"form_status": true,
 
-	// 12. Name of the host or template in the title of its configuration pages.
+	// 12. Name of the host or template in the title of its configuration pages and dialogs.
 	"page_context": true
 }

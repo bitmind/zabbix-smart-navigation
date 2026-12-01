@@ -166,8 +166,8 @@ On these pages: *Dashboards › All dashboards*; *Monitoring › Problems*, *Hos
     interfaces and, if discovered, the discovery rule; items and discovery rules *Not supported*, triggers *Unknown*, with the
     error; the native warning of hosts, items, triggers, graphs and discovery rules that are not discovered anymore.
 12. `page_context`: in the title of the configuration pages of a host or a template (items, triggers, graphs, discovery rules,
-    prototypes, web scenarios, ...), its name with an icon: *Items • Zabbix server*, *Item prototypes • Zabbix server: Block
-    devices discovery*. Nothing when the list is of several hosts.
+    prototypes, web scenarios, ...) and of the dialogs of their objects (from any page), the name of the host or template, after
+    its icon: *Items (icon) Zabbix server*. Nothing on a page whose list is of several hosts.
 
 ## What's new
 
@@ -294,6 +294,7 @@ usability-pack/                      Usability pack module -> <frontend>/modules
 ├── actions/UsabilityPackMenu.php    zabbix.php?action=usabilitypack.menu → native menu data + items of Execute items now
 ├── actions/UsabilityPackProblemCounts.php  zabbix.php?action=usabilitypack.problemcounts → symptoms, suppressed
 ├── actions/UsabilityPackFormStatus.php  zabbix.php?action=usabilitypack.formstatus → status of the object of a form
+├── actions/UsabilityPackFormHost.php  zabbix.php?action=usabilitypack.formhost → host or template of the object of a form
 └── assets/                          js/<id>.js, css/<id>.css
 
 tests/                               PHP tests and mock pages (no Zabbix needed)

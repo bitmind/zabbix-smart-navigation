@@ -18,6 +18,10 @@
 		"usabilitypack.formstatus": {
 			"class": "UsabilityPackFormStatus",
 			"layout": "layout.json"
+		},
+		"usabilitypack.formhost": {
+			"class": "UsabilityPackFormHost",
+			"layout": "layout.json"
 		}
 	}
 }
