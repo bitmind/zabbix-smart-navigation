@@ -19,16 +19,24 @@
 		{form: '#media-type-form', resource: 3, field: 'mediatypeid'},
 		{form: '#service-form', resource: 18, field: 'serviceid', popup: 'service_edit_popup'},
 		{form: '#sla-form', resource: 48, field: 'slaid', popup: 'sla_edit_popup'},
-		{form: '#proxy-form', resource: 26, field: 'proxyid', popup: 'proxy_edit_popup'}
+		{form: '#proxy-form', resource: 26, field: 'proxyid', popup: 'proxy_edit_popup'},
+		// Pages.
+		{form: '#user-form', resource: 0, field: 'userid'},
+		{form: '#user-group-form', resource: 11, field: 'usrgrpid'},
+		{form: '#webscenario-form', resource: 22, field: 'httptestid'},
+		{form: '#sysmap-form', resource: 19, field: 'sysmapid'}
 	];
 
 	const PERIODS = {'Last day': 'now-1d', 'Last week': 'now-1w', 'Last month': 'now-1M', 'Last year': 'now-1y'};
 
 	let number = 0;
 
-	up.onChange(() => {
-		// Only for the users who can open it.
-		if (!document.querySelector('a[href*="action=auditlog.list"]')) {
+	up.onChange(updateForms);
+	document.addEventListener('DOMContentLoaded', updateForms);
+
+	function updateForms() {
+		// Pages: not while they are loading, the panels are not there yet. Only for the users who can open the audit log.
+		if (document.readyState === 'loading' || !document.querySelector('a[href*="action=auditlog.list"]')) {
 			return;
 		}
 
@@ -41,7 +49,7 @@
 				}
 			}
 		}
-	});
+	}
 
 	// Also when the form becomes the one of a new object (Clone).
 	function update(form, tabs, type) {
@@ -73,6 +81,11 @@
 	function isNew(form) {
 		const dialog = form.closest('.overlay-dialogue');
 
+		// Page of a map.
+		if (form.querySelector('input[name="form"][value="clone"]')) {
+			return true;
+		}
+
 		return dialog !== null && [...dialog.querySelectorAll('.overlay-dialogue-footer button')]
 			.some((button) => button.textContent.trim() === up.text('Add'));
 	}
@@ -90,15 +103,16 @@
 	}
 
 	function addTab(tabs, resource, id) {
-		const last_item = [...tabs.children].filter((item) => item.querySelector('a[href^="#"]')).pop();
-		const last_panel = document.getElementById(last_item.querySelector('a').hash.substring(1));
+		const items = [...tabs.children].filter((item) => item.querySelector('a[href^="#"]'));
+		const [first_panel, last_panel] = [items[0], items[items.length - 1]]
+			.map((item) => document.getElementById(item.querySelector('a').hash.substring(1)));
 		const panel = document.createElement('div');
 		const item = document.createElement('li');
 		const link = document.createElement('a');
 
 		panel.id = 'up-audit-log-' + (++number);
 		panel.style.display = 'none';
-		panel.append(drawFields(tabs.parentNode.querySelector('.form-grid') !== null, drawLinks(resource, id)));
+		panel.append(drawFields(first_panel.querySelector('.form-grid') !== null, drawLinks(resource, id)));
 
 		link.id = 'tab_' + panel.id;
 		link.href = '#' + panel.id;
@@ -108,7 +122,7 @@
 		item.dataset.id = id;
 		item.append(link);
 
-		last_item.after(item);
+		items[items.length - 1].after(item);
 		last_panel.after(panel);
 	}
 
