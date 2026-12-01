@@ -38,5 +38,8 @@
 	"form_status": true,
 
 	// 12. Name of the host or template in the title of its configuration pages and dialogs.
-	"page_context": true
+	"page_context": true,
+
+	// 13. Buttons of the saved filters: clearer names, at the right.
+	"saved_filter_buttons": true
 }

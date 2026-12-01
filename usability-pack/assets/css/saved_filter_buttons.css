@@ -1,0 +1,25 @@
+/* Three columns: empty, Apply and Reset, buttons of the saved filters. */
+.filter-container .up-filter-buttons:not(.display-none) {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+}
+
+.up-filter-buttons::before {
+	content: "";
+	flex: 1 1 0;
+}
+
+.up-saved-filter-buttons {
+	display: flex;
+	flex: 1 1 0;
+	justify-content: flex-end;
+}
+
+.filter-container.tabfilter-container .form-buttons .up-saved-filter-buttons button {
+	margin-right: 5px;
+}
+
+.filter-container.tabfilter-container .form-buttons .up-saved-filter-buttons button:last-child {
+	margin-right: 0;
+}

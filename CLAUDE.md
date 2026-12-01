@@ -275,7 +275,7 @@ disabled pages build nothing and only call the endpoint with `config_only=1`; if
   `CControllerMenuPopup`, adds the executable items and the CSRF token of `item.execute`) with `show_update_problem`; the global
   `getMenuPopupTrigger()` is wrapped, so the sections are changed before the native menu is drawn.
 - `hidden_problem_counts`: `usabilitypack.problemcounts` (filter and `CScreenProblem::getData()` code copied from Big picture).
-- Icons: native icon font classes `zi-*` (check they exist in 7.0).
+- Icons: native icon font classes `zi-*` (check they exist in 7.0), or drawn in `usability-pack.css` (`up-icon-file`).
 - One IIFE per tweak, independent of the others; it exits at once on the pages it does not handle.
 - Existing installations keep their `config.json`: an id missing there uses the default of `TWEAKS`.
 

@@ -31,13 +31,13 @@ window.UsabilityPack = (function () {
 			.map((node) => node.nodeValue).join('').trim();
 	}
 
-	// Native icons of the objects; the second one when the first is missing (7.0).
+	// Icons of the objects (native ones, but up-icon-file of usability-pack.css); the second one when the first is missing (7.0).
 	const ICONS = {
-		host: ['zi-server', 'zi-inventory'],
+		host: ['zi-inventory'],
 		item: ['zi-reports'],
 		info: ['zi-circle-info'],
 		proxy: ['zi-proxy', 'zi-arrows-left-right'],
-		template: ['zi-copy'],
+		template: ['up-icon-file'],
 		group: ['zi-dashboards']
 	};
 

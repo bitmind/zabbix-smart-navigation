@@ -1,6 +1,6 @@
 /*
  * page_context: name of the host or template, after its icon, in the title of its configuration pages ("Items (icon) Zabbix server")
- * and of the dialogs of their objects.
+ * and of the dialogs of their objects, host and template included.
  *
  * Pages: from the native navigation under the title. Dialogs, opened from any page: from the server.
  * The names are user data: text nodes only.
@@ -16,6 +16,8 @@
 		{form: 'form[name="trigger_edit_form"]', fields: {hostid: 'hostid', triggerid: 'triggerid'}},
 		{form: 'form[name="graph_edit_form"]', fields: {hostid: 'hostid', graphid: 'graphid'}},
 		{form: '#lldrule-form, #lldrule-prototype-form', fields: {hostid: 'hostid', itemid: 'itemid'}},
+		{form: '#host-form', fields: {hostid: 'hostid'}},
+		{form: '#templates-form', fields: {templateid: 'hostid'}},
 		// hostid is the host prototype.
 		{form: '#host-prototype-form', fields: {parent_discoveryid: 'itemid'}}
 	];
@@ -78,6 +80,11 @@
 			if (input && Number(input.value) > 0) {
 				return new URLSearchParams({[param]: input.value}).toString();
 			}
+		}
+
+		// The form of the templates has no id in 7.0.
+		if ('templateid' in fields && window.template_edit_popup && Number(window.template_edit_popup.templateid) > 0) {
+			return new URLSearchParams({hostid: window.template_edit_popup.templateid}).toString();
 		}
 
 		return null;
