@@ -181,6 +181,10 @@ On these pages: *Dashboards › All dashboards*; *Monitoring › Problems*, *Hos
     discovery rules, their prototypes, web scenarios, maps, actions, media types, services, SLA, proxies, users, user groups): links
     to *Reports › Audit log* with the changes of the object in the last day, week, month and year. Only for the users who can open
     the audit log.
+17. `host_menu_reports`: in the context menu of the hosts (from any page), section *Reports*: *Availability*, *Top triggers* and
+    *Audit log* of the host, last 30 days; only the reports that the user can open.
+18. `user_action_log`: in the tab *Media* of a user (*Users › Users*), *Action log*: link to *Reports › Action log* of the user, last
+    30 days. Only for the users who can open it.
 
 ## What's new
 

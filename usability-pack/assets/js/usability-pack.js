@@ -111,6 +111,18 @@ window.UsabilityPack = (function () {
 			});
 		},
 
+		// The page ("action=..." or PHP file) is in the main menu: the user can open it.
+		canOpen(page) {
+			return document.querySelector('a[href*="' + page + '"]') !== null;
+		},
+
+		// Page with a filter and a time selector: replaces the saved filter.
+		reportUrl(page, params, from) {
+			const url = page.startsWith('action=') ? 'zabbix.php?' + page + '&' : page + '?';
+
+			return url + new URLSearchParams({filter_set: 1, ...params, from, to: 'now'});
+		},
+
 		// Adds the icon of an object (usability-pack.css) before the content of an element.
 		addIcon(parent, object) {
 			const icon = document.createElement('span');

@@ -36,7 +36,7 @@
 
 	function updateForms() {
 		// Pages: not while they are loading, the panels are not there yet. Only for the users who can open the audit log.
-		if (document.readyState === 'loading' || !document.querySelector('a[href*="action=auditlog.list"]')) {
+		if (document.readyState === 'loading' || !up.canOpen('action=auditlog.list')) {
 			return;
 		}
 
@@ -144,14 +144,7 @@
 		return element('ul', 'up-audit-log-links', ...Object.entries(PERIODS).map(([name, from]) => {
 			const link = document.createElement('a');
 
-			link.href = 'zabbix.php?' + new URLSearchParams({
-				action: 'auditlog.list',
-				filter_set: 1,
-				filter_resourcetype: resource,
-				filter_resourceid: id,
-				from,
-				to: 'now'
-			});
+			link.href = up.reportUrl('action=auditlog.list', {filter_resourcetype: resource, filter_resourceid: id}, from);
 			link.textContent = up.text(name);
 
 			return element('li', '', link);

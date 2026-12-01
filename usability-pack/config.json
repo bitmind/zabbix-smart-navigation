@@ -50,5 +50,11 @@
 	"form_menu": true,
 
 	// 16. Configuration forms with tabs: tab "Audit log".
-	"form_audit_log": true
+	"form_audit_log": true,
+
+	// 17. Host context menu: section "Reports".
+	"host_menu_reports": true,
+
+	// 18. Users, tab Media: link to the action log of the user.
+	"user_action_log": true
 }
