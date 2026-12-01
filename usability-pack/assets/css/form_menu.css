@@ -1,0 +1,14 @@
+.up-form-menu-tabs {
+	display: flow-root;
+}
+
+/* The first of the items at the right: the last one in the row. */
+.up-form-menu-tabs > li.up-form-menu {
+	display: flex;
+	align-items: center;
+	float: right;
+	height: 30px;
+	padding: 0 4px;
+	border: 0;
+	background: none;
+}

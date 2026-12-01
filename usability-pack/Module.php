@@ -40,7 +40,8 @@ class Module extends CModule {
 		'saved_filter_buttons' => ['default' => true, 'js' => ['saved_filter_buttons.js'],
 			'css' => ['saved_filter_buttons.css']
 		],
-		'links_on_hover' => ['default' => true, 'js' => ['links_on_hover.js'], 'css' => ['links_on_hover.css']]
+		'links_on_hover' => ['default' => true, 'js' => ['links_on_hover.js'], 'css' => ['links_on_hover.css']],
+		'form_menu' => ['default' => true, 'js' => ['form_menu.js'], 'css' => ['form_menu.css']]
 	];
 
 	// Pages and helpers, loaded before the tweaks.

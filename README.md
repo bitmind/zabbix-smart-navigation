@@ -175,6 +175,8 @@ On these pages: *Dashboards › All dashboards*; *Monitoring › Problems*, *Hos
 14. `links_on_hover`: in the lists (*Monitoring › Hosts*, from *Latest data* to *Web*; *Data collection › Templates* and *Hosts*,
     from *Hosts* or *Items* to *Web*), the links are shown only on the row under the mouse (always on touch screens), after their
     counts. The counts and the badges of the problems are always shown, the grey labels of 7.0 without elements never.
+15. `form_menu`: in the dialog of a host (from any page), at the right of the tabs, three dots with its context menu (items,
+    triggers, graphs, ...).
 
 ## What's new
 

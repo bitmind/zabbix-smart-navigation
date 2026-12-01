@@ -44,5 +44,8 @@
 	"saved_filter_buttons": true,
 
 	// 14. Monitoring > Hosts, Data collection > Templates, Hosts: counts before the links, links only on the row under the mouse.
-	"links_on_hover": true
+	"links_on_hover": true,
+
+	// 15. Dialog of a host: its context menu.
+	"form_menu": true
 }
