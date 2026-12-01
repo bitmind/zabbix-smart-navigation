@@ -166,8 +166,8 @@ On these pages: *Dashboards › All dashboards*; *Monitoring › Problems*, *Hos
     interfaces and, if discovered, the discovery rule; items and discovery rules *Not supported*, triggers *Unknown*, with the
     error; the native warning of hosts, items, triggers, graphs and discovery rules that are not discovered anymore.
 12. `page_context`: in the title of the configuration pages of a host or a template (items, triggers, graphs, discovery rules,
-    prototypes, web scenarios, ...), its name with an icon: *Zabbix server ‣ Items*, *Zabbix server ‣ Block devices discovery ‣
-    Item prototypes*. Nothing when the list is of several hosts.
+    prototypes, web scenarios, ...), its name with an icon: *Items • Zabbix server*, *Item prototypes • Zabbix server: Block
+    devices discovery*. Nothing when the list is of several hosts.
 
 ## What's new
 
