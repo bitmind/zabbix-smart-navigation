@@ -136,8 +136,7 @@
 		context.textContent = name;
 
 		title.title = title.textContent.trim() + ': ' + name;
-		// The space is for screen readers.
-		title.append(' ', context);
+		title.append(context);
 		up.addIcon(context, is_template ? 'template' : 'host').classList.add('up-title-icon');
 	}
 })();
