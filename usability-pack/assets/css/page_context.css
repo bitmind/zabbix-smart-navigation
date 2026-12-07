@@ -29,7 +29,17 @@
 
 /* Pages: the host or template after the title of the page, lighter. */
 #page-title-general .up-title-context {
+	font-size: 0.75em;
 	opacity: 0.6;
+}
+
+#page-title-general .up-title-context .up-title-icon {
+	margin-right: 6px;
+	vertical-align: 2px;
+}
+
+#page-title-general .up-title-context .up-title-icon::before {
+	font-size: 15px;
 }
 
 /* Dialogs: kind of object (native title) small and grey, name, then host or details. */
