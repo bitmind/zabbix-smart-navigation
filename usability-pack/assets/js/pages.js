@@ -3,7 +3,7 @@
  *
  * Page (action, or PHP file of the pages without one) -> {
  *     list: selectors of the list, 8.0 (datatable) and 7.0 (table),
- *     columns: {native label: {label: new label, icon: 'host' | 'item' | 'info' | 'proxy' | 'template' | 'host-group' |
+ *     columns: {native label: {label: new label, icon: 'host' | 'item' | 'info' | 'proxy' | 'template' | 'problem' | 'host-group' |
  *         'template-group' (icon of the header), row_icon: the same, before each link of the column,
  *         tint: light background, mono: monospaced, update: link "Update", duration: times such as "1h 2m 3s",
  *         encryption: "None" is off, links: link with a count, shown on the row under the mouse,
@@ -87,12 +87,16 @@ window.UsabilityPackPages = (function () {
 			reset_all: true
 		},
 
+		// Monitoring > Problems > Event details
+		'tr_events.php': {list: [], columns: {}, fields: [], title_icon: 'problem'},
+
 		// Monitoring > Problems
 		'problem.view': {
 			list: ['#datatable-problems', '#flickerfreescreen_problem .list-table'],
 			columns: {
 				'Time': {label: 'Time/Details', icon: 'info'},
 				'Host': {icon: 'host'},
+				'Problem': {icon: 'problem'},
 				'Duration': {duration: true},
 				'Update': {update: true}
 			},

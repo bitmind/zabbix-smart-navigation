@@ -34,7 +34,7 @@ class CWidgetHostGroupTree extends CWidget {
 	 */
 	static TYPE = {
 		host: {label: 'Host', icon: 'M8 1.5l5.8 3.2v6.6L8 14.5l-5.8-3.2V4.7zM2.2 4.7L8 8l5.8-3.3M8 8v6.5M5 3.2l5.8 3.2'},
-		group: {label: 'Host group', icon: 'M1.2 13.8V2.6h4.6l1.4 1.8h7.6v9.4zM8 5.9l2.7 1.5v3L8 12l-2.7-1.6v-3zM5.3 7.4L8 8.9l2.7-1.5M8 8.9V12'},
+		group: {label: 'Host group', icon: 'M1.2 13.8V2.6h4.6l1.4 1.8h7.6v9.4z'},
 		item: {label: 'Item', icon: 'M9.5 1.6h-6v12.8h9V4.6zM9.5 1.6v3h3M5.8 12V9.6M8 12V7M10.2 12V8.4'},
 		problem: {label: 'Problem', icon: 'M8 1.8l6.4 11.4H1.6zM8 6.2v3.6M8 11.6v.2'},
 		maintenance: {label: 'Maintenance', icon: 'M10.6 1.9a3.3 3.3 0 0 0-3.9 4.4L2.2 10.8a1.4 1.4 0 0 0 2 2l4.5-4.5a3.3 3.3 0 0 0 4.4-3.9l-2 2-1.9-.5-.5-1.9z'}

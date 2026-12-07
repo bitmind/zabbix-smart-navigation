@@ -294,6 +294,8 @@ class HostGroupTreeData extends CController {
 				// Module configuration (config.json).
 				'config' => $this->config,
 				'severity_names' => $severity_names,
+				// Problems filtered by host, without host groups: groups of the (first) host.
+				'host_groupids' => $this->getHostGroupids(),
 				// How this Zabbix version opens the host group form: "popup" or "page".
 				'group_form' => $this->getFormMode('hostgroup.edit', '7.2'),
 				// Maintenance form: popup since 6.4 (detected the same way).
@@ -315,6 +317,28 @@ class HostGroupTreeData extends CController {
 				]
 			])
 		]));
+	}
+
+	private function getHostGroupids(): array {
+		if (!$this->hasInput('problem_filter')) {
+			return [];
+		}
+
+		parse_str($this->getInput('problem_filter'), $filter);
+
+		$hostids = array_values(array_filter((array) ($filter['hostids'] ?? []), 'ctype_digit'));
+
+		if (!$hostids || array_filter((array) ($filter['groupids'] ?? []))) {
+			return [];
+		}
+
+		$hosts = API::Host()->get([
+			'output' => [],
+			'selectHostGroups' => ['groupid'],
+			'hostids' => $hostids[0]
+		]);
+
+		return $hosts ? array_column($hosts[0]['hostgroups'], 'groupid') : [];
 	}
 
 	private function respond(array $data): void {

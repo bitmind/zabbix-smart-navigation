@@ -73,6 +73,11 @@ window.UsabilityPack = (function () {
 
 		// Columns of page.columns, with their native or new label: [{cell, label (element), column}, ...].
 		columns() {
+			// Pages without a list (Event details).
+			if (!page.list.length) {
+				return [];
+			}
+
 			const cells = document.querySelectorAll(page.list.flatMap((list) => [
 				list + ' .datatable-header .datatable-cell-header',
 				list + ' > thead > tr > th'

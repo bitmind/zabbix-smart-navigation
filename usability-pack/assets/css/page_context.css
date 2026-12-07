@@ -26,3 +26,20 @@
 .overlay-dialogue-header .up-title-icon::before {
 	font-size: 16px;
 }
+
+/* Items: host and type, below the name. */
+.overlay-dialogue-header .up-title-sub {
+	display: block;
+	margin-top: 4px;
+	font-size: 12px;
+	font-weight: normal;
+	opacity: 0.8;
+}
+
+.overlay-dialogue-header .up-title-sub .up-title-icon {
+	margin-right: 4px;
+}
+
+.overlay-dialogue-header .up-title-sub .up-title-icon::before {
+	font-size: 13px;
+}

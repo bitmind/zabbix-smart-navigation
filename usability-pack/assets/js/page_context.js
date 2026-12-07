@@ -12,7 +12,7 @@
 
 	// Forms of the dialogs (7.0 and 8.0): field with the id => parameter of the request. The first field with a value is used.
 	const FORMS = [
-		{form: '#item-form', fields: {hostid: 'hostid', itemid: 'itemid'}},
+		{form: '#item-form', fields: {hostid: 'hostid', itemid: 'itemid'}, item: true},
 		{form: 'form[name="trigger_edit_form"]', fields: {hostid: 'hostid', triggerid: 'triggerid'}},
 		{form: 'form[name="graph_edit_form"]', fields: {hostid: 'hostid', graphid: 'graphid'}},
 		{form: '#lldrule-form, #lldrule-prototype-form', fields: {hostid: 'hostid', itemid: 'itemid'}},
@@ -62,7 +62,7 @@
 	}
 
 	function updateDialogs() {
-		for (const {form: selector, fields} of FORMS) {
+		for (const {form: selector, fields, item} of FORMS) {
 			for (const form of document.querySelectorAll(selector)) {
 				const dialog = form.closest('.overlay-dialogue');
 				const title = dialog ? dialog.querySelector('.overlay-dialogue-header h4') : null;
@@ -78,7 +78,10 @@
 
 				const host = hosts.get(params);
 
-				if (host) {
+				if (host && item) {
+					addItemContext(title, form, host);
+				}
+				else if (host) {
 					addContext(title, host.name, host.template);
 				}
 			}
@@ -116,6 +119,49 @@
 				updateDialogs();
 			})
 			.catch((error) => console.warn('[usability-pack]', error));
+	}
+
+	/*
+	 * Items: "Item (icon) name", then on a smaller line "(icon) host <bullet> type". Name and type as the form had them when
+	 * it was opened (or cloned).
+	 */
+	function addItemContext(title, form, host) {
+		const name_input = form.querySelector('input[name="name"]');
+		const type_field = form.querySelector('z-select[name="type"], select[name="type"]');
+		const type_option = type_field && type_field.matches('select') ? type_field.selectedOptions[0] : null;
+		const type = type_field
+			? ((type_option || type_field.querySelector('button') || {textContent: ''}).textContent || '').trim()
+			: '';
+		const name = name_input ? name_input.value.trim() : '';
+		const key = [name, host.name, type].join('\n');
+
+		if (title.dataset.upItem === key && title.querySelector('.up-title-sub')) {
+			return;
+		}
+
+		title.querySelectorAll('.up-title-context, .up-title-sub').forEach((node) => node.remove());
+		title.dataset.upItem = key;
+
+		const base = title.textContent.trim();
+
+		if (name !== '') {
+			const context = document.createElement('span');
+
+			context.className = 'up-title-context';
+			context.textContent = name;
+			title.append(context);
+			up.addIcon(context, 'item').classList.add('up-title-icon');
+		}
+
+		const sub = document.createElement('span');
+		const host_name = document.createElement('span');
+
+		sub.className = 'up-title-sub';
+		host_name.textContent = host.name;
+		sub.append(host_name, ...(type !== '' ? [' \u2022 ' + type] : []));
+		up.addIcon(host_name, host.template ? 'template' : 'host').classList.add('up-title-icon');
+		title.append(sub);
+		title.title = base + (name !== '' ? ': ' + name : '') + '\n' + host.name + (type !== '' ? ' \u2022 ' + type : '');
 	}
 
 	// Again when the native code changes the title (Clone in a dialog).

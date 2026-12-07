@@ -131,13 +131,15 @@
 
 	/*
 	 * Types of the objects: label and icon (path on a 16 px grid, 1 px lines, color of the text). The color is for states
-	 * only (severity, availability), never for types. Same icons as the Usability pack.
+	 * only (severity, availability), never for types. Same icons as the Usability pack. fill: a filled shape (holes: evenodd).
 	 */
 	const TYPE = {
 		host: {label: 'Host', icon: 'M8 1.5l5.8 3.2v6.6L8 14.5l-5.8-3.2V4.7zM2.2 4.7L8 8l5.8-3.3M8 8v6.5M5 3.2l5.8 3.2'},
 		template: {label: 'Template', icon: 'M9.5 1.6h-6v12.8h9V4.6zM9.5 1.6v3h3'},
-		group: {label: 'Host group', icon: 'M1.2 13.8V2.6h4.6l1.4 1.8h7.6v9.4zM8 5.9l2.7 1.5v3L8 12l-2.7-1.6v-3zM5.3 7.4L8 8.9l2.7-1.5M8 8.9V12'},
-		template_group: {label: 'Template group', icon: 'M1.2 13.8V2.6h4.6l1.4 1.8h7.6v9.4zM8.8 6.2H5.9v5.8h4.2V7.5zM8.8 6.2v1.3h1.3'},
+		group: {label: 'Host group', icon: 'M1.2 13.8V2.6h4.6l1.4 1.8h7.6v9.4z'},
+		template_group: {label: 'Template group', icon: 'M1.2 13.8V2.6h4.6l1.4 1.8h7.6v9.4z'},
+		tag: {label: 'Tag', icon: 'M2.2 2.2h5.4l6.3 6.3-5.4 5.4-6.3-6.3zM5.4 4.4a1 1 0 1 0 0 2a1 1 0 1 0 0-2z'},
+		tag_name: {label: 'Tag name', icon: 'M2.2 2.2h5.4l6.3 6.3-5.4 5.4-6.3-6.3zM5.4 4.4a1 1 0 1 0 0 2a1 1 0 1 0 0-2z', fill: true},
 		item: {label: 'Item', icon: 'M9.5 1.6h-6v12.8h9V4.6zM9.5 1.6v3h3M5.8 12V9.6M8 12V7M10.2 12V8.4'},
 		problem: {label: 'Problem', icon: 'M8 1.8l6.4 11.4H1.6zM8 6.2v3.6M8 11.6v.2'},
 		maintenance: {label: 'Maintenance', icon: 'M10.6 1.9a3.3 3.3 0 0 0-3.9 4.4L2.2 10.8a1.4 1.4 0 0 0 2 2l4.5-4.5a3.3 3.3 0 0 0 4.4-3.9l-2 2-1.9-.5-.5-1.9z'}
@@ -409,8 +411,11 @@
 	function typeIcon(type) {
 		const icon = el('span', 'hgt-type-icon', {'aria-hidden': 'true'});
 
+		const paint = TYPE[type].fill ? 'fill="currentColor" fill-rule="evenodd" stroke="none"'
+			: 'fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"';
+
 		icon.innerHTML = `<svg viewBox="0 0 16 16" width="14" height="14" focusable="false"><path d="${TYPE[type].icon}"`
-			+ ' fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+			+ ` ${paint}/></svg>`;
 
 		return icon;
 	}
@@ -657,8 +662,7 @@
 		}
 
 		tools_right.append(dom.btn_hide);
-		const title_type = {hosts: 'group', problems: 'group', config: 'group', templates: 'template_group', latest: 'item',
-			items: 'item'}[MODE];
+		const title_type = {hosts: 'group', problems: 'group', config: 'group', templates: 'template_group'}[MODE];
 
 		header.append(dom.btn_fold, title_type
 			? typedTitle(title_type, 'hgt-title', t(TEXT_KEYS.title))
@@ -1376,7 +1380,9 @@
 			severity_names: data.severity_names || {},
 			group_form: data.group_form === 'page' ? 'page' : 'popup',
 			maintenance_form: data.maintenance_form === 'page' ? 'page' : 'popup',
-			access: data.access || {}
+			access: data.access || {},
+			// Problems: groups of the host of the filter, if any.
+			host_groupids: Array.isArray(data.host_groupids) ? data.host_groupids.map(String) : []
 		};
 	}
 
@@ -1599,7 +1605,10 @@
 		}
 
 		if (selected_ids.size === 0) {
-			paths.add(ROOT_PATH);
+			// Problems of a host (link from elsewhere): the first group of the host, not "All".
+			const host_group = MODE === 'problems' ? firstHostGroup() : null;
+
+			paths.add(host_group ? host_group.path : ROOT_PATH);
 
 			return paths;
 		}
@@ -1640,6 +1649,24 @@
 		return paths;
 	}
 
+	// First group of the tree (in its order) that contains the host of the filter, if the filter has a host.
+	function firstHostGroup() {
+		const ids = new Set(model.host_groupids || []);
+		const find = (list) => {
+			for (const node of list) {
+				const found = node.groupid !== null && ids.has(node.groupid) ? node : find(node.children);
+
+				if (found) {
+					return found;
+				}
+			}
+
+			return null;
+		};
+
+		return ids.size ? find(model.roots) : null;
+	}
+
 	function isSelected(node) {
 		return selected_paths.has(node.path);
 	}
@@ -1674,7 +1701,8 @@
 	 */
 	function activateNode(node, additive) {
 		if (!additive) {
-			if (isSelected(node) && selected_paths.size === 1) {
+			// The group of the host of the filter is only shown, not in the filter: the click applies it.
+			if (isSelected(node) && selected_paths.size === 1 && selected_ids.size > 0) {
 				toggleNode(node);
 
 				return;
@@ -2657,7 +2685,7 @@
 			const title = section.id === 'tagnames' ? t('sub_tag_names') : section.title;
 
 			// Sections of objects of one type.
-			const type = {hostids: 'host', state: 'item', data: 'item'}[section.id] || null;
+			const type = {hostids: 'host', state: 'item', data: 'item', tagnames: 'tag_name', tags: 'tag'}[section.id] || null;
 
 			wrap.append(subHeadRow('hgt-sub-head', title, is_open, selected, {}, type), body);
 			fragment.append(wrap);
