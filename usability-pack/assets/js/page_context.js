@@ -177,16 +177,32 @@
 
 		if (details !== '') {
 			const sub = document.createElement('span');
-			const text = document.createElement('span');
 
 			sub.className = 'up-title-sub';
-			text.textContent = details;
-			sub.append(text);
-			title.append(sub);
 
-			if (!own) {
+			if (own) {
+				// Address, then the groups after their icon.
+				const groups = document.createElement('span');
+
+				groups.textContent = host.groups.join(', ');
+				sub.append(...(host.address !== '' ? [host.address] : []),
+					...(host.address !== '' && host.groups.length ? [' \u2022 '] : []),
+					...(host.groups.length ? [groups] : [])
+				);
+
+				if (host.groups.length) {
+					up.addIcon(groups, host.template ? 'template-group' : 'host-group').classList.add('up-title-icon');
+				}
+			}
+			else {
+				const text = document.createElement('span');
+
+				text.textContent = details;
+				sub.append(text);
 				up.addIcon(text, host.template ? 'template' : 'host').classList.add('up-title-icon');
 			}
+
+			title.append(sub);
 		}
 
 		title.title = [kind, name, details].filter((part) => part !== '').join('\n');
