@@ -129,6 +129,20 @@
 			+ '<circle cx="12.5" cy="8" r="1.4" fill="currentColor"/>'
 	};
 
+	/*
+	 * Types of the objects: label and icon (path on a 16 px grid, 1 px lines, color of the text). The color is for states
+	 * only (severity, availability), never for types. Same icons as the Usability pack.
+	 */
+	const TYPE = {
+		host: {label: 'Host', icon: 'M8 1.5l5.8 3.2v6.6L8 14.5l-5.8-3.2V4.7zM2.2 4.7L8 8l5.8-3.3M8 8v6.5M5 3.2l5.8 3.2'},
+		template: {label: 'Template', icon: 'M9.5 1.6h-6v12.8h9V4.6zM9.5 1.6v3h3'},
+		group: {label: 'Host group', icon: 'M1.2 13.8V2.6h4.6l1.4 1.8h7.6v9.4zM8 5.9l2.7 1.5v3L8 12l-2.7-1.6v-3zM5.3 7.4L8 8.9l2.7-1.5M8 8.9V12'},
+		template_group: {label: 'Template group', icon: 'M1.2 13.8V2.6h4.6l1.4 1.8h7.6v9.4zM8.8 6.2H5.9v5.8h4.2V7.5zM8.8 6.2v1.3h1.3'},
+		item: {label: 'Item', icon: 'M9.5 1.6h-6v12.8h9V4.6zM9.5 1.6v3h3M5.8 12V9.6M8 12V7M10.2 12V8.4'},
+		problem: {label: 'Problem', icon: 'M8 1.8l6.4 11.4H1.6zM8 6.2v3.6M8 11.6v.2'},
+		maintenance: {label: 'Maintenance', icon: 'M10.6 1.9a3.3 3.3 0 0 0-3.9 4.4L2.2 10.8a1.4 1.4 0 0 0 2 2l4.5-4.5a3.3 3.3 0 0 0 4.4-3.9l-2 2-1.9-.5-.5-1.9z'}
+	};
+
 	const SEVERITY_CLASSES = ['na-bg', 'info-bg', 'warning-bg', 'average-bg', 'high-bg', 'disaster-bg'];
 
 	const I18N = {
@@ -391,6 +405,25 @@
 		return node;
 	}
 
+	// Icon of a type of object (decoration: the text says the type).
+	function typeIcon(type) {
+		const icon = el('span', 'hgt-type-icon', {'aria-hidden': 'true'});
+
+		icon.innerHTML = `<svg viewBox="0 0 16 16" width="14" height="14" focusable="false"><path d="${TYPE[type].icon}"`
+			+ ' fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+		return icon;
+	}
+
+	// Title of a list or of a column of objects of one type: icon, then the text.
+	function typedTitle(type, class_name, text) {
+		const node = el('span', `${class_name} hgt-typed`);
+
+		node.append(typeIcon(type), el('span', 'hgt-typed-text', {text}));
+
+		return node;
+	}
+
 	function iconButton(class_name, title, icon) {
 		const btn = el('button', `hgt-icon-btn ${class_name}`, {type: 'button', title, 'aria-label': title});
 
@@ -624,7 +657,12 @@
 		}
 
 		tools_right.append(dom.btn_hide);
-		header.append(dom.btn_fold, el('span', 'hgt-title', {text: t(TEXT_KEYS.title)}), tools_right);
+		const title_type = {hosts: 'group', problems: 'group', config: 'group', templates: 'template_group', latest: 'item',
+			items: 'item'}[MODE];
+
+		header.append(dom.btn_fold, title_type
+			? typedTitle(title_type, 'hgt-title', t(TEXT_KEYS.title))
+			: el('span', 'hgt-title', {text: t(TEXT_KEYS.title)}), tools_right);
 
 		// Search.
 		const search_wrap = el('div', 'hgt-search');
@@ -659,16 +697,25 @@
 		// Column headers above the tree.
 		dom.columns = el('div', 'hgt-columns', {'aria-hidden': 'true'});
 		dom.columns.hidden = true;
-		dom.columns.append(el('span', 'hgt-col-name', {text: t(MODE === 'templates' ? 'templates_title' : 'col_groups')}));
+		dom.columns.append(MODE === 'templates'
+			? typedTitle('template_group', 'hgt-col-name', t('templates_title'))
+			: typedTitle('group', 'hgt-col-name', t('col_groups'))
+		);
 
 		if (MODE !== 'problems') {
-			dom.columns.append(el('span', 'hgt-col-count', {text: t(MODE === 'templates' ? 'col_templates' : 'col_hosts')}));
+			dom.columns.append(MODE === 'templates'
+				? typedTitle('template', 'hgt-col-count', t('col_templates'))
+				: typedTitle('host', 'hgt-col-count', t('col_hosts'))
+			);
 		}
 
 		if (HAS_DOTS) {
-			dom.columns.append(el('span', 'hgt-col-ind',
-				{text: t({config: 'col_availability', templates: 'col_used'}[MODE] || 'col_problems')}
-			));
+			const ind_text = t({config: 'col_availability', templates: 'col_used'}[MODE] || 'col_problems');
+
+			dom.columns.append(MODE === 'hosts' || MODE === 'problems'
+				? typedTitle('problem', 'hgt-col-ind', ind_text)
+				: el('span', 'hgt-col-ind', {text: ind_text})
+			);
 		}
 
 		body.append(header, dom.columns, dom.tree, dom.message, search_wrap);
@@ -2476,13 +2523,21 @@
 	 * Accordion header: a section title as the native one (<h3>), or a tag name in bold; then the number of selected
 	 * values in italics. No arrows: a click on the header opens/closes it.
 	 */
-	function subHeadRow(class_name, title, open, selected_count, attrs) {
+	function subHeadRow(class_name, title, open, selected_count, attrs, type = null) {
 		const head = el('div', `hgt-row ${class_name}`, {role: 'button', 'aria-expanded': open ? 'true' : 'false',
 			...attrs
 		});
 
 		head.tabIndex = -1;
-		head.append(el(class_name === 'hgt-sub-head' ? 'h3' : 'span', 'hgt-label', {text: title, title}));
+		const label = el(class_name === 'hgt-sub-head' ? 'h3' : 'span', 'hgt-label', {title});
+
+		if (type) {
+			label.classList.add('hgt-typed');
+			label.append(typeIcon(type));
+		}
+
+		label.append(title);
+		head.append(label);
 
 		// Number of selected values, only while closed (open, the selected values are visible): italic "(2)".
 		if (selected_count > 0 && !open) {
@@ -2601,7 +2656,10 @@
 			// "Tags" of the native subfilter = the tag names.
 			const title = section.id === 'tagnames' ? t('sub_tag_names') : section.title;
 
-			wrap.append(subHeadRow('hgt-sub-head', title, is_open, selected, {}), body);
+			// Sections of objects of one type.
+			const type = {hostids: 'host', state: 'item', data: 'item'}[section.id] || null;
+
+			wrap.append(subHeadRow('hgt-sub-head', title, is_open, selected, {}, type), body);
 			fragment.append(wrap);
 		}
 
@@ -2981,19 +3039,19 @@
 
 		// The other monitoring pages: Problems from Hosts, Hosts from Problems, both from Data collection.
 		if (MODE !== 'hosts' && access.hosts) {
-			monitoring.push({label: t('hosts'), url: zabbixUrl('host.view', 'groupids[]', ids, {filter_set: 1})});
+			monitoring.push({label: t('hosts'), type: 'host', url: zabbixUrl('host.view', 'groupids[]', ids, {filter_set: 1})});
 		}
 
 		if (MODE !== 'problems' && access.problems) {
-			monitoring.push({label: t('problems'), url: problemsUrl(node)});
+			monitoring.push({label: t('problems'), type: 'problem', url: problemsUrl(node)});
 		}
 
 		if (access.latest) {
-			monitoring.push({label: t('latest'), url: zabbixUrl('latest.view', 'groupids[]', ids, {filter_set: 1})});
+			monitoring.push({label: t('latest'), type: 'item', url: zabbixUrl('latest.view', 'groupids[]', ids, {filter_set: 1})});
 		}
 
 		if (access.inventory) {
-			monitoring.push({label: t('inventory'), url: pageUrl('hostinventories.php', 'filter_groups[]', ids,
+			monitoring.push({label: t('inventory'), type: 'host', url: pageUrl('hostinventories.php', 'filter_groups[]', ids,
 				{filter_set: 1}
 			)});
 		}
@@ -3001,13 +3059,13 @@
 		const configuration = [];
 
 		if (access.hosts_config && MODE !== 'config') {
-			configuration.push({label: t('hosts'), url: zabbixUrl('host.list', 'filter_groups[]', ids,
+			configuration.push({label: t('hosts'), type: 'host', url: zabbixUrl('host.list', 'filter_groups[]', ids,
 				{filter_set: 1}
 			)});
 		}
 
 		if (access.maintenance) {
-			configuration.push({label: t('maintenance'), url: zabbixUrl('maintenance.list', 'filter_groups[]', ids,
+			configuration.push({label: t('maintenance'), type: 'maintenance', url: zabbixUrl('maintenance.list', 'filter_groups[]', ids,
 				{filter_set: 1}
 			)});
 		}
@@ -3015,30 +3073,30 @@
 		const actions = [];
 
 		if (access.create_group) {
-			actions.push({label: t('add_nested'),
+			actions.push({label: t('add_nested'), type: 'group',
 				clickCallback: action(() => openGroupPopup({}, node.is_root ? '' : `${node.path}/`, anchor))
 			});
 		}
 
 		if (access.edit_group) {
 			if (node.groupid !== null) {
-				actions.push({label: t('rename'),
+				actions.push({label: t('rename'), type: 'group',
 					clickCallback: action(() => openGroupPopup({groupid: node.groupid}, null, anchor, true))
 				});
 			}
 			else {
-				actions.push({label: t('rename'), disabled: true});
+				actions.push({label: t('rename'), type: 'group', disabled: true});
 			}
 		}
 
 		if (access.create_maintenance) {
 			if (ids.length && !node.is_root) {
-				actions.push({label: t('create_maintenance'),
+				actions.push({label: t('create_maintenance'), type: 'maintenance',
 					clickCallback: action(() => openMaintenance(node))
 				});
 			}
 			else {
-				actions.push({label: t('create_maintenance'), disabled: true});
+				actions.push({label: t('create_maintenance'), type: 'maintenance', disabled: true});
 			}
 		}
 
@@ -3086,6 +3144,7 @@
 				jQuery(anchor).menuPopup(sections, jQuery.Event(event), {
 					position: {of: anchor, my: 'left top', at: 'left bottom'}
 				});
+				addMenuIcons(document.querySelector('.menu-popup-top:last-of-type'), sections);
 
 				return;
 			}
@@ -3095,6 +3154,22 @@
 		}
 
 		openFallbackMenu(sections, anchor);
+	}
+
+	// Icon of the type of object of each entry, in the order of the sections (native menu and fallback).
+	function addMenuIcons(menu, sections) {
+		if (!menu) {
+			return;
+		}
+
+		const entries = [...menu.querySelectorAll('li > a, li > span[role="menuitem"]')];
+
+		sections.flatMap((section) => section.items).forEach((item, i) => {
+			if (item.type && entries[i] && !entries[i].querySelector('.hgt-type-icon')) {
+				entries[i].classList.add('hgt-menu-typed');
+				entries[i].prepend(typeIcon(item.type));
+			}
+		});
 	}
 
 	function closeMenus(item) {
@@ -3153,6 +3228,7 @@
 		menu.style.top = `${Math.min(rect.bottom + 2, window.innerHeight - menu.offsetHeight - 8)}px`;
 
 		fallback_menu = menu;
+		addMenuIcons(menu, sections);
 		menu.querySelector('a').focus();
 
 		window.setTimeout(() => document.addEventListener('mousedown', outsideClose, true));

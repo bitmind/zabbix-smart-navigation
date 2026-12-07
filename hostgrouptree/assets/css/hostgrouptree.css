@@ -125,6 +125,64 @@ html[theme="hc-dark"] .hgt-layout {
 	white-space: nowrap;
 }
 
+/* Icon of a type of object, before its title: color of the text, lighter. */
+.hgt-typed {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+}
+
+.hgt-type-icon {
+	display: inline-flex;
+	flex: 0 0 auto;
+	opacity: 0.7;
+}
+
+.hgt-type-icon svg {
+	display: block;
+}
+
+.hgt-typed-text {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.hgt-columns .hgt-typed {
+	justify-content: flex-end;
+}
+
+.hgt-columns .hgt-col-name.hgt-typed {
+	justify-content: flex-start;
+}
+
+/* Narrow columns: the title can go over the empty space at its left, it is not cut. */
+.hgt-columns :is(.hgt-col-count, .hgt-col-ind) .hgt-typed-text {
+	overflow: visible;
+}
+
+.hgt-columns .hgt-type-icon svg {
+	width: 12px;
+	height: 12px;
+}
+
+/* Context menu: the icon in the left padding, the text where it is in the native entries. */
+.hgt-menu-typed {
+	position: relative;
+}
+
+.menu-popup .hgt-menu-typed > .hgt-type-icon {
+	position: absolute;
+	left: 6px;
+	top: 50%;
+	transform: translateY(-50%);
+}
+
+.hgt-menu .hgt-menu-typed > .hgt-type-icon {
+	margin-right: 6px;
+	vertical-align: -2px;
+}
+
 .hgt-tools {
 	display: flex;
 	flex: 0 0 auto;

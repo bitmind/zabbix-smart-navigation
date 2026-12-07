@@ -28,6 +28,18 @@ class CWidgetHostGroupTree extends CWidget {
 			+ '<circle cx="12.5" cy="8" r="1.4" fill="currentColor"/>'
 	};
 
+	/*
+	 * Types of the objects: label and icon (path on a 16 px grid, 1 px lines, color of the text). The color is for states
+	 * only, never for types. Same icons as the Navigation panels module (copied: the widget works without it).
+	 */
+	static TYPE = {
+		host: {label: 'Host', icon: 'M8 1.5l5.8 3.2v6.6L8 14.5l-5.8-3.2V4.7zM2.2 4.7L8 8l5.8-3.3M8 8v6.5M5 3.2l5.8 3.2'},
+		group: {label: 'Host group', icon: 'M1.2 13.8V2.6h4.6l1.4 1.8h7.6v9.4zM8 5.9l2.7 1.5v3L8 12l-2.7-1.6v-3zM5.3 7.4L8 8.9l2.7-1.5M8 8.9V12'},
+		item: {label: 'Item', icon: 'M9.5 1.6h-6v12.8h9V4.6zM9.5 1.6v3h3M5.8 12V9.6M8 12V7M10.2 12V8.4'},
+		problem: {label: 'Problem', icon: 'M8 1.8l6.4 11.4H1.6zM8 6.2v3.6M8 11.6v.2'},
+		maintenance: {label: 'Maintenance', icon: 'M10.6 1.9a3.3 3.3 0 0 0-3.9 4.4L2.2 10.8a1.4 1.4 0 0 0 2 2l4.5-4.5a3.3 3.3 0 0 0 4.4-3.9l-2 2-1.9-.5-.5-1.9z'}
+	};
+
 	static SEVERITY_CLASSES = ['na-bg', 'info-bg', 'warning-bg', 'average-bg', 'high-bg', 'disaster-bg'];
 
 	static I18N = {
@@ -568,6 +580,17 @@ class CWidgetHostGroupTree extends CWidget {
 		return node;
 	}
 
+	// Icon of a type of object (decoration: the text says the type).
+	#typeIcon(type) {
+		const icon = this.#el('span', 'hgtw-type-icon', {'aria-hidden': 'true'});
+
+		icon.innerHTML = `<svg viewBox="0 0 16 16" width="14" height="14" focusable="false"><path d="${
+			CWidgetHostGroupTree.TYPE[type].icon}" fill="none" stroke="currentColor" stroke-linecap="round"`
+			+ ' stroke-linejoin="round"/></svg>';
+
+		return icon;
+	}
+
 	#iconButton(class_name, title, icon) {
 		const btn = this.#el('button', `hgtw-icon-btn ${class_name}`, {type: 'button', title, 'aria-label': title});
 
@@ -587,7 +610,10 @@ class CWidgetHostGroupTree extends CWidget {
 		const header = this.#el('div', 'hgtw-header');
 
 		dom.btn_fold = this.#iconButton('hgtw-btn-fold', this.#t('expand_all'), 'expand');
-		header.append(dom.btn_fold, this.#el('span', 'hgtw-title', {text: this.#t('title')}));
+		const title = this.#el('span', 'hgtw-title hgtw-typed');
+
+		title.append(this.#typeIcon('group'), this.#el('span', 'hgtw-typed-text', {text: this.#t('title')}));
+		header.append(dom.btn_fold, title);
 
 		dom.tree = this.#el('div', 'hgtw-tree', {role: 'tree', 'aria-label': this.#t('title')});
 		dom.message = this.#el('div', 'hgtw-message');
@@ -849,37 +875,37 @@ class CWidgetHostGroupTree extends CWidget {
 		const configuration = [];
 
 		if (access.hosts) {
-			monitoring.push({label: this.#t('hosts'),
+			monitoring.push({label: this.#t('hosts'), type: 'host',
 				url: this.#zabbixUrl('host.view', 'groupids[]', ids, {filter_set: 1})
 			});
 		}
 
 		if (access.problems) {
-			monitoring.push({label: this.#t('problems'),
+			monitoring.push({label: this.#t('problems'), type: 'problem',
 				url: this.#zabbixUrl('problem.view', 'groupids[]', ids, {filter_set: 1})
 			});
 		}
 
 		if (access.latest) {
-			monitoring.push({label: this.#t('latest'),
+			monitoring.push({label: this.#t('latest'), type: 'item',
 				url: this.#zabbixUrl('latest.view', 'groupids[]', ids, {filter_set: 1})
 			});
 		}
 
 		if (access.inventory) {
-			monitoring.push({label: this.#t('inventory'),
+			monitoring.push({label: this.#t('inventory'), type: 'host',
 				url: this.#pageUrl('hostinventories.php', 'filter_groups[]', ids, {filter_set: 1})
 			});
 		}
 
 		if (access.hosts_config) {
-			configuration.push({label: this.#t('hosts'),
+			configuration.push({label: this.#t('hosts'), type: 'host',
 				url: this.#zabbixUrl('host.list', 'filter_groups[]', ids, {filter_set: 1})
 			});
 		}
 
 		if (access.maintenance) {
-			configuration.push({label: this.#t('maintenance'),
+			configuration.push({label: this.#t('maintenance'), type: 'maintenance',
 				url: this.#zabbixUrl('maintenance.list', 'filter_groups[]', ids, {filter_set: 1})
 			});
 		}
@@ -921,6 +947,17 @@ class CWidgetHostGroupTree extends CWidget {
 		// Native Zabbix popup menu.
 		jQuery(anchor).menuPopup(sections, jQuery.Event(event), {
 			position: {of: anchor, my: 'left top', at: 'left bottom'}
+		});
+
+		// Icon of the type of object of each entry, in the order of the sections.
+		const menu = document.querySelector('.menu-popup-top:last-of-type');
+		const entries = menu ? [...menu.querySelectorAll('li > a, li > span[role="menuitem"]')] : [];
+
+		sections.flatMap((section) => section.items).forEach((item, i) => {
+			if (item.type && entries[i] && !entries[i].querySelector('.hgtw-type-icon')) {
+				entries[i].classList.add('hgtw-menu-typed');
+				entries[i].prepend(this.#typeIcon(item.type));
+			}
 		});
 	}
 
