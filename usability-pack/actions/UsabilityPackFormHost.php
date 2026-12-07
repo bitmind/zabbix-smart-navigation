@@ -9,7 +9,8 @@ use CRoleHelper;
 use Throwable;
 
 /**
- * usabilitypack.formhost: host or template of the object of a configuration form (JSON: name, template; null if not readable).
+ * usabilitypack.formhost: host or template of the object of a configuration form (JSON: name, template, address of the main
+ * interface, names of the groups; null if not readable).
  */
 class UsabilityPackFormHost extends CController {
 
@@ -49,15 +50,12 @@ class UsabilityPackFormHost extends CController {
 			}
 
 			$hosts = API::Host()->get($options + [
-				'output' => ['name', 'status'],
+				'output' => ['hostid', 'name', 'status'],
 				'templated_hosts' => true,
 				'limit' => 1
 			]);
 
-			$this->respond(['host' => $hosts
-				? ['name' => $hosts[0]['name'], 'template' => $hosts[0]['status'] == HOST_STATUS_TEMPLATE]
-				: null
-			]);
+			$this->respond(['host' => $hosts ? self::getDetails($hosts[0]) : null]);
 		}
 		catch (Throwable $e) {
 			error_log('[usability-pack] '.$e->getMessage().' ('.$e->getFile().':'.$e->getLine().')');
@@ -65,6 +63,49 @@ class UsabilityPackFormHost extends CController {
 			get_and_clear_messages();
 			$this->respond(['error' => _('Unexpected server error.')]);
 		}
+	}
+
+	private static function getDetails(array $host): array {
+		$is_template = $host['status'] == HOST_STATUS_TEMPLATE;
+		$address = '';
+
+		if ($is_template) {
+			$templates = API::Template()->get([
+				'output' => [],
+				'selectTemplateGroups' => ['name'],
+				'templateids' => $host['hostid']
+			]);
+			$groups = $templates ? $templates[0]['templategroups'] : [];
+		}
+		else {
+			$hosts = API::Host()->get([
+				'output' => [],
+				'selectHostGroups' => ['name'],
+				'selectInterfaces' => ['type', 'main', 'useip', 'ip', 'dns', 'port'],
+				'hostids' => $host['hostid']
+			]);
+			$groups = $hosts ? $hosts[0]['hostgroups'] : [];
+
+			// Main interface, in the order of the lists of hosts: agent, SNMP, JMX, IPMI.
+			foreach ([INTERFACE_TYPE_AGENT, INTERFACE_TYPE_SNMP, INTERFACE_TYPE_JMX, INTERFACE_TYPE_IPMI] as $type) {
+				foreach ($hosts ? $hosts[0]['interfaces'] : [] as $interface) {
+					if ($interface['type'] == $type && $interface['main'] == INTERFACE_PRIMARY) {
+						$address = $interface['useip'] == INTERFACE_USE_IP ? $interface['ip'] : $interface['dns'];
+						break 2;
+					}
+				}
+			}
+		}
+
+		$names = array_column($groups, 'name');
+		natcasesort($names);
+
+		return [
+			'name' => $host['name'],
+			'template' => $is_template,
+			'address' => $address,
+			'groups' => array_values($names)
+		];
 	}
 
 	private function respond(array $data): void {

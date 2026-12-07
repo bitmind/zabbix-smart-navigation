@@ -27,12 +27,40 @@
 	font-size: 16px;
 }
 
-/* Items: host and type, below the name. */
-.overlay-dialogue-header .up-title-sub {
-	display: block;
-	margin-top: 4px;
-	font-size: 12px;
+/* Pages: the host or template after the title of the page, lighter. */
+#page-title-general .up-title-context {
+	opacity: 0.6;
+}
+
+/* Dialogs: kind of object (native title) small and grey, name, then host or details. */
+.overlay-dialogue-header h4.up-title-stacked {
+	color: color-mix(in srgb, var(--up-title-color) 60%, transparent);
+	font-size: 11px;
 	font-weight: normal;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.up-title-stacked > .up-title-name,
+.up-title-stacked > .up-title-sub {
+	display: block;
+	overflow: hidden;
+	color: var(--up-title-color);
+	letter-spacing: normal;
+	text-overflow: ellipsis;
+	text-transform: none;
+	white-space: nowrap;
+}
+
+.up-title-stacked > .up-title-name {
+	margin-top: 2px;
+	font-size: var(--up-title-size);
+	font-weight: bold;
+}
+
+.up-title-stacked > .up-title-sub {
+	margin-top: 3px;
+	font-size: 12px;
 	opacity: 0.8;
 }
 

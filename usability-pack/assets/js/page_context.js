@@ -1,6 +1,7 @@
 /*
- * page_context: name of the host or template, after its icon, in the title of its configuration pages ("Items (icon) Zabbix server")
- * and of the dialogs of their objects, host and template included; only the icon in the lists.
+ * page_context: name of the host or template, after its icon, in the title of its configuration pages ("Items (icon) Zabbix
+ * server"); in the dialogs of hosts, templates and their objects, the name of the object and, below, its host or template
+ * (address and groups for hosts and templates); only the icon in the lists.
  *
  * Pages: from the native navigation under the title. Dialogs, opened from any page: from the server.
  * The names are user data: text nodes only.
@@ -10,19 +11,28 @@
 
 	const up = window.UsabilityPack;
 
-	// Forms of the dialogs (7.0 and 8.0): field with the id => parameter of the request. The first field with a value is used.
+	/*
+	 * Forms of the dialogs (7.0 and 8.0): field with the id => parameter of the request (the first field with a value is
+	 * used), icon of the object, fields of its name (the first one not empty), own: the object is the host or template.
+	 */
 	const FORMS = [
-		{form: '#item-form', fields: {hostid: 'hostid', itemid: 'itemid'}, item: true},
-		{form: 'form[name="trigger_edit_form"]', fields: {hostid: 'hostid', triggerid: 'triggerid'}},
-		{form: 'form[name="graph_edit_form"]', fields: {hostid: 'hostid', graphid: 'graphid'}},
-		{form: '#lldrule-form, #lldrule-prototype-form', fields: {hostid: 'hostid', itemid: 'itemid'}},
-		{form: '#host-form', fields: {hostid: 'hostid'}},
-		{form: '#templates-form', fields: {templateid: 'hostid'}},
+		{form: '#item-form', fields: {hostid: 'hostid', itemid: 'itemid'}, icon: 'item', names: ['name']},
+		{form: 'form[name="trigger_edit_form"]', fields: {hostid: 'hostid', triggerid: 'triggerid'}, icon: 'trigger',
+			names: ['name']
+		},
+		{form: 'form[name="graph_edit_form"]', fields: {hostid: 'hostid', graphid: 'graphid'}, icon: 'graph', names: ['name']},
+		{form: '#lldrule-form, #lldrule-prototype-form', fields: {hostid: 'hostid', itemid: 'itemid'}, icon: 'discovery',
+			names: ['name']
+		},
+		{form: '#host-form', fields: {hostid: 'hostid'}, icon: 'host', names: ['visiblename', 'host'], own: true},
+		{form: '#templates-form', fields: {templateid: 'hostid'}, icon: 'template', names: ['visiblename', 'template_name'],
+			own: true
+		},
 		// hostid is the host prototype.
-		{form: '#host-prototype-form', fields: {parent_discoveryid: 'itemid'}}
+		{form: '#host-prototype-form', fields: {parent_discoveryid: 'itemid'}, icon: 'host', names: ['name', 'host']}
 	];
 
-	// Parameters => {name, template}; null = requested.
+	// Parameters => {name, template, address, groups}; null = requested.
 	const hosts = new Map();
 
 	up.onChange(() => {
@@ -62,13 +72,20 @@
 	}
 
 	function updateDialogs() {
-		for (const {form: selector, fields, item} of FORMS) {
+		for (const {form: selector, fields, ...object} of FORMS) {
 			for (const form of document.querySelectorAll(selector)) {
 				const dialog = form.closest('.overlay-dialogue');
 				const title = dialog ? dialog.querySelector('.overlay-dialogue-header h4') : null;
 				const params = title ? getParams(form, fields) : null;
 
+				// New object, or the dialog became one (Clone): native title.
 				if (params === null) {
+					if (title && title.classList.contains('up-title-stacked')) {
+						title.classList.remove('up-title-stacked');
+						title.querySelectorAll('.up-title-name, .up-title-sub').forEach((node) => node.remove());
+						delete title.dataset.upDialog;
+					}
+
 					continue;
 				}
 
@@ -78,11 +95,8 @@
 
 				const host = hosts.get(params);
 
-				if (host && item) {
-					addItemContext(title, form, host);
-				}
-				else if (host) {
-					addContext(title, host.name, host.template);
+				if (host) {
+					addDialogContext(title, form, object, host);
 				}
 			}
 		}
@@ -122,46 +136,60 @@
 	}
 
 	/*
-	 * Items: "Item (icon) name", then on a smaller line "(icon) host <bullet> type". Name and type as the form had them when
+	 * Title of a dialog on three lines: the native one (kind of object) small, the name of the object after its icon, then,
+	 * smaller, its host or template; for hosts and templates their address and groups. The name is the one of the form when
 	 * it was opened (or cloned).
 	 */
-	function addItemContext(title, form, host) {
-		const name_input = form.querySelector('input[name="name"]');
-		const type_field = form.querySelector('z-select[name="type"], select[name="type"]');
-		const type_option = type_field && type_field.matches('select') ? type_field.selectedOptions[0] : null;
-		const type = type_field
-			? ((type_option || type_field.querySelector('button') || {textContent: ''}).textContent || '').trim()
-			: '';
-		const name = name_input ? name_input.value.trim() : '';
-		const key = [name, host.name, type].join('\n');
+	function addDialogContext(title, form, {icon, names, own}, host) {
+		const name = names.map((field) => form.querySelector('input[name="' + field + '"]'))
+			.map((input) => input ? input.value.trim() : '')
+			.find((value) => value !== '') || '';
+		const details = own
+			? [host.address, host.groups.join(', ')].filter((part) => part !== '').join(' \u2022 ')
+			: host.name;
+		const key = [name, details].join('\n');
 
-		if (title.dataset.upItem === key && title.querySelector('.up-title-sub')) {
+		if (title.dataset.upDialog === key && title.querySelector('.up-title-sub')) {
 			return;
 		}
 
-		title.querySelectorAll('.up-title-context, .up-title-sub').forEach((node) => node.remove());
-		title.dataset.upItem = key;
+		title.querySelectorAll('.up-title-context, .up-title-name, .up-title-sub').forEach((node) => node.remove());
+		title.dataset.upDialog = key;
 
-		const base = title.textContent.trim();
+		const kind = title.textContent.trim();
 
-		if (name !== '') {
-			const context = document.createElement('span');
+		if (!title.classList.contains('up-title-stacked')) {
+			const style = window.getComputedStyle(title);
 
-			context.className = 'up-title-context';
-			context.textContent = name;
-			title.append(context);
-			up.addIcon(context, 'item').classList.add('up-title-icon');
+			title.style.setProperty('--up-title-color', style.color);
+			title.style.setProperty('--up-title-size', style.fontSize);
+			title.classList.add('up-title-stacked');
 		}
 
-		const sub = document.createElement('span');
-		const host_name = document.createElement('span');
+		if (name !== '') {
+			const line = document.createElement('span');
 
-		sub.className = 'up-title-sub';
-		host_name.textContent = host.name;
-		sub.append(host_name, ...(type !== '' ? [' \u2022 ' + type] : []));
-		up.addIcon(host_name, host.template ? 'template' : 'host').classList.add('up-title-icon');
-		title.append(sub);
-		title.title = base + (name !== '' ? ': ' + name : '') + '\n' + host.name + (type !== '' ? ' \u2022 ' + type : '');
+			line.className = 'up-title-name';
+			line.textContent = name;
+			title.append(line);
+			up.addIcon(line, icon).classList.add('up-title-icon');
+		}
+
+		if (details !== '') {
+			const sub = document.createElement('span');
+			const text = document.createElement('span');
+
+			sub.className = 'up-title-sub';
+			text.textContent = details;
+			sub.append(text);
+			title.append(sub);
+
+			if (!own) {
+				up.addIcon(text, host.template ? 'template' : 'host').classList.add('up-title-icon');
+			}
+		}
+
+		title.title = [kind, name, details].filter((part) => part !== '').join('\n');
 	}
 
 	// Again when the native code changes the title (Clone in a dialog).

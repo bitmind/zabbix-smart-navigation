@@ -170,10 +170,11 @@ On these pages: *Dashboards › All dashboards*; *Monitoring › Problems*, *Hos
     interfaces and, if discovered, the discovery rule; items and discovery rules *Not supported*, triggers *Unknown*, with the
     error; the native warning of hosts, items, triggers, graphs and discovery rules that are not discovered anymore.
 12. `page_context`: in the title of the configuration pages of a host or a template (items, triggers, graphs, discovery rules,
-    prototypes, web scenarios, ...) and of the dialogs of hosts, templates and their objects (from any page), the name of the
-    host or template, after its icon: *Items (icon) Zabbix server*. Item dialogs: *Item (icon) name*, and below, smaller, the
-    host and the type of the item. Nothing on a page whose list is of several hosts; only the icon on *Data collection ›
-    Hosts*, *Templates*, *Host groups*, *Template groups* and on *Event details*.
+    prototypes, web scenarios, ...), its name, lighter, after its icon: *Items (icon) Zabbix server*. In the dialogs of items,
+    triggers, graphs, discovery rules, their prototypes, hosts and templates (from any page): the kind of object small and grey,
+    the name of the object after its icon, then, smaller, its host or template; for hosts and templates their address and
+    groups. Nothing on a page whose list is of several hosts; only the icon on *Data collection › Hosts*, *Templates*, *Host
+    groups*, *Template groups* and on *Event details*.
 13. `saved_filter_buttons`: in the filters that can be saved (Problems, Hosts, Latest data), *Save as* and *Update* become *Save
     filter as* and *Update saved filter*, at the right; only *Apply* and *Reset* stay in the center.
 14. `links_on_hover`: in the lists (*Monitoring › Hosts*, from *Latest data* to *Web*; *Data collection › Templates* and *Hosts*,
