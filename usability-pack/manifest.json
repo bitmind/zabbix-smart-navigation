@@ -3,7 +3,7 @@
 	"id": "usability_pack",
 	"name": "Smart UI: Usability pack",
 	"namespace": "UsabilityPack",
-	"version": "1.29.4",
+	"version": "1.29.3",
 	"author": "bitmind",
 	"description": "A collection of small changes and additions to the Zabbix frontend that make it easier to use. Each one can be enabled or disabled in config.json.",
 	"actions": {
